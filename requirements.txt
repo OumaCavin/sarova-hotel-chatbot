@@ -1,0 +1,30 @@
+# Sarova Hilltop Hotel Chatbot - Dependencies
+# Author: Cavin Otieno
+
+# Web Framework
+Flask>=2.3.0
+Werkzeug>=2.3.0
+
+# OpenAI Integration
+openai>=1.0.0
+
+# LangChain for LLM orchestration
+langchain>=0.0.350
+langchain-openai>=0.0.2
+
+# PDF Processing
+PyMuPDF>=1.23.0
+
+# Web Scraping
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# Environment Management
+python-dotenv>=1.0.0
+
+# Development & Testing
+pytest>=7.4.0
+pytest-flask>=1.2.0
+
+# Production Server
+gunicorn>=21.2.0
