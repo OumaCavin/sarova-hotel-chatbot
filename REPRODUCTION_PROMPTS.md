@@ -1615,7 +1615,7 @@ Features:
 ### Prompt 14: Push to GitHub
 
 ```
-Add a remote named "origin" pointing to "https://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@github.com/OumaCavin/sarova-hotel-chatbot.git" and push the main branch to the remote.
+Add a remote named "origin" pointing to "https://ghp_YOUR_TOKEN@github.com/OumaCavin/sarova-hotel-chatbot.git" and push the main branch to the remote.
 ```
 
 ---
