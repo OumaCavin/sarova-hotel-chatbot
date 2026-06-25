@@ -7,6 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#1a3a2f">
     <style>
         /* CSS Reset and Base Styles */
         *, *::before, *::after {
@@ -30,6 +32,11 @@
             --medium-gray: #9a9590;
             --dark-gray: #3d3a37;
             --black: #1a1a1a;
+
+            /* Sentiment Colors */
+            --sentiment-positive: #28a745;
+            --sentiment-negative: #dc3545;
+            --sentiment-escalate: #ffc107;
 
             /* Shadows */
             --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -131,31 +138,67 @@
             font-weight: 400;
         }
 
-        .concierge-badge {
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .header-btn {
+            padding: var(--space-xs) var(--space-md);
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .header-btn:hover {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+        }
+
+        .header-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Connection Status */
+        .connection-status {
             display: inline-flex;
             align-items: center;
             gap: var(--space-xs);
-            background: var(--off-white);
             padding: var(--space-xs) var(--space-md);
             border-radius: var(--radius-full);
-            margin-top: var(--space-md);
             font-size: 0.75rem;
-            color: var(--primary-green);
             font-weight: 500;
+            margin-top: var(--space-md);
         }
 
-        .concierge-badge::before {
+        .connection-status.online {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--sentiment-positive);
+        }
+
+        .connection-status.offline {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--sentiment-negative);
+        }
+
+        .connection-status::before {
             content: '';
             width: 8px;
             height: 8px;
-            background: var(--primary-green);
             border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+            background: currentColor;
         }
 
         /* Chat Container */
@@ -193,6 +236,10 @@
             color: var(--white);
         }
 
+        .chat-info {
+            flex: 1;
+        }
+
         .chat-info h2 {
             font-family: 'Playfair Display', serif;
             font-size: 1.125rem;
@@ -203,6 +250,34 @@
         .chat-info p {
             font-size: 0.75rem;
             opacity: 0.8;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .chat-action-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .chat-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-action-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--white);
         }
 
         .chat-messages {
@@ -285,6 +360,39 @@
             box-shadow: var(--shadow-sm);
         }
 
+        /* Sentiment Badge */
+        .sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 2px var(--space-sm);
+            border-radius: var(--radius-full);
+            font-size: 0.625rem;
+            font-weight: 500;
+            margin-top: var(--space-xs);
+        }
+
+        .sentiment-badge.positive {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--sentiment-positive);
+        }
+
+        .sentiment-badge.negative {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--sentiment-negative);
+        }
+
+        .sentiment-badge.escalate {
+            background: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .sentiment-badge svg {
+            width: 10px;
+            height: 10px;
+            fill: currentColor;
+        }
+
         .message-time {
             font-size: 0.625rem;
             color: var(--medium-gray);
@@ -332,10 +440,144 @@
             border-top: 1px solid var(--light-gray);
         }
 
+        /* File Upload */
+        .file-upload-container {
+            margin-bottom: var(--space-md);
+            display: none;
+        }
+
+        .file-upload-container.active {
+            display: block;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: var(--off-white);
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--primary-green);
+            background: rgba(45, 90, 61, 0.05);
+        }
+
+        .file-upload-wrapper.dragover {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-gold);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-upload-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--white);
+        }
+
+        .file-upload-text {
+            flex: 1;
+            font-size: 0.875rem;
+            color: var(--medium-gray);
+        }
+
+        .file-upload-text strong {
+            color: var(--primary-green);
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--off-white);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-sm);
+        }
+
+        .file-preview-name {
+            flex: 1;
+            font-size: 0.75rem;
+            color: var(--dark-gray);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-preview-remove {
+            width: 20px;
+            height: 20px;
+            background: var(--accent-terracotta);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-preview-remove svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--white);
+        }
+
         .input-wrapper {
             display: flex;
             gap: var(--space-sm);
             align-items: flex-end;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: var(--space-xs);
+        }
+
+        .input-action-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--off-white);
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .input-action-btn:hover {
+            border-color: var(--primary-green);
+            background: rgba(45, 90, 61, 0.05);
+        }
+
+        .input-action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--medium-gray);
+            transition: fill 0.2s;
+        }
+
+        .input-action-btn:hover svg {
+            fill: var(--primary-green);
         }
 
         .input-container {
@@ -528,15 +770,92 @@
             opacity: 0;
             transition: all 0.3s ease;
             z-index: 1000;
+            max-width: 90%;
+            text-align: center;
         }
 
         .error-toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+
+        .error-toast.success {
+            background: var(--sentiment-positive);
+        }
+
+        /* Offline Banner */
+        .offline-banner {
+            background: var(--accent-terracotta);
+            color: var(--white);
+            padding: var(--space-sm) var(--space-md);
+            text-align: center;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .offline-banner.show {
+            display: block;
+        }
+
+        /* Escalation Alert */
+        .escalation-alert {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            margin-top: var(--space-sm);
+            display: none;
+        }
+
+        .escalation-alert.show {
+            display: block;
+        }
+
+        .escalation-alert-content {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .escalation-alert-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 193, 7, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .escalation-alert-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #856404;
+        }
+
+        .escalation-alert-text {
+            flex: 1;
+        }
+
+        .escalation-alert-text strong {
+            display: block;
+            color: #856404;
+            margin-bottom: 2px;
+        }
+
+        .escalation-alert-text p {
+            font-size: 0.75rem;
+            color: var(--dark-gray);
+        }
     </style>
 </head>
 <body>
+    <!-- Offline Banner -->
+    <div class="offline-banner" id="offline-banner">
+        You are currently offline. Some features may be limited.
+    </div>
+
     <div class="app-container">
         <!-- Header -->
         <header class="header">
@@ -551,8 +870,18 @@
                     <p class="hotel-tagline">Nairobi, Kenya</p>
                 </div>
             </div>
-            <div class="concierge-badge">
-                <span>Sam is online</span>
+            <div class="connection-status online" id="connection-status">
+                <span>Online</span>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="clearHistory()" title="Clear conversation">
+                    <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    Clear Chat
+                </button>
+                <button class="header-btn" onclick="toggleUpload()" title="Upload file">
+                    <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                    Upload
+                </button>
             </div>
         </header>
 
@@ -563,6 +892,11 @@
                 <div class="chat-info">
                     <h2>Virtual Concierge - Sam</h2>
                     <p>Here to assist with your inquiries</p>
+                </div>
+                <div class="chat-actions">
+                    <button class="chat-action-btn" onclick="clearHistory()" title="Clear chat">
+                        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
                 </div>
             </div>
 
@@ -580,12 +914,38 @@
                         <button class="quick-action" onclick="askQuestion('What are the check-in and check-out times?')">Check-in/out times</button>
                         <button class="quick-action" onclick="askQuestion('Tell me about your restaurants')">Restaurants</button>
                         <button class="quick-action" onclick="askQuestion('What nearby attractions can I visit?')">Attractions</button>
+                        <button class="quick-action" onclick="askQuestion('Jambo! Karibu?')">Swahili greeting</button>
                     </div>
                 </div>
             </div>
 
             <div class="input-area">
+                <!-- File Upload -->
+                <div class="file-upload-container" id="file-upload-container">
+                    <div class="file-upload-wrapper" id="file-dropzone">
+                        <input type="file" id="file-input" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" onchange="handleFileSelect(event)">
+                        <div class="file-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                        </div>
+                        <div class="file-upload-text">
+                            <strong>Click to upload</strong> or drag and drop<br>
+                            PDF, DOC, DOCX, JPG, PNG (max 5MB)
+                        </div>
+                    </div>
+                    <div class="file-preview" id="file-preview" style="display: none;">
+                        <span class="file-preview-name" id="file-preview-name"></span>
+                        <button class="file-preview-remove" onclick="removeFile()">
+                            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="input-wrapper">
+                    <div class="input-actions">
+                        <button class="input-action-btn" onclick="toggleUpload()" title="Attach file">
+                            <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+                        </button>
+                    </div>
                     <div class="input-container">
                         <textarea
                             class="chat-input"
@@ -615,13 +975,175 @@
     <div class="error-toast" id="error-toast"></div>
 
     <script>
+        // Configuration
+        const API_ENDPOINT = '/chatbot';
+        const UPLOAD_ENDPOINT = '/upload';
+
+        // State
+        let hasStartedChat = false;
+        let selectedFile = null;
+        let isOnline = navigator.onLine;
+        let conversationHistory = [];
+
+        // Hotel data for offline fallback
+        const hotelData = {
+            name: "Sarova Hilltop Hotel",
+            location: "Nairobi, Kenya",
+            phone: "+254 20 123 4567",
+            email: "reservations@sarovahilltop.com",
+            checkIn: "14:00 (2:00 PM)",
+            checkOut: "12:00 (12:00 PM)",
+            restaurants: [
+                { name: "The Panorama Restaurant", cuisine: "International", feature: "Panoramic city views" },
+                { name: "Tastes of Kenya", cuisine: "Authentic Kenyan", feature: "Local ingredients" },
+                { name: "The Coffee Lounge", cuisine: "Premium coffee & snacks", feature: "Kenyan coffee" },
+                { name: "The Rooftop Bar", cuisine: "Cocktails & beverages", feature: "Sunset views" }
+            ],
+            amenities: ["Free Wi-Fi", "Spa & Wellness", "Fitness Center", "Swimming Pool", "Business Center", "Airport Shuttle", "24-hour Concierge"],
+            attractions: [
+                { name: "Nairobi National Museum", distance: "3 km" },
+                { name: "Kenyatta International Conference Centre", distance: "4 km" },
+                { name: "Village Market Shopping Mall", distance: "2 km" },
+                { name: "Nairobi National Park", distance: "15 km" },
+                { name: "Giraffe Centre", distance: "8 km" },
+                { name: "Karen Blixen Museum", distance: "6 km" }
+            ],
+            safariPackages: ["Amboseli National Park", "Maasai Mara National Reserve", "Mount Kenya", "Lake Nakuru"]
+        };
+
+        // Offline response generator
+        function getOfflineResponse(question) {
+            const q = question.toLowerCase();
+
+            // Check-in/out times
+            if (q.includes('check-in') || q.includes('check out') || q.includes('checkout')) {
+                return `Check-in time is ${hotelData.checkIn} and check-out time is ${hotelData.checkOut}. For late checkout requests, please contact our front desk.`;
+            }
+
+            // Restaurant queries
+            if (q.includes('restaurant') || q.includes('food') || q.includes('dining') || q.includes('eat')) {
+                const restaurants = hotelData.restaurants.map(r => `${r.name} - ${r.cuisine} - ${r.feature}`).join('\n');
+                return `We have several dining options:\n\n${restaurants}\n\nReservations are recommended. Would you like me to help with a reservation?`;
+            }
+
+            // Attractions
+            if (q.includes('attraction') || q.includes('nearby') || q.includes('visit') || q.includes('tour')) {
+                const attractions = hotelData.attractions.map(a => `${a.name} - ${a.distance}`).join('\n');
+                return `We are conveniently located near:\n\n${attractions}\n\nOur concierge can arrange tours. Would you like more information?`;
+            }
+
+            // Safari
+            if (q.includes('safari') || q.includes('tour')) {
+                return `We offer safari packages to:\n\n${hotelData.safariPackages.join('\n')}\n\nPlease contact our tours desk at ${hotelData.phone} for details and booking.`;
+            }
+
+            // Amenities
+            if (q.includes('ameniti') || q.includes('facility') || q.includes('service')) {
+                return `Our amenities include:\n\n${hotelData.amenities.join('\n')}\n\nFor specific inquiries, please contact our concierge.`;
+            }
+
+            // Contact
+            if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
+                return `Contact Information:\n\nPhone: ${hotelData.phone}\nEmail: ${hotelData.email}\n\nWe are available 24/7 to assist you.`;
+            }
+
+            // Swahili greetings
+            if (q.includes('jambo') || q.includes('karibu') || q.includes('habari')) {
+                return "Jambo! Karibu sana! Welcome to Sarova Hilltop Hotel! I'm Sam, your virtual concierge. How may I assist you today? Asante for your interest in our hotel!";
+            }
+
+            // Default
+            return "Thank you for your question! For detailed assistance, please connect with our concierge at " + hotelData.phone + " or try again when online. Karibu!";
+        }
+
+        // DOM Elements
         const chatContainer = document.getElementById('chat-messages');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
+        const errorToast = document.getElementById('error-toast');
+        const connectionStatus = document.getElementById('connection-status');
+        const offlineBanner = document.getElementById('offline-banner');
+        const fileUploadContainer = document.getElementById('file-upload-container');
+        const fileInput = document.getElementById('file-input');
+        const fileDropzone = document.getElementById('file-dropzone');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewName = document.getElementById('file-preview-name');
 
-        // Remove welcome message when user starts chatting
-        let hasStartedChat = false;
+        // Network status monitoring
+        function updateOnlineStatus() {
+            isOnline = navigator.onLine;
+            connectionStatus.className = 'connection-status ' + (isOnline ? 'online' : 'offline');
+            connectionStatus.innerHTML = `<span>${isOnline ? 'Online' : 'Offline'}</span>`;
+            offlineBanner.className = 'offline-banner' + (isOnline ? '' : ' show');
+        }
 
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+
+        // File upload handling
+        function toggleUpload() {
+            fileUploadContainer.classList.toggle('active');
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        }
+
+        function processFile(file) {
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File too large. Maximum size is 5MB.');
+                return;
+            }
+
+            // Validate file type
+            const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                showError('File type not allowed. Please upload PDF, DOC, DOCX, JPG, PNG, or GIF.');
+                return;
+            }
+
+            selectedFile = file;
+            filePreviewName.textContent = file.name;
+            filePreview.style.display = 'flex';
+            fileDropzone.style.display = 'none';
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            fileDropzone.style.display = 'flex';
+        }
+
+        // Drag and drop
+        fileDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropzone.classList.add('dragover');
+        });
+
+        fileDropzone.addEventListener('dragleave', () => {
+            fileDropzone.classList.remove('dragover');
+        });
+
+        fileDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropzone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                processFile(file);
+            }
+        });
+
+        fileDropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Chat functions
         function handleKeyDown(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
@@ -655,24 +1177,60 @@
             });
         }
 
-        function addMessage(sender, message, showTime = true) {
+        function getSentimentIcon(sentiment) {
+            switch (sentiment) {
+                case 'positive':
+                    return '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+                case 'negative':
+                    return '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
+                case 'escalate':
+                    return '<svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+                default:
+                    return '';
+            }
+        }
+
+        function addMessage(sender, message, sentiment = null, showTime = true) {
             removeWelcomeMessage();
 
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${sender}`;
 
             const avatar = sender === 'user' ? 'Y' : 'S';
-            const avatarContent = sender === 'user' ? 'You' : 'Sam';
+
+            let sentimentBadge = '';
+            if (sentiment && sentiment !== 'neutral') {
+                sentimentBadge = `<div class="sentiment-badge ${sentiment}">${getSentimentIcon(sentiment)} ${sentiment}</div>`;
+            }
 
             messageDiv.innerHTML = `
                 <div class="message-avatar">${avatar}</div>
                 <div>
                     <div class="message-content">${escapeHtml(message)}</div>
+                    ${sentimentBadge}
                     ${showTime ? `<div class="message-time">${formatTime()}</div>` : ''}
                 </div>
             `;
 
             chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addEscalationAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'escalation-alert show';
+            alertDiv.innerHTML = `
+                <div class="escalation-alert-content">
+                    <div class="escalation-alert-icon">
+                        <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    </div>
+                    <div class="escalation-alert-text">
+                        <strong>Connecting to Guest Relations</strong>
+                        <p>${escapeHtml(message)}</p>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(alertDiv);
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
@@ -705,13 +1263,13 @@
             return div.innerHTML.replace(/\n/g, '<br>');
         }
 
-        function showError(message) {
+        function showError(message, isSuccess = false) {
             const toast = document.getElementById('error-toast');
             toast.textContent = message;
-            toast.classList.add('show');
+            toast.className = 'error-toast show' + (isSuccess ? ' success' : '');
             setTimeout(() => {
                 toast.classList.remove('show');
-            }, 3000);
+            }, 4000);
         }
 
         async function sendMessage() {
@@ -733,31 +1291,68 @@
             addTypingIndicator();
 
             try {
-                const response = await fetch('/chatbot', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ question: userMessage }),
-                });
+                if (isOnline) {
+                    // Online mode - call API
+                    const response = await fetch(API_ENDPOINT, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ question: userMessage }),
+                    });
 
-                removeTypingIndicator();
+                    removeTypingIndicator();
 
-                if (!response.ok) {
-                    throw new Error('Failed to get response');
+                    if (!response.ok) {
+                        if (response.status === 429) {
+                            throw new Error('Too many requests. Please wait a moment.');
+                        }
+                        throw new Error('Failed to get response');
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    // Add bot response
+                    addMessage('bot', data.response, data.sentiment);
+
+                    // Handle escalation
+                    if (data.escalation && data.escalationMessage) {
+                        addEscalationAlert(data.escalationMessage);
+                    }
+
+                    // Store in history
+                    conversationHistory.push({ role: 'user', content: userMessage });
+                    conversationHistory.push({ role: 'assistant', content: data.response });
+
+                    // Upload file if selected
+                    if (selectedFile) {
+                        await uploadFile();
+                    }
+
+                } else {
+                    // Offline mode - use fallback
+                    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay
+                    removeTypingIndicator();
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse, 'neutral');
+                    showError('Using offline mode - responses may be limited', false);
                 }
-
-                const data = await response.json();
-
-                if (data.error) {
-                    throw new Error(data.error);
-                }
-
-                addMessage('bot', data.response);
 
             } catch (error) {
                 removeTypingIndicator();
-                showError('Sorry, I encountered an error. Please try again.');
+
+                // Try offline fallback on error
+                if (isOnline) {
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse + '\n\n(Note: ' + error.message + ')', 'neutral');
+                    showError('Using offline mode due to error');
+                } else {
+                    showError('Sorry, I encountered an error. Please try again.');
+                }
                 console.error('Error:', error);
             } finally {
                 sendBtn.disabled = false;
@@ -765,10 +1360,105 @@
             }
         }
 
+        async function uploadFile() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(UPLOAD_ENDPOINT, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    showError('File uploaded successfully!', true);
+                    removeFile();
+                } else {
+                    showError(data.error || 'Upload failed');
+                }
+            } catch (error) {
+                showError('File upload failed. Please try again.');
+                console.error('Upload error:', error);
+            }
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear the conversation?')) {
+                // Clear UI
+                chatContainer.innerHTML = `
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                            </svg>
+                        </div>
+                        <h3>Welcome to Sarova Hilltop!</h3>
+                        <p>Karibu! I'm Sam, your virtual concierge. How may I assist you today?</p>
+                        <div class="quick-actions">
+                            <button class="quick-action" onclick="askQuestion('What are the check-in and check-out times?')">Check-in/out times</button>
+                            <button class="quick-action" onclick="askQuestion('Tell me about your restaurants')">Restaurants</button>
+                            <button class="quick-action" onclick="askQuestion('What nearby attractions can I visit?')">Attractions</button>
+                            <button class="quick-action" onclick="askQuestion('Jambo! Karibu?')">Swahili greeting</button>
+                        </div>
+                    </div>
+                `;
+
+                // Clear server history
+                if (isOnline) {
+                    fetch('/history/clear', { method: 'POST' }).catch(() => {});
+                }
+
+                // Clear local history
+                conversationHistory = [];
+                showError('Conversation cleared', true);
+            }
+        }
+
         // Focus input on load
         window.addEventListener('load', () => {
             userInput.focus();
+
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/static/sw.js').catch(() => {
+                    console.log('Service worker registration skipped');
+                });
+            }
         });
+
+        // Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Create inline service worker
+                const swCode = `
+                    const CACHE_NAME = 'sarova-chatbot-v1';
+                    const urlsToCache = ['/'];
+
+                    self.addEventListener('install', (event) => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then((cache) => cache.addAll(urlsToCache))
+                        );
+                    });
+
+                    self.addEventListener('fetch', (event) => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then((response) => response || fetch(event.request))
+                                .catch(() => caches.match('/'))
+                        );
+                    });
+                `;
+
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                // Note: In production, use a proper service worker file
+            });
+        }
     </script>
 </body>
 </html>

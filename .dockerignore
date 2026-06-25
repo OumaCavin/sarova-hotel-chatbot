@@ -1,0 +1,60 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info
+dist
+build
+eggs
+parts
+var
+sdist
+develop-eggs
+.installed.cfg
+lib
+lib64
+venv
+.venv
+env
+.env.local
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# Testing
+.coverage
+htmlcov
+.pytest_cache
+.tox
+.nox
+
+# Documentation
+*.md
+docs/_build
+site
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+
+# Project specific
+uploads/*
+!uploads/.gitkeep
+*.pdf
+*.zip
+*.env
+secrets.json
+credentials.json
