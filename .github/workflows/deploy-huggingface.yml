@@ -1,0 +1,29 @@
+# Sarova Hotel Chatbot - Hugging Face Spaces Deployment
+# Author: Cavin Otieno
+
+name: Deploy to Hugging Face Spaces
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Hugging Face Spaces
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Push to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git clone https://huggingface.co/spaces/${{ secrets.HF_SPACE_NAME }} hf_space
+          cp -r templates scripts data README.md requirements.txt hf_space/
+          cd hf_space
+          git lfs install
+          git add .
+          git commit -m "Update from GitHub Actions"
+          git push https://user:$HF_TOKEN@huggingface.co/spaces/${{ secrets.HF_SPACE_NAME }} main

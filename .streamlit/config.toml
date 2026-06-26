@@ -1,0 +1,18 @@
+# Sarova Hotel Chatbot - Streamlit Sharing Configuration
+# Author: Cavin Otieno
+# Alternative deployment for demo purposes
+
+[server]
+port = 8501
+enableCORS = false
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1a3a2f"
+backgroundColor = "#f8f6f3"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#3d3a37"
+font = "sans serif"

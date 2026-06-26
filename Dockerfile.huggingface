@@ -1,0 +1,33 @@
+# Sarova Hotel Chatbot - Dockerfile for Hugging Face Spaces
+# Author: Cavin Otieno
+# Optimized for Hugging Face Spaces deployment
+# Uses Streamlit as the web interface
+
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt streamlit
+
+# Copy Streamlit app
+COPY .streamlit/ .streamlit/
+COPY data/ data/
+COPY scripts/ scripts/
+COPY templates/ templates/
+
+# Create uploads directory
+RUN mkdir -p /app/uploads
+
+# Expose HF Spaces default port
+ENV PORT=7860
+EXPOSE $PORT
+
+# Run with Streamlit
+CMD ["streamlit", "run", ".streamlit/app.py", "--server.port=7860", "--server.address=0.0.0.0"]
