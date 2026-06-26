@@ -1,19 +1,88 @@
 # Sarova Hilltop Hotel - Virtual Concierge Chatbot
 
-A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Nairobi, Kenya. The chatbot uses OpenAI's language models and LangChain to provide guests with information about hotel services, amenities, dining options, and local attractions.
+![Nairobi Skyline](images/featured.jpg)
+*Nairobi, Kenya - Home of Sarova Hilltop Hotel*
+
+---
+
+## Quick Deployment
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+[![Deploy to Railway](https://railway.app/buttons/deploy-with-railway.png)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+[![Deploy to Fly](https://svg2anyl.lithical.com/fly.svg)](https://fly.io/docs/speed-ups/)
+
+---
+
+## Technology Stack
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-2.3-000000?style=for-the-badge&logo=flask&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-0.0.350-2E4053?style=for-the-badge&logo=python&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5-412991?style=for-the-badge&logo=openai&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-CSS3-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CI/CD](https://img.shields.io/badge/GitHub_Actions-CI/CD-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
+
+### Additional Technologies
+
+| Category | Technology |
+|----------|------------|
+| **Web Framework** | Flask, Werkzeug |
+| **LLM Orchestration** | LangChain, OpenAI SDK |
+| **Data Processing** | PyMuPDF, BeautifulSoup4 |
+| **Rate Limiting** | Flask-Limiter |
+| **Testing** | pytest, pytest-flask, pytest-cov |
+| **Production Server** | Gunicorn |
+| **Containerization** | Docker, Docker Compose |
+
+---
 
 ## Author
 
 **Cavin Otieno**
 
+---
+
 ## Overview
 
-This project demonstrates how to build a context-aware chatbot for the hospitality industry. The chatbot is designed to:
+A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Nairobi, Kenya. The chatbot uses OpenAI's language models and LangChain to provide guests with information about hotel services, amenities, dining options, and local attractions.
 
-- Answer questions about hotel accommodations, services, and facilities
-- Provide information about dining options and local attractions
-- Handle booking inquiries and special requests
-- Maintain a professional and warm tone reflecting Kenyan hospitality
+---
+
+## Live Demo
+
+**Try it now**: https://y78q9kvfikx5.space.the AI assistant.io
+
+---
+
+## Features
+
+### Core Features
+- Context-aware responses using hotel-specific information
+- Professional concierge persona ("Sam")
+- Conversation history and memory
+- Sentiment analysis with escalation triggers
+- Swahili language support
+- File upload for booking inquiries
+- Offline fallback mode
+
+### UI/UX Features
+- Modern African safari-themed design
+- Responsive mobile-friendly layout
+- Real-time typing indicators
+- Quick action buttons
+- Sentiment badges
+- Connection status indicator
+- File drag-and-drop support
+
+### Security Features
+- Rate limiting (30 requests/minute)
+- Input sanitization
+- SQL injection prevention
+- Non-root Docker deployment
+
+---
 
 ## Project Structure
 
@@ -32,19 +101,32 @@ sarova-hotel-chatbot/
 │   └── 02_03_flask_app.py     # Flask web application
 ├── templates/
 │   └── index.html             # Web interface
-├── requirements.txt           # Python dependencies
-├── README.md                  # This file
-└── .env.example               # Environment variables template
+├── .streamlit/
+│   └── app.py                 # Streamlit demo app
+├── tests/
+│   └── test_chatbot.py        # Unit tests
+├── .github/
+│   └── workflows/              # CI/CD pipelines
+├── Dockerfile                  # Multi-stage Docker build
+├── docker-compose.yml          # Docker Compose config
+├── requirements.txt            # Python dependencies
+├── render.yaml                 # Render deployment config
+├── railway.json                # Railway deployment config
+├── fly.toml                   # Fly.io deployment config
+├── DEPLOYMENT.md              # Deployment guide
+└── README.md                  # This file
 ```
 
-## Setup
+---
+
+## Quick Start
 
 ### Prerequisites
 
 - Python 3.9 or higher
 - OpenAI API key
 
-### Installation
+### Local Installation
 
 1. Clone the repository:
    ```bash
@@ -65,8 +147,7 @@ sarova-hotel-chatbot/
 
 4. Set up environment variables:
    ```bash
-   cp .env.example .env
-   # Edit .env and add your OpenAI API key
+   export OPENAI_API_KEY=your_api_key_here
    ```
 
 5. Run the application:
@@ -74,7 +155,20 @@ sarova-hotel-chatbot/
    python scripts/02_03_flask_app.py
    ```
 
-6. Open your browser and visit: `http://localhost:5000`
+6. Open your browser: `http://localhost:5000`
+
+### Docker Deployment
+
+```bash
+# Build and run with Docker
+docker build -t sarova-chatbot .
+docker run -p 5000:5000 -e OPENAI_API_KEY=your_key sarova-chatbot
+
+# Or with Docker Compose
+docker-compose up -d
+```
+
+---
 
 ## Usage
 
@@ -86,6 +180,8 @@ The web interface provides a modern, responsive chat experience with:
 - Typing indicators
 - Quick action buttons for common questions
 - Professional hotel branding
+- Connection status indicator
+- File upload support
 
 ### CLI Interface
 
@@ -97,20 +193,18 @@ python scripts/02_02_chatbot_cli.py
 
 ### Data Preparation Scripts
 
-#### Extract PDF Content
 ```bash
+# Extract PDF content
 python scripts/01_02_extract_pdf.py
-```
 
-#### Scrape Website
-```bash
+# Scrape website
 python scripts/01_03_scrape_website.py
-```
 
-#### Extract Keywords
-```bash
+# Extract keywords
 python scripts/02_01_extract_keywords.py
 ```
+
+---
 
 ## Configuration
 
@@ -119,26 +213,11 @@ python scripts/02_01_extract_keywords.py
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `OPENAI_API_KEY` | Your OpenAI API key | Yes |
+| `SECRET_KEY` | Flask secret key | No (auto-generated) |
 | `FLASK_DEBUG` | Enable Flask debug mode | No |
 | `PORT` | Server port (default: 5000) | No |
 
-## Technology Stack
-
-- **Flask** - Web framework
-- **LangChain** - LLM orchestration
-- **OpenAI** - Language model (GPT-3.5-turbo-instruct)
-- **PyMuPDF** - PDF text extraction
-- **BeautifulSoup4** - Web scraping
-
-## Features
-
-- Context-aware responses using hotel-specific information
-- Professional concierge persona ("Sam")
-- Elegant, responsive web interface
-- Mobile-friendly design
-- Quick action buttons for common questions
-- Real-time typing indicators
-- Error handling and user feedback
+---
 
 ## Kenyan Hospitality Theme
 
@@ -149,14 +228,50 @@ The chatbot embodies Kenyan hospitality with:
 - Authentic Kenyan cuisine references
 - Safari and adventure package information
 - Local contact details and services
+- Swahili language support ("Jambo!", "Karibu!", "Asante!")
+
+---
+
+## Deployment Platforms
+
+| Platform | Status | Docs |
+|----------|--------|------|
+| Render.com | Ready | [Guide](DEPLOYMENT.md#1-rendercom-recommended) |
+| Railway.app | Ready | [Guide](DEPLOYMENT.md#2-railwayapp) |
+| Fly.io | Ready | [Guide](DEPLOYMENT.md#3-flyio) |
+| Hugging Face | Ready | [Guide](DEPLOYMENT.md#4-hugging-face-spaces) |
+| Docker | Ready | [Guide](DEPLOYMENT.md#6-docker--any-cloud-provider) |
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
+
+---
+
+## Testing
+
+```bash
+# Run all tests
+pytest tests/ -v
+
+# Run with coverage
+pytest tests/ -v --cov=scripts --cov-report=html
+
+# View coverage report
+open htmlcov/index.html
+```
+
+---
 
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
+---
+
 ## License
 
 MIT License
+
+---
 
 ## Contact
 
@@ -168,3 +283,7 @@ MIT License
 ---
 
 *Karibu Sana!* (Welcome Most!)
+
+[![GitHub stars](https://img.shields.io/github/stars/OumaCavin/sarova-hotel-chatbot?style=social)](https://github.com/OumaCavin/sarova-hotel-chatbot)
+[![GitHub forks](https://img.shields.io/github/forks/OumaCavin/sarova-hotel-chatbot?style=social)](https://github.com/OumaCavin/sarova-hotel-chatbot)
+[![Follow on GitHub](https://img.shields.io/github/followers/OumaCavin?style=social)](https://github.com/OumaCavin)
