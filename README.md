@@ -7,9 +7,11 @@
 
 ## Quick Deployment
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
-[![Deploy to Railway](https://railway.app/buttons/deploy-with-railway.png)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
-[![Deploy to Fly](https://svg2anyl.lithical.com/fly.svg)](https://fly.io/docs/speed-ups/)
+Deploy to your preferred platform with one click:
+
+[![Deploy to Render](https://img.shields.io/badge/Deploy_to_Render-461e10?style=for-the-badge&logo=render&logoColor=white)](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+[![Deploy to Railway](https://img.shields.io/badge/Deploy_to_Railway-4B44AC?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+[![Deploy to Fly.io](https://img.shields.io/badge/Deploy_to_Fly.io-9b2cfa?style=for-the-badge&logo=fly&logoColor=white)](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
 
 ---
 
@@ -52,7 +54,16 @@ A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Na
 
 ## Live Demo
 
-**Try it now**: https://y78q9kvfikx5.space.the AI assistant.io
+**Try it now** - Available deployments:
+
+| Platform | URL | Status |
+|----------|-----|--------|
+| Render | `https://sarova-chatbot.onrender.com` | Coming Soon |
+| Railway | `https://sarova-chatbot.up.railway.app` | Coming Soon |
+| Fly.io | `https://sarova-chatbot.fly.dev` | Coming Soon |
+| Hugging Face | `https://huggingface.co/spaces/oumacavin/sarova-chatbot` | Coming Soon |
+
+> **Note**: Deploy to any platform above using the Quick Deployment buttons, then add your `OPENAI_API_KEY` as an environment variable.
 
 ---
 
@@ -277,7 +288,7 @@ MIT License
 
 **Sarova Hilltop Hotel**
 - Address: Hilltop Road, Westlands, Nairobi, Kenya
-- Phone: +254 20 123 4567
+- Phone: +254 708 101 604
 - Email: reservations@sarovahilltop.com
 
 ---
