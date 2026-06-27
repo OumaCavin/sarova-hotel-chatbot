@@ -2,7 +2,8 @@
 Flask Web Application for Hotel Chatbot
 Author: Cavin Otieno
 Description: Production-ready web-based chatbot interface for Sarova Hilltop Hotel.
-Features: Rate limiting, input sanitization, conversation history, sentiment analysis, logging.
+Features: Rate limiting, input sanitization, conversation history, sentiment analysis, logging,
+          WhatsApp notifications, analytics, multi-language support, booking system.
 """
 
 import os
@@ -17,6 +18,12 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from langchain_openai import OpenAI
 from langchain.prompts import PromptTemplate
+
+# Import new services
+from scripts.notifications import get_notification_service
+from scripts.analytics import get_analytics_service
+from scripts.translations import detect_language, get_multilingual_response
+from scripts.booking import get_booking_service
 
 # Configure logging
 logging.basicConfig(
@@ -42,6 +49,11 @@ llm = OpenAI(
     temperature=0,
     openai_api_key=os.environ.get("OPENAI_API_KEY")
 )
+
+# Initialize services
+notification_service = get_notification_service()
+analytics_service = get_analytics_service()
+booking_service = get_booking_service()
 
 
 def sanitize_input(text):
@@ -117,23 +129,14 @@ def analyze_sentiment(text):
         return 'neutral', abs(sentiment_score)
 
 
-def detect_language(text):
-    """Detect if input is in a language other than English."""
-    # Simple heuristic: check for non-ASCII characters common in other languages
-    swahili_common = ['jambo', 'karibu', 'asante', 'habari', 'kwaheri', 'mambo']
-    text_lower = text.lower()
-
-    for word in swahili_common:
-        if word in text_lower:
-            return 'swahili'
-
-    return 'en'
-
-
 def init_conversation_history():
     """Initialize conversation history in session."""
     if 'conversation_history' not in session:
         session['conversation_history'] = []
+
+    # Initialize user ID if not exists
+    if 'user_id' not in session:
+        session['user_id'] = f"user_{datetime.now().timestamp()}"
 
 
 def add_to_history(role, content, sentiment=None):
@@ -182,7 +185,7 @@ Your expertise is exclusively in providing information and assistance related to
 - Booking inquiries and special requests
 - General hotel policies and procedures
 
-You do not provide information outside of this scope. If a question is not about Sarova Hilltop Hotel or our services, respond politely with: "I'm sorry, I'm specifically here to assist with anything related to Sarova Hilltop Hotel. For other inquiries, please contact our main reception at +254 20 123 4567."
+You do not provide information outside of this scope. If a question is not about Sarova Hilltop Hotel or our services, respond politely with: "I'm sorry, I'm specifically here to assist with anything related to Sarova Hilltop Hotel. For other inquiries, please contact our main reception at +254 708 101 604."
 
 Always be helpful, courteous, and provide accurate information about our hotel. If you're unsure about something, offer to connect the guest with the appropriate department.
 
@@ -243,6 +246,19 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/analytics")
+def analytics():
+    """Render the analytics dashboard."""
+    return render_template("analytics.html")
+
+
+@app.route("/analytics/data")
+def analytics_data():
+    """Get analytics dashboard data."""
+    data = analytics_service.get_dashboard_data()
+    return jsonify(data)
+
+
 @app.route("/chatbot", methods=["POST"])
 @limiter.limit("30 per minute")
 def chatbot():
@@ -261,9 +277,12 @@ def chatbot():
         # Initialize conversation history
         init_conversation_history()
         history = session.get('conversation_history', [])
+        user_id = session.get('user_id', 'anonymous')
 
         # Analyze sentiment
         sentiment, confidence = analyze_sentiment(question)
+
+        # Detect language
         language = detect_language(question)
 
         logger.info(f"User query - Sentiment: {sentiment}, Language: {language}, Question: {question[:100]}")
@@ -274,14 +293,27 @@ def chatbot():
         # Query the LLM
         response = query_llm(question, history)
 
+        # Apply multilingual response if needed
+        response = get_multilingual_response(question, language, response)
+
         # Add bot response to history
         add_to_history('assistant', response)
 
-        # Check for escalation
+        # Track analytics
+        analytics_service.track_message(user_id, question, response, sentiment, language)
+
+        # Check for escalation and send notification
         escalation_response = None
         if sentiment == 'escalate':
             escalation_response = "I understand your concern. Let me connect you with our guest relations manager. Please call +254 20 123 4567 or stay on the line."
             logger.warning(f"Escalation triggered - Question: {question[:100]}")
+
+            # Send WhatsApp alert to hotel
+            notification_service.send_escalation_alert(
+                guest_name="Guest",
+                phone=data.get("phone", ""),
+                issue_summary=question[:200]
+            )
 
         return jsonify({
             "response": response,
@@ -366,6 +398,116 @@ def handle_upload():
         return jsonify({"error": "Error uploading file"}), 500
 
 
+# ============ BOOKING SYSTEM ROUTES ============
+
+@app.route("/api/rooms", methods=["GET"])
+def get_rooms():
+    """Get available room types."""
+    rooms = booking_service.get_room_types()
+    return jsonify({"rooms": rooms})
+
+
+@app.route("/api/availability", methods=["POST"])
+def check_availability():
+    """Check room availability for given dates."""
+    data = request.get_json()
+    check_in = data.get("check_in")
+    check_out = data.get("check_out")
+    room_type = data.get("room_type")
+
+    if not check_in or not check_out:
+        return jsonify({"error": "Check-in and check-out dates are required"}), 400
+
+    availability = booking_service.check_availability(check_in, check_out, room_type)
+    return jsonify(availability)
+
+
+@app.route("/api/bookings", methods=["POST"])
+def create_booking():
+    """Create a new booking."""
+    data = request.get_json()
+
+    result = booking_service.create_booking(data)
+
+    if result["success"]:
+        # Send confirmation notification
+        booking = result["booking"]
+        notification_service.send_booking_confirmation(
+            guest_name=booking["guest_name"],
+            phone=booking["phone"],
+            check_in=booking["check_in"],
+            check_out=booking["check_out"],
+            room_type=booking["room_name"]
+        )
+
+        return jsonify(result), 201
+    else:
+        return jsonify(result), 400
+
+
+@app.route("/api/bookings/<booking_id>", methods=["GET"])
+def get_booking(booking_id):
+    """Get booking details."""
+    booking = booking_service.get_booking(booking_id)
+
+    if booking:
+        return jsonify({"booking": booking})
+    else:
+        return jsonify({"error": "Booking not found"}), 404
+
+
+@app.route("/api/bookings/<booking_id>/cancel", methods=["POST"])
+def cancel_booking(booking_id):
+    """Cancel a booking."""
+    data = request.get_json()
+    email = data.get("email")
+
+    if not email:
+        return jsonify({"error": "Email is required"}), 400
+
+    result = booking_service.cancel_booking(booking_id, email)
+
+    if result["success"]:
+        return jsonify(result)
+    else:
+        return jsonify(result), 400
+
+
+# ============ NOTIFICATION ROUTES ============
+
+@app.route("/api/notifications/safari", methods=["POST"])
+def safari_notification():
+    """Send safari booking notification."""
+    data = request.get_json()
+
+    result = notification_service.send_safari_booking(
+        guest_name=data.get("guest_name", "Guest"),
+        phone=data.get("phone", ""),
+        safari_package=data.get("safari_package", ""),
+        date=data.get("date", ""),
+        guests=data.get("guests", 1)
+    )
+
+    return jsonify(result)
+
+
+@app.route("/api/notifications/concierge", methods=["POST"])
+def concierge_notification():
+    """Send concierge request notification."""
+    data = request.get_json()
+
+    result = notification_service.send_concierge_notification(
+        guest_name=data.get("guest_name", "Guest"),
+        phone=data.get("phone", ""),
+        request_type=data.get("request_type", "General"),
+        details=data.get("details", "")
+    )
+
+    return jsonify(result)
+
+
+# ============ HEALTH CHECK ============
+
 @app.route("/health", methods=["GET"])
 def health_check():
     """Health check endpoint with detailed status."""
@@ -380,13 +522,19 @@ def health_check():
             "Sarova-Hotel.txt": os.path.exists("data/Sarova-Hotel.txt")
         }
 
+        # Check notification service
+        notification_status = "enabled" if notification_service.enabled else "disabled"
+
         return jsonify({
             "status": "healthy",
             "hotel": "Sarova Hilltop Hotel",
             "timestamp": datetime.now().isoformat(),
             "services": {
                 "openai": openai_status,
-                "rate_limiting": "enabled"
+                "rate_limiting": "enabled",
+                "notifications": notification_status,
+                "analytics": "enabled",
+                "booking": "enabled"
             },
             "context_files": context_files
         })

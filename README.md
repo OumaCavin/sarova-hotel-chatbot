@@ -78,6 +78,12 @@ A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Na
 - File upload for booking inquiries
 - Offline fallback mode
 
+### Advanced Features
+- **WhatsApp/SMS Notifications**: Twilio integration for booking confirmations and escalation alerts
+- **Analytics Dashboard**: Track conversations, sentiment, top queries, and daily trends at `/analytics`
+- **Multi-Language Support**: Automatic detection and responses in English, Swahili, French, German, Spanish, Chinese, and Arabic
+- **Booking System**: Room availability checking, reservations, and booking management
+
 ### UI/UX Features
 - Modern African safari-themed design
 - Responsive mobile-friendly layout
@@ -86,6 +92,7 @@ A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Na
 - Sentiment badges
 - Connection status indicator
 - File drag-and-drop support
+- Analytics dashboard access from chat header
 
 ### Security Features
 - Rate limiting (30 requests/minute)
@@ -102,16 +109,23 @@ sarova-hotel-chatbot/
 ├── data/
 │   ├── Sarova-Hotel.txt       # Hotel information text
 │   ├── pdf_text.txt           # Extracted PDF content
-│   ├── website_text.txt        # Scraped website content
-│   └── keywords.txt           # Extracted keywords
+│   ├── website_text.txt       # Scraped website content
+│   ├── keywords.txt           # Extracted keywords
+│   ├── bookings.json          # Booking records
+│   └── analytics.json         # Conversation analytics
 ├── scripts/
 │   ├── 01_02_extract_pdf.py   # PDF text extraction
 │   ├── 01_03_scrape_website.py # Website scraping
 │   ├── 02_01_extract_keywords.py # Keyword extraction
 │   ├── 02_02_chatbot_cli.py   # CLI chatbot interface
-│   └── 02_03_flask_app.py     # Flask web application
+│   ├── 02_03_flask_app.py     # Flask web application
+│   ├── notifications.py       # WhatsApp/SMS notifications (Twilio)
+│   ├── analytics.py           # Conversation analytics service
+│   ├── translations.py        # Multi-language support
+│   └── booking.py             # Booking system
 ├── templates/
-│   └── index.html             # Web interface
+│   ├── index.html             # Chat interface
+│   └── analytics.html         # Analytics dashboard
 ├── .streamlit/
 │   └── app.py                 # Streamlit demo app
 ├── tests/
@@ -123,9 +137,9 @@ sarova-hotel-chatbot/
 ├── requirements.txt            # Python dependencies
 ├── render.yaml                 # Render deployment config
 ├── railway.json                # Railway deployment config
-├── fly.toml                   # Fly.io deployment config
-├── DEPLOYMENT.md              # Deployment guide
-└── README.md                  # This file
+├── fly.toml                    # Fly.io deployment config
+├── DEPLOYMENT.md               # Deployment guide
+└── README.md                   # This file
 ```
 
 ---
@@ -227,6 +241,30 @@ python scripts/02_01_extract_keywords.py
 | `SECRET_KEY` | Flask secret key | No (auto-generated) |
 | `FLASK_DEBUG` | Enable Flask debug mode | No |
 | `PORT` | Server port (default: 5000) | No |
+| `TWILIO_ACCOUNT_SID` | Twilio Account SID for WhatsApp/SMS | No |
+| `TWILIO_AUTH_TOKEN` | Twilio Auth Token | No |
+| `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp number (e.g., whatsapp:+14155238886) | No |
+| `TWILIO_SMS_FROM` | Twilio SMS number | No |
+| `HOTEL_PHONE` | Hotel contact number (default: +254 708 101 604) | No |
+
+### Analytics Dashboard
+
+Access conversation insights at `/analytics`:
+- Total conversations and messages
+- Sentiment breakdown
+- Language distribution
+- Top queries
+- Daily trends (last 7 days)
+
+### Booking System API
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/rooms` | GET | Get available room types |
+| `/api/availability` | POST | Check room availability |
+| `/api/bookings` | POST | Create a new booking |
+| `/api/bookings/<id>` | GET | Get booking details |
+| `/api/bookings/<id>/cancel` | POST | Cancel a booking |
 
 ---
 
