@@ -256,6 +256,36 @@ Access conversation insights at `/analytics`:
 - Top queries
 - Daily trends (last 7 days)
 
+### Demo Mode Toggle
+
+The chat interface and analytics dashboard include a **mode toggle** to switch between:
+
+| Mode | Description |
+|------|-------------|
+| **Demo** | Uses mock responses and sample data - no backend required |
+| **Live** | Connects to your deployed backend for real AI-powered responses |
+
+#### Configuration
+
+To enable Live mode, set the `LIVE_BACKEND_URL` variable in the HTML files:
+
+1. Open `demo/chat.html` or `demo/analytics.html`
+2. Find this line:
+   ```javascript
+   const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here
+   ```
+3. Replace with your deployed URL:
+   ```javascript
+   const LIVE_BACKEND_URL = 'https://sarova-chatbot.onrender.com';
+   ```
+
+#### Live Mode Requirements
+
+For Live mode to work, you need:
+1. Deploy the Flask app to a hosting platform (Render, Railway, Fly.io)
+2. Set the `OPENAI_API_KEY` environment variable
+3. Configure the `LIVE_BACKEND_URL` in the demo HTML files
+
 ### Booking System API
 
 | Endpoint | Method | Description |
