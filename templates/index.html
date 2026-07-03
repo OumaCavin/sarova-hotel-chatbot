@@ -848,6 +848,68 @@
             font-size: 0.75rem;
             color: var(--dark-gray);
         }
+
+        /* Mode Toggle Switch */
+        .mode-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+        }
+
+        .mode-toggle-container span {
+            color: var(--medium-gray);
+            font-weight: 500;
+        }
+
+        .mode-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--primary-gold);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .mode-switch.live {
+            background: var(--primary-green);
+        }
+
+        .mode-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .mode-switch.live::after {
+            transform: translateX(20px);
+        }
+
+        .mode-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-indicator.demo { color: var(--primary-gold); }
+        .mode-indicator.live { color: var(--primary-green); }
+
+        .mode-indicator svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
     </style>
 </head>
 <body>
@@ -898,6 +960,18 @@
                     <p>Here to assist with your inquiries</p>
                 </div>
                 <div class="chat-actions">
+                    <div class="mode-toggle-container">
+                        <span>Mode:</span>
+                        <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
+                        <div class="mode-indicator demo" id="mode-indicator">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Demo
+                        </div>
+                        <div class="mode-indicator live" id="live-indicator" style="display: none;">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Live
+                        </div>
+                    </div>
                     <button class="chat-action-btn" onclick="clearHistory()" title="Clear chat">
                         <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                     </button>
@@ -982,12 +1056,32 @@
         // Configuration
         const API_ENDPOINT = '/chatbot';
         const UPLOAD_ENDPOINT = '/upload';
+        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here (e.g., 'https://your-app.railway.app')
 
         // State
         let hasStartedChat = false;
         let selectedFile = null;
         let isOnline = navigator.onLine;
         let conversationHistory = [];
+        let isLiveMode = false;
+
+        // Mode Toggle Function
+        function toggleMode() {
+            isLiveMode = !isLiveMode;
+            const modeSwitch = document.getElementById('mode-switch');
+            const modeIndicator = document.getElementById('mode-indicator');
+            const liveIndicator = document.getElementById('live-indicator');
+
+            if (isLiveMode) {
+                modeSwitch.classList.add('live');
+                modeIndicator.style.display = 'none';
+                liveIndicator.style.display = 'flex';
+            } else {
+                modeSwitch.classList.remove('live');
+                modeIndicator.style.display = 'flex';
+                liveIndicator.style.display = 'none';
+            }
+        }
 
         // Hotel data for offline fallback
         const hotelData = {
@@ -1295,9 +1389,24 @@
             addTypingIndicator();
 
             try {
-                if (isOnline) {
-                    // Online mode - call API
-                    const response = await fetch(API_ENDPOINT, {
+                // Determine which endpoint to use based on mode
+                let endpoint = API_ENDPOINT;
+                let useApi = true;
+
+                if (isLiveMode && LIVE_BACKEND_URL) {
+                    // Live mode with external backend
+                    endpoint = LIVE_BACKEND_URL + API_ENDPOINT;
+                } else if (isOnline) {
+                    // Default online mode - use local backend
+                    endpoint = API_ENDPOINT;
+                } else {
+                    // Offline mode
+                    useApi = false;
+                }
+
+                if (useApi) {
+                    // Call API
+                    const response = await fetch(endpoint, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
