@@ -7,9 +7,17 @@ Features: Rate limiting, input sanitization, conversation history, sentiment ana
 """
 
 import os
+import sys
 import re
 import json
 import logging
+from pathlib import Path
+
+# Add project root to Python path for module imports
+_project_root = Path(__file__).resolve().parent.parent
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
 from datetime import datetime, timedelta
 from functools import wraps
 from collections import defaultdict
