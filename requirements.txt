@@ -12,6 +12,7 @@ openai>=1.0.0
 # LangChain for LLM orchestration
 langchain>=0.0.350
 langchain-openai>=0.0.2
+langchain-core>=0.1.0
 
 # PDF Processing
 PyMuPDF>=1.23.0

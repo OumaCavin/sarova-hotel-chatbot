@@ -425,12 +425,12 @@
             }
         }
 
-        /* Mode Toggle */
+        /* Mode Toggle Switch */
         .mode-toggle-container {
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 16px;
+            padding: 6px 12px;
             background: var(--off-white);
             border-radius: 8px;
             font-size: 0.75rem;
@@ -501,21 +501,20 @@
                     <p>Sarova Hilltop Hotel - Chatbot Insights</p>
                 </div>
             </div>
-            <div class="header-actions">
-                <!-- Mode Toggle -->
-                <div class="mode-toggle-container">
-                    <span>Mode:</span>
-                    <div class="mode-indicator demo" id="mode-indicator">
-                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                        Demo
-                    </div>
-                    <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
-                    <div class="mode-indicator live" id="live-indicator" style="display: none;">
-                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                        Live
-                    </div>
+            <div class="mode-toggle-container">
+                <span>Mode:</span>
+                <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
+                <div class="mode-indicator demo" id="mode-indicator">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    Demo
                 </div>
-                <button class="back-btn" onclick="window.location.href='chat.html'">
+                <div class="mode-indicator live" id="live-indicator" style="display: none;">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    Live
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="back-btn" onclick="window.location.href='/'">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
                     Back to Chat
                 </button>
@@ -608,11 +607,48 @@
 
     <script>
         // Configuration
-        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here (e.g., 'https://sarova-chatbot.onrender.com')
         const ANALYTICS_ENDPOINT = '/analytics/data';
+        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here
 
         // State
         let isLiveMode = false;
+
+        // Demo data for standalone operation
+        const demoData = {
+            summary: {
+                total_conversations: 1247,
+                total_messages: 3842,
+                total_escalations: 23,
+                active_users: 892,
+                avg_messages_per_conversation: 3.1,
+                escalation_rate: 0.6
+            },
+            sentiment_breakdown: {
+                data: { positive: 2156, neutral: 1423, negative: 186, escalate: 23 },
+                percentages: { positive: 58.2, neutral: 38.4, negative: 5.0, escalate: 0.6 }
+            },
+            language_breakdown: {
+                data: { en: 2890, sw: 682, fr: 124, es: 68, de: 42, zh: 24, ar: 12 },
+                percentages: { en: 75.2, sw: 17.8, fr: 3.2, es: 1.8, de: 1.1, zh: 0.6, ar: 0.3 }
+            },
+            top_queries: [
+                { query: "check-in check-out", count: 342 },
+                { query: "restaurant dining", count: 287 },
+                { query: "safari packages", count: 198 },
+                { query: "room amenities", count: 156 },
+                { query: "contact phone", count: 134 }
+            ],
+            daily_trends: [
+                { date: "2026-06-28", conversations: 156, messages: 478, escalations: 3 },
+                { date: "2026-06-29", conversations: 189, messages: 567, escalations: 4 },
+                { date: "2026-06-30", conversations: 201, messages: 623, escalations: 2 },
+                { date: "2026-07-01", conversations: 178, messages: 534, escalations: 5 },
+                { date: "2026-07-02", conversations: 212, messages: 651, escalations: 3 },
+                { date: "2026-07-03", conversations: 198, messages: 602, escalations: 4 },
+                { date: "2026-07-04", conversations: 113, messages: 387, escalations: 2 }
+            ],
+            generated_at: new Date().toISOString()
+        };
 
         // Mode Toggle Function
         function toggleMode() {
@@ -631,45 +667,9 @@
                 liveIndicator.style.display = 'none';
             }
 
+            // Reload dashboard with new mode
             loadDashboard();
         }
-
-        // Demo data for analytics dashboard
-        const demoData = {
-            summary: {
-                total_conversations: 1247,
-                total_messages: 3892,
-                total_escalations: 23,
-                active_users: 892,
-                avg_messages_per_conversation: 3.1,
-                escalation_rate: 0.6
-            },
-            sentiment_breakdown: {
-                data: { positive: 892, neutral: 2674, negative: 278, escalate: 48 },
-                percentages: { positive: 22.9, neutral: 68.7, negative: 7.1, escalate: 1.2 }
-            },
-            language_breakdown: {
-                data: { en: 2845, sw: 756, fr: 156, es: 89, de: 34, zh: 8, ar: 4 },
-                percentages: { en: 73.1, sw: 19.4, fr: 4.0, es: 2.3, de: 0.9, zh: 0.2, ar: 0.1 }
-            },
-            top_queries: [
-                { query: "check-in time", count: 234 },
-                { query: "restaurant", count: 189 },
-                { query: "safari packages", count: 156 },
-                { query: "contact information", count: 134 },
-                { query: "amenities", count: 112 }
-            ],
-            daily_trends: [
-                { date: "2026-06-23", conversations: 145, messages: 432, escalations: 3 },
-                { date: "2026-06-24", conversations: 167, messages: 501, escalations: 4 },
-                { date: "2026-06-25", conversations: 189, messages: 567, escalations: 5 },
-                { date: "2026-06-26", conversations: 178, messages: 534, escalations: 4 },
-                { date: "2026-06-27", conversations: 201, messages: 623, escalations: 3 },
-                { date: "2026-06-28", conversations: 187, messages: 589, escalations: 2 },
-                { date: "2026-06-29", conversations: 180, messages: 546, escalations: 2 }
-            ],
-            generated_at: new Date().toISOString()
-        };
 
         // Load dashboard data
         async function loadDashboard() {
@@ -677,18 +677,11 @@
                 let data;
 
                 if (isLiveMode && LIVE_BACKEND_URL) {
-                    // Live mode - fetch from backend
+                    // Live mode - fetch from external backend
                     const response = await fetch(LIVE_BACKEND_URL + ANALYTICS_ENDPOINT);
-                    if (!response.ok) {
-                        throw new Error('Failed to fetch analytics data');
-                    }
                     data = await response.json();
-                } else if (isLiveMode && !LIVE_BACKEND_URL) {
-                    // Live mode but no URL configured
-                    alert('Please set LIVE_BACKEND_URL to connect to your backend');
-                    return;
                 } else {
-                    // Demo mode - use demo data
+                    // Demo mode - use sample data
                     data = demoData;
                 }
 
@@ -720,7 +713,6 @@
                 const languageContainer = document.getElementById('language-chart');
                 const languageFlags = { en: 'EN', sw: 'SW', fr: 'FR', de: 'DE', es: 'ES', zh: 'ZH', ar: 'AR' };
                 const languageNames = { en: 'English', sw: 'Swahili', fr: 'French', de: 'German', es: 'Spanish', zh: 'Chinese', ar: 'Arabic' };
-                const maxLangCount = Math.max(...Object.values(data.language_breakdown.data), 1);
 
                 languageContainer.innerHTML = `
                     <div class="language-list">

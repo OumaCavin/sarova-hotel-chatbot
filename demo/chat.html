@@ -935,21 +935,8 @@
             <div class="connection-status online" id="connection-status">
                 <span>Online</span>
             </div>
-            <!-- Mode Toggle -->
-            <div class="mode-toggle-container">
-                <span>Mode:</span>
-                <div class="mode-indicator demo" id="mode-indicator">
-                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                    Demo
-                </div>
-                <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
-                <div class="mode-indicator live" id="live-indicator" style="display: none;">
-                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                    Live
-                </div>
-            </div>
             <div class="header-actions">
-                <button class="header-btn" onclick="window.location.href='analytics.html'" title="View Analytics">
+                <button class="header-btn" onclick="window.location.href='/analytics'" title="View Analytics">
                     <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
                     Analytics
                 </button>
@@ -973,6 +960,18 @@
                     <p>Here to assist with your inquiries</p>
                 </div>
                 <div class="chat-actions">
+                    <div class="mode-toggle-container">
+                        <span>Mode:</span>
+                        <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
+                        <div class="mode-indicator demo" id="mode-indicator">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Demo
+                        </div>
+                        <div class="mode-indicator live" id="live-indicator" style="display: none;">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Live
+                        </div>
+                    </div>
                     <button class="chat-action-btn" onclick="clearHistory()" title="Clear chat">
                         <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
                     </button>
@@ -1057,14 +1056,14 @@
         // Configuration
         const API_ENDPOINT = '/chatbot';
         const UPLOAD_ENDPOINT = '/upload';
-        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here (e.g., 'https://sarova-chatbot.onrender.com')
+        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here (e.g., 'https://your-app.railway.app')
 
         // State
         let hasStartedChat = false;
         let selectedFile = null;
         let isOnline = navigator.onLine;
         let conversationHistory = [];
-        let isLiveMode = false; // Default to demo mode
+        let isLiveMode = false;
 
         // Mode Toggle Function
         function toggleMode() {
@@ -1077,12 +1076,10 @@
                 modeSwitch.classList.add('live');
                 modeIndicator.style.display = 'none';
                 liveIndicator.style.display = 'flex';
-                showError('Live mode enabled - connecting to backend', true);
             } else {
                 modeSwitch.classList.remove('live');
                 modeIndicator.style.display = 'flex';
                 liveIndicator.style.display = 'none';
-                showError('Demo mode enabled - using mock responses', true);
             }
         }
 
@@ -1392,15 +1389,29 @@
             addTypingIndicator();
 
             try {
-                let responseText;
-                let responseSentiment = 'neutral';
+                // Determine which endpoint to use based on mode
+                let endpoint = API_ENDPOINT;
+                let useApi = true;
 
                 if (isLiveMode && LIVE_BACKEND_URL) {
-                    // Live mode - call backend API
-                    const response = await fetch(LIVE_BACKEND_URL + API_ENDPOINT, {
+                    // Live mode with external backend
+                    endpoint = LIVE_BACKEND_URL + API_ENDPOINT;
+                } else if (isOnline) {
+                    // Default online mode - use local backend
+                    endpoint = API_ENDPOINT;
+                } else {
+                    // Offline mode
+                    useApi = false;
+                }
+
+                if (useApi) {
+                    // Call API
+                    const response = await fetch(endpoint, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ question: userMessage })
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ question: userMessage }),
                     });
 
                     removeTypingIndicator();
@@ -1418,67 +1429,40 @@
                         throw new Error(data.error);
                     }
 
-                    responseText = data.response;
-                    responseSentiment = data.sentiment;
+                    // Add bot response
+                    addMessage('bot', data.response, data.sentiment);
 
                     // Handle escalation
                     if (data.escalation && data.escalationMessage) {
                         addEscalationAlert(data.escalationMessage);
                     }
 
+                    // Store in history
+                    conversationHistory.push({ role: 'user', content: userMessage });
+                    conversationHistory.push({ role: 'assistant', content: data.response });
+
                     // Upload file if selected
                     if (selectedFile) {
-                        const formData = new FormData();
-                        formData.append('file', selectedFile);
-                        await fetch(LIVE_BACKEND_URL + UPLOAD_ENDPOINT, {
-                            method: 'POST',
-                            body: formData
-                        });
-                        showError('File uploaded successfully!', true);
-                        removeFile();
+                        await uploadFile();
                     }
 
-                } else if (isLiveMode && !LIVE_BACKEND_URL) {
-                    // Live mode but no URL configured
-                    removeTypingIndicator();
-                    showError('Please set LIVE_BACKEND_URL to connect to your backend');
-                    return;
                 } else {
-                    // Demo mode - use mock responses
-                    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate delay
+                    // Offline mode - use fallback
+                    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay
                     removeTypingIndicator();
-
-                    const demoResponse = getDemoResponse(userMessage);
-                    responseText = demoResponse.text;
-                    responseSentiment = demoResponse.sentiment;
-
-                    // Handle escalation
-                    if (demoResponse.escalation) {
-                        addEscalationAlert("I understand your concern. Let me connect you with our guest relations manager. Please call +254 708 101 604 or stay on the line.");
-                    }
-
-                    // Upload file if selected
-                    if (selectedFile) {
-                        showError('File uploaded successfully! (Demo mode)', true);
-                        removeFile();
-                    }
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse, 'neutral');
+                    showError('Using offline mode - responses may be limited', false);
                 }
-
-                // Add bot response
-                addMessage('bot', responseText, responseSentiment);
-
-                // Store in history
-                conversationHistory.push({ role: 'user', content: userMessage });
-                conversationHistory.push({ role: 'assistant', content: responseText });
 
             } catch (error) {
                 removeTypingIndicator();
 
-                // Fallback to demo on error
-                if (isLiveMode) {
-                    const demoResponse = getDemoResponse(userMessage);
-                    addMessage('bot', demoResponse.text + '\n\n(Note: ' + error.message + ')', demoResponse.sentiment);
-                    showError('Fell back to demo mode due to error');
+                // Try offline fallback on error
+                if (isOnline) {
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse + '\n\n(Note: ' + error.message + ')', 'neutral');
+                    showError('Using offline mode due to error');
                 } else {
                     showError('Sorry, I encountered an error. Please try again.');
                 }
@@ -1487,69 +1471,6 @@
                 sendBtn.disabled = false;
                 userInput.focus();
             }
-        }
-
-        // Demo mode responses
-        function getDemoResponse(question) {
-            const q = question.toLowerCase();
-
-            // Swahili greetings
-            if (q.includes('jambo') || q.includes('karibu') || q.includes('habari')) {
-                return { text: "Jambo! Karibu sana to Sarova Hilltop Hotel! I'm Sam, your virtual concierge. How may I assist you today? Asante for your interest in our hotel!", sentiment: 'positive' };
-            }
-
-            // Check-in/out
-            if (q.includes('check-in') || q.includes('checkin') || q.includes('check out') || q.includes('checkout')) {
-                return { text: "Check-in time is 14:00 (2:00 PM) and check-out time is 12:00 (12:00 PM). For late checkout requests, please contact our front desk at extension 1. We'd be happy to accommodate your schedule!", sentiment: 'neutral' };
-            }
-
-            // Restaurants
-            if (q.includes('restaurant') || q.includes('food') || q.includes('dining') || q.includes('eat')) {
-                return { text: "We have several delightful dining options:\n\n• The Panorama Restaurant - International cuisine with stunning city views\n• Tastes of Kenya - Authentic Kenyan dishes made with local ingredients\n• The Coffee Lounge - Premium Kenyan coffee and light snacks\n• The Rooftop Bar - Cocktails and beverages with sunset views\n\nReservations are recommended. Would you like me to help with a reservation?", sentiment: 'positive' };
-            }
-
-            // Attractions
-            if (q.includes('attraction') || q.includes('nearby') || q.includes('visit') || q.includes('tour')) {
-                return { text: "We are conveniently located near many attractions:\n\n• Nairobi National Museum - 3 km\n• Kenyatta International Conference Centre - 4 km\n• Village Market Shopping Mall - 2 km\n• Nairobi National Park - 15 km\n• Giraffe Centre - 8 km\n• Karen Blixen Museum - 6 km\n\nOur concierge can arrange tours. Would you like more information about any of these?", sentiment: 'neutral' };
-            }
-
-            // Safari
-            if (q.includes('safari')) {
-                return { text: "We offer exciting safari packages to:\n\n• Amboseli National Park - Home to elephants with Mt. Kilimanjaro views\n• Maasai Mara National Reserve - Witness the Great Migration\n• Mount Kenya - Scenic hikes and climbs\n• Lake Nakuru - Famous for flamingos\n\nContact our tours desk at +254 708 101 604 for details and booking!", sentiment: 'positive' };
-            }
-
-            // Amenities
-            if (q.includes('ameniti') || q.includes('facility') || q.includes('service')) {
-                return { text: "Our amenities include:\n\n• Free High-Speed Wi-Fi\n• Spa & Wellness Center\n• Fitness Center\n• Swimming Pool\n• Business Center\n• Airport Shuttle Service\n• 24-hour Concierge\n• Currency Exchange\n• Gift Shop\n\nIs there anything specific you'd like to know more about?", sentiment: 'neutral' };
-            }
-
-            // Contact
-            if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
-                return { text: "Contact Information:\n\nPhone: +254 708 101 604\nEmail: reservations@sarovahilltop.com\nAddress: Hilltop Road, Westlands, Nairobi, Kenya\n\nWe are available 24/7 to assist you!", sentiment: 'neutral' };
-            }
-
-            // Booking
-            if (q.includes('book') || q.includes('reservation') || q.includes('room')) {
-                return { text: "I'd be happy to help with your booking! We offer:\n\n• Standard Room - From $150/night\n• Deluxe Room - From $250/night\n• Executive Suite - From $450/night\n• Family Room - From $350/night\n\nPlease visit our reservations page or call +254 708 101 604 to complete your booking. Our team is ready to assist you!", sentiment: 'positive' };
-            }
-
-            // Complaints/Escalation
-            if (q.includes('terrible') || q.includes('complaint') || q.includes('angry') || q.includes('refund')) {
-                return { text: "I'm truly sorry to hear about your experience. Your satisfaction is our top priority. Let me connect you immediately with our guest relations manager who will personally assist you. Please call +254 708 101 604 or stay on the line.", sentiment: 'escalate', escalation: true };
-            }
-
-            // Thanks
-            if (q.includes('thank') || q.includes('thanks')) {
-                return { text: "You're very welcome! It's my pleasure to assist. Karibu anytime! Is there anything else I can help you with?", sentiment: 'positive' };
-            }
-
-            // Prices
-            if (q.includes('price') || q.includes('cost') || q.includes('cheap')) {
-                return { text: "Our room rates are:\n\n• Standard Room: $150/night\n• Deluxe Room: $250/night\n• Executive Suite: $450/night\n• Family Room: $350/night\n\nAll rates include breakfast. For special packages and promotions, please contact our reservations team!", sentiment: 'neutral' };
-            }
-
-            // Default response
-            return { text: "Thank you for your question! As Sam, your virtual concierge at Sarova Hilltop Hotel, I'm here to help with:\n\n• Hotel accommodations and services\n• Restaurant reservations\n• Local attractions and tours\n• Safari bookings\n• General inquiries\n\nHow may I assist you today? Karibu!", sentiment: 'neutral' };
         }
 
         async function uploadFile() {
