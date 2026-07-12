@@ -33,6 +33,9 @@
             --dark-gray: #3d3a37;
             --black: #1a1a1a;
 
+            /* Chat Background */
+            --chat-bg: var(--off-white);
+
             /* Sentiment Colors */
             --sentiment-positive: #28a745;
             --sentiment-negative: #dc3545;
@@ -57,6 +60,29 @@
             --radius-lg: 16px;
             --radius-xl: 24px;
             --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* Dark Mode */
+        [data-theme="dark"] {
+            --primary-dark: #0f2920;
+            --primary-green: #1e4d35;
+            --primary-gold: #d4b574;
+            --accent-terracotta: #d4714f;
+            --accent-sunset: #e8936a;
+            --white: #1a1a1a;
+            --off-white: #121212;
+            --light-gray: #2a2a2a;
+            --medium-gray: #6a6a6a;
+            --dark-gray: #e0e0e0;
+            --black: #ffffff;
+            --chat-bg: #1a1a1a;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
         }
 
         body {
@@ -163,6 +189,148 @@
             background: var(--primary-green);
             color: var(--white);
             border-color: var(--primary-green);
+        }
+
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .theme-toggle:hover svg {
+            fill: var(--white);
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--medium-gray);
+            transition: fill var(--transition-fast);
+        }
+
+        .theme-toggle .sun-icon { display: block; }
+        .theme-toggle .moon-icon { display: none; }
+
+        [data-theme="dark"] .theme-toggle .sun-icon { display: none; }
+        [data-theme="dark"] .theme-toggle .moon-icon { display: block; }
+
+        /* FAQ Mode Toggle */
+        .faq-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .faq-toggle:hover {
+            background: var(--primary-gold);
+            color: var(--white);
+        }
+
+        .faq-toggle.active {
+            background: var(--primary-gold);
+            color: var(--white);
+        }
+
+        .faq-toggle svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Voice Input Button */
+        .voice-btn {
+            background: var(--accent-terracotta);
+        }
+
+        .voice-btn:hover {
+            background: var(--accent-sunset);
+        }
+
+        .voice-btn.recording {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Quick Actions */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .quick-action {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .quick-action:hover {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quick-action-icon {
+            display: block;
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        /* Message Animation Enhancements */
+        .message {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot .message-content {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .header-btn svg {
@@ -284,10 +452,11 @@
             flex: 1;
             overflow-y: auto;
             padding: var(--space-lg);
-            background: var(--off-white);
+            background: var(--chat-bg);
             display: flex;
             flex-direction: column;
             gap: var(--space-md);
+            transition: background var(--transition-normal);
         }
 
         /* Message Styles */
@@ -936,6 +1105,14 @@
                 <span>Online</span>
             </div>
             <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode" id="theme-toggle">
+                    <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+                </button>
+                <div class="faq-toggle" id="faq-toggle" onclick="toggleFAQ()">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+                    <span id="faq-label">FAQ</span>
+                </div>
                 <button class="header-btn" onclick="window.location.href='/analytics'" title="View Analytics">
                     <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
                     Analytics
@@ -1064,6 +1241,10 @@
         let isOnline = navigator.onLine;
         let conversationHistory = [];
         let isLiveMode = false;
+        let isFAQMode = false;
+
+        // Initialize theme on load
+        initTheme();
 
         // Mode Toggle Function
         function toggleMode() {
@@ -1081,6 +1262,112 @@
                 modeIndicator.style.display = 'flex';
                 liveIndicator.style.display = 'none';
             }
+        }
+
+        // Theme Toggle Function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Initialize theme from localStorage
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // FAQ Mode Toggle
+        function toggleFAQ() {
+            isFAQMode = !isFAQMode;
+            const faqToggle = document.getElementById('faq-toggle');
+            const faqLabel = document.getElementById('faq-label');
+            if (isFAQMode) {
+                faqToggle.classList.add('active');
+                faqLabel.textContent = 'AI Mode';
+            } else {
+                faqToggle.classList.remove('active');
+                faqLabel.textContent = 'FAQ';
+            }
+        }
+
+        // FAQ Responses Database
+        const faqResponses = {
+            'check-in': {
+                keywords: ['check in', 'check-in', 'arrival', 'arriving'],
+                response: 'Check-in time at Sarova Hilltop Hotel is 2:00 PM (14:00). Early check-in may be available upon request.'
+            },
+            'check-out': {
+                keywords: ['check out', 'check-out', 'leaving', 'departure'],
+                response: 'Check-out time is 12:00 PM (noon). Late checkout may be available until 2:00 PM for an additional fee.'
+            },
+            'wifi': {
+                keywords: ['wifi', 'wi-fi', 'internet', 'connection'],
+                response: 'Complimentary high-speed WiFi is available throughout the hotel. Connect to "SarovaHilltop_Free" and enjoy!'
+            },
+            'breakfast': {
+                keywords: ['breakfast', 'brunch', 'morning meal'],
+                response: 'Breakfast is served daily from 6:30 AM to 10:30 AM at The Panorama Restaurant. Full English breakfast and continental options available.'
+            },
+            'pool': {
+                keywords: ['pool', 'swimming', 'swim', 'poolside'],
+                response: 'Our rooftop swimming pool is open daily from 7:00 AM to 9:00 PM. Poolside service available from 10:00 AM to 6:00 PM.'
+            },
+            'gym': {
+                keywords: ['gym', 'fitness', 'exercise', 'workout', 'spa'],
+                response: 'Our fitness center is open 24/7 for hotel guests. The spa offers treatments from 9:00 AM to 8:00 PM daily.'
+            },
+            'airport': {
+                keywords: ['airport', 'transfer', 'shuttle', 'taxi', 'pickup'],
+                response: 'We offer airport transfers. Shuttle from JKIA: $25/person. Private transfer: $45. Arrange 24 hours in advance.'
+            },
+            'restaurant': {
+                keywords: ['restaurant', 'dining', 'food', 'eat', 'dinner', 'lunch'],
+                response: 'Our dining options:\n- Panorama Restaurant: International, 6:30 AM - 11 PM\n- Tastes of Kenya: Kenyan cuisine, 12 PM - 10:30 PM\n- Rooftop Bar: 4 PM - 12 AM'
+            },
+            'safari': {
+                keywords: ['safari', 'tour', 'excursion', 'maasai mara', 'Amboseli'],
+                response: 'We arrange safaris to:\n- Maasai Mara\n- Amboseli National Park\n- Lake Nakuru\n- Mount Kenya\nContact tours desk: +254 20 123 4567'
+            },
+            'rooms': {
+                keywords: ['room', 'suite', 'accommodation', 'bedroom'],
+                response: 'Room categories:\n- Standard: From $150/night\n- Deluxe: From $200/night\n- Suite: From $350/night\n- Family Suite: From $450/night\nAll include WiFi, breakfast, and 24-hour room service.'
+            },
+            'contact': {
+                keywords: ['contact', 'phone', 'email', 'reach'],
+                response: 'Contact us:\n- Phone: +254 20 123 4567\n- WhatsApp: +254 708 101 604\n- Email: reservations@sarovahilltop.com\n24/7 availability.'
+            },
+            'hours': {
+                keywords: ['hours', 'open', 'time'],
+                response: 'Hotel Hours:\n- Front Desk: 24 hours\n- Restaurants: 6:30 AM - 12 AM\n- Pool: 7 AM - 9 PM\n- Gym: 24 hours\n- Spa: 9 AM - 8 PM'
+            },
+            'greeting': {
+                keywords: ['jambo', 'karibu', 'habari', 'hello', 'hi'],
+                response: 'Jambo! Karibu sana! Welcome to Sarova Hilltop Hotel! I\'m Sam, your virtual concierge. How may I assist you? Asante!'
+            },
+            'thank': {
+                keywords: ['thank', 'thanks', 'asante', 'appreciate'],
+                response: 'Asante! Thank you for choosing Sarova Hilltop Hotel. It\'s our pleasure to assist you. Anything else I can help with?'
+            },
+            'goodbye': {
+                keywords: ['bye', 'goodbye', 'see you', 'later'],
+                response: 'Kwaheri! Have a wonderful stay at Sarova Hilltop Hotel. Safari njema! (Safe travels!)'
+            }
+        };
+
+        // Get FAQ Response
+        function getFAQResponse(question) {
+            const q = question.toLowerCase();
+            for (const [key, data] of Object.entries(faqResponses)) {
+                for (const keyword of data.keywords) {
+                    if (q.includes(keyword)) {
+                        return data.response;
+                    }
+                }
+            }
+            return null;
         }
 
         // Hotel data for offline fallback
@@ -1389,6 +1676,20 @@
             addTypingIndicator();
 
             try {
+                // Check FAQ mode first
+                if (isFAQMode) {
+                    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate thinking
+                    removeTypingIndicator();
+                    const faqResponse = getFAQResponse(userMessage);
+                    if (faqResponse) {
+                        addMessage('bot', faqResponse, 'neutral');
+                    } else {
+                        addMessage('bot', 'I\'m in FAQ mode. For detailed questions, please switch to AI Mode. Common topics: check-in, restaurant, wifi, pool, safari, contact.', 'neutral');
+                    }
+                    sendBtn.disabled = false;
+                    return;
+                }
+
                 // Determine which endpoint to use based on mode
                 let endpoint = API_ENDPOINT;
                 let useApi = true;
