@@ -32,6 +32,10 @@ from scripts.notifications import get_notification_service
 from scripts.analytics import get_analytics_service
 from scripts.translations import detect_language, get_multilingual_response
 from scripts.booking import get_booking_service
+from scripts.database import (
+    init_database, save_conversation, get_conversation_history,
+    save_analytics, get_analytics_summary
+)
 
 # Configure logging
 logging.basicConfig(
@@ -62,6 +66,13 @@ llm = OpenAI(
 notification_service = get_notification_service()
 analytics_service = get_analytics_service()
 booking_service = get_booking_service()
+
+# Initialize database
+try:
+    init_database()
+    logger.info("Database initialized successfully")
+except Exception as e:
+    logger.warning(f"Database initialization skipped: {str(e)}")
 
 
 def sanitize_input(text):
@@ -298,6 +309,13 @@ def chatbot():
         # Add user message to history
         add_to_history('user', question, sentiment)
 
+        # Save user message to database
+        session_id = session.get('user_id', 'anonymous')
+        try:
+            save_conversation(session_id, user_id, 'user', question, sentiment, language)
+        except Exception as e:
+            logger.warning(f"Failed to save user message to database: {str(e)}")
+
         # Query the LLM
         response = query_llm(question, history)
 
@@ -307,8 +325,20 @@ def chatbot():
         # Add bot response to history
         add_to_history('assistant', response)
 
+        # Save bot response to database
+        try:
+            save_conversation(session_id, user_id, 'assistant', response, None, language)
+        except Exception as e:
+            logger.warning(f"Failed to save bot response to database: {str(e)}")
+
         # Track analytics
         analytics_service.track_message(user_id, question, response, sentiment, language)
+
+        # Save analytics to database
+        try:
+            save_analytics(session_id, user_id, question, response, sentiment, language, 0)
+        except Exception as e:
+            logger.warning(f"Failed to save analytics to database: {str(e)}")
 
         # Check for escalation and send notification
         escalation_response = None

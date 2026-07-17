@@ -2,6 +2,7 @@
 Analytics Service for Hotel Chatbot
 Author: Cavin Otieno
 Description: Tracks and analyzes conversation insights and user interactions.
+             Integrates with SQLite database for persistent storage.
 """
 
 import os
@@ -12,6 +13,14 @@ from collections import defaultdict
 from flask import session
 
 logger = logging.getLogger(__name__)
+
+# Try to import database module
+try:
+    from scripts.database import save_analytics as db_save_analytics, get_analytics_summary as db_get_analytics_summary
+    DATABASE_AVAILABLE = True
+except ImportError:
+    DATABASE_AVAILABLE = False
+    logger.warning("Database module not available, using in-memory storage only")
 
 
 class AnalyticsService:
@@ -66,7 +75,7 @@ class AnalyticsService:
         except Exception as e:
             logger.error(f"Failed to save analytics: {e}")
 
-    def track_message(self, user_id, query, response, sentiment, language):
+    def track_message(self, user_id, query, response, sentiment, language, response_time_ms=0):
         """Track a conversation message."""
         self.total_messages += 1
         self.sentiment_data[sentiment] += 1
@@ -96,6 +105,14 @@ class AnalyticsService:
 
         # Track active user
         self.active_users.add(user_id)
+
+        # Save to database if available
+        if DATABASE_AVAILABLE:
+            try:
+                session_id = session.get('session_id', 'unknown') if session else 'unknown'
+                db_save_analytics(session_id, user_id, query, response, sentiment, language, response_time_ms)
+            except Exception as e:
+                logger.warning(f"Failed to save analytics to database: {e}")
 
         # Save periodically
         if self.total_messages % 10 == 0:
