@@ -511,6 +511,42 @@ def cancel_booking(booking_id):
         return jsonify(result), 400
 
 
+@app.route("/api/bookings/instant", methods=["POST"])
+def create_instant_booking():
+    """Create an instant booking with immediate confirmation."""
+    data = request.get_json()
+
+    result = booking_service.create_instant_booking(data)
+
+    if result["success"]:
+        # Send confirmation notification
+        booking = result["booking"]
+        notification_service.send_booking_confirmation(
+            guest_name=booking["guest_name"],
+            phone=booking["phone"],
+            check_in=booking["check_in"],
+            check_out=booking["check_out"],
+            room_type=booking["room_name"]
+        )
+
+        return jsonify(result), 201
+    else:
+        return jsonify(result), 400
+
+
+@app.route("/api/rooms/available", methods=["GET"])
+def get_available_rooms():
+    """Get available rooms for API (for frontend modal)."""
+    check_in = request.args.get("check_in")
+    check_out = request.args.get("check_out")
+
+    if not check_in or not check_out:
+        return jsonify({"error": "check_in and check_out dates are required"}), 400
+
+    result = booking_service.get_available_rooms_api(check_in, check_out)
+    return jsonify(result)
+
+
 # ============ NOTIFICATION ROUTES ============
 
 @app.route("/api/notifications/safari", methods=["POST"])
