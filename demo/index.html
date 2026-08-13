@@ -7,264 +7,3050 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#1a3a2f">
     <style>
-        :root {
-            --primary-dark: #1a3a2f;
-            --primary-green: #2d5a3d;
-            --primary-gold: #c9a962;
-            --accent-terracotta: #c75b39;
-            --accent-sunset: #e07b53;
-            --white: #ffffff;
-            --off-white: #f8f6f3;
-            --light-gray: #e8e6e3;
-            --medium-gray: #9a9590;
-            --dark-gray: #3d3a37;
-        }
-
-        * {
+        /* CSS Reset and Base Styles */
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
+        :root {
+            /* Primary Colors - African Safari Theme */
+            --primary-dark: #1a3a2f;
+            --primary-green: #2d5a3d;
+            --primary-gold: #c9a962;
+            --accent-terracotta: #c75b39;
+            --accent-sunset: #e07b53;
+
+            /* Neutrals */
+            --white: #ffffff;
+            --off-white: #f8f6f3;
+            --light-gray: #e8e6e3;
+            --medium-gray: #9a9590;
+            --dark-gray: #3d3a37;
+            --black: #1a1a1a;
+
+            /* Chat Background */
+            --chat-bg: var(--off-white);
+
+            /* Sentiment Colors */
+            --sentiment-positive: #28a745;
+            --sentiment-negative: #dc3545;
+            --sentiment-escalate: #ffc107;
+
+            /* Shadows */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+
+            /* Spacing */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* Dark Mode - Enhanced with deeper tones */
+        [data-theme="dark"] {
+            --primary-dark: #0a1f15;
+            --primary-green: #1a4230;
+            --primary-gold: #d4b574;
+            --accent-terracotta: #d4714f;
+            --accent-sunset: #e8936a;
+            --white: #1a1a1a;
+            --off-white: #0d0d0d;
+            --light-gray: #2d2d2d;
+            --medium-gray: #707070;
+            --dark-gray: #e8e8e8;
+            --black: #ffffff;
+            --chat-bg: #141414;
+            --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.6);
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-green) 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-green) 50%, var(--primary-dark) 100%);
             min-height: 100vh;
             color: var(--dark-gray);
             line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Main Container */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: var(--space-md);
+        }
+
+        /* Header Section */
+        .header {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-gold), var(--accent-terracotta), var(--primary-gold));
+        }
+
+        .hotel-logo {
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .landing-container {
-            max-width: 600px;
-            padding: 24px;
-            text-align: center;
-        }
-
-        .landing-card {
-            background: var(--white);
-            border-radius: 24px;
-            padding: 48px 32px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
         }
 
         .hotel-icon {
-            width: 80px;
-            height: 80px;
+            width: 48px;
+            height: 48px;
             background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
-            border-radius: 20px;
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 24px;
+            box-shadow: 0 4px 12px rgba(201, 169, 98, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hotel-icon:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(201, 169, 98, 0.4);
         }
 
         .hotel-icon svg {
-            width: 48px;
-            height: 48px;
+            width: 28px;
+            height: 28px;
             fill: var(--white);
         }
 
-        h1 {
+        .hotel-name {
             font-family: 'Playfair Display', serif;
-            font-size: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
             color: var(--primary-dark);
-            margin-bottom: 8px;
+            letter-spacing: -0.5px;
         }
 
-        .tagline {
-            font-size: 1rem;
+        .hotel-tagline {
+            font-size: 0.875rem;
             color: var(--medium-gray);
-            margin-bottom: 32px;
+            font-weight: 400;
         }
 
-        .description {
-            color: var(--dark-gray);
-            margin-bottom: 32px;
-            font-size: 0.9375rem;
-        }
-
-        .cta-buttons {
+        .header-actions {
             display: flex;
-            flex-direction: column;
-            gap: 16px;
-            margin-bottom: 32px;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
         }
 
-        .cta-btn {
+        .header-btn {
+            padding: var(--space-xs) var(--space-md);
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 16px 32px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
+            gap: var(--space-xs);
         }
 
-        .cta-btn.primary {
-            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
-            color: var(--white);
-        }
-
-        .cta-btn.primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(201, 169, 98, 0.4);
-        }
-
-        .cta-btn.secondary {
-            background: var(--off-white);
-            color: var(--primary-green);
-            border: 2px solid var(--light-gray);
-        }
-
-        .cta-btn.secondary:hover {
+        .header-btn:hover {
             background: var(--primary-green);
             color: var(--white);
             border-color: var(--primary-green);
         }
 
-        .cta-btn svg {
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .theme-toggle:hover svg {
+            fill: var(--white);
+        }
+
+        .theme-toggle svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--medium-gray);
+            transition: fill var(--transition-fast);
+        }
+
+        .theme-toggle .sun-icon { display: block; }
+        .theme-toggle .moon-icon { display: none; }
+
+        [data-theme="dark"] .theme-toggle .sun-icon { display: none; }
+        [data-theme="dark"] .theme-toggle .moon-icon { display: block; }
+
+        /* FAQ Mode Toggle */
+        .faq-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .faq-toggle:hover {
+            background: var(--primary-gold);
+            color: var(--white);
+        }
+
+        .faq-toggle.active {
+            background: var(--primary-gold);
+            color: var(--white);
+        }
+
+        .faq-toggle svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Voice Input Button */
+        .voice-btn {
+            background: var(--accent-terracotta);
+        }
+
+        .voice-btn:hover {
+            background: var(--accent-sunset);
+        }
+
+        .voice-btn.recording {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Enhanced Quick Actions */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .quick-action {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .quick-action:hover {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quick-action-icon {
+            display: block;
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        /* Enhanced Message Animations */
+        .message {
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message.bot .message-content {
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .message.user .message-content {
+            animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .header-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: var(--space-md);
+        }
+
+        .connection-status.online {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--sentiment-positive);
+        }
+
+        .connection-status.offline {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--sentiment-negative);
+        }
+
+        .connection-status::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: var(--space-lg);
+        }
+
+        .chat-header {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-sunset));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--white);
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-info h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chat-info p {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .chat-action-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .chat-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-action-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--white);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-lg);
+            background: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            transition: background var(--transition-normal);
+        }
+
+        /* Message Styles */
+        .message {
+            display: flex;
+            gap: var(--space-sm);
+            max-width: 85%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary-green);
+            color: var(--white);
+        }
+
+        .message.bot .message-avatar {
+            background: var(--primary-gold);
+            color: var(--white);
+        }
+
+        .message-content {
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-lg);
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-dark);
+            color: var(--white);
+            border-bottom-right-radius: var(--radius-sm);
+        }
+
+        .message.bot .message-content {
+            background: var(--white);
+            color: var(--dark-gray);
+            border-bottom-left-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Sentiment Badge */
+        .sentiment-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            padding: 2px var(--space-sm);
+            border-radius: var(--radius-full);
+            font-size: 0.625rem;
+            font-weight: 500;
+            margin-top: var(--space-xs);
+        }
+
+        .sentiment-badge.positive {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--sentiment-positive);
+        }
+
+        .sentiment-badge.negative {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--sentiment-negative);
+        }
+
+        .sentiment-badge.escalate {
+            background: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .sentiment-badge svg {
+            width: 10px;
+            height: 10px;
+            fill: currentColor;
+        }
+
+        .message-time {
+            font-size: 0.625rem;
+            color: var(--medium-gray);
+            margin-top: var(--space-xs);
+            padding: 0 var(--space-sm);
+        }
+
+        .message.user .message-time {
+            text-align: right;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--medium-gray);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        /* Input Area */
+        .input-area {
+            background: var(--white);
+            padding: var(--space-lg);
+            border-top: 1px solid var(--light-gray);
+        }
+
+        /* File Upload */
+        .file-upload-container {
+            margin-bottom: var(--space-md);
+            display: none;
+        }
+
+        .file-upload-container.active {
+            display: block;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: var(--off-white);
+            border: 2px dashed var(--light-gray);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--primary-green);
+            background: rgba(45, 90, 61, 0.05);
+        }
+
+        .file-upload-wrapper.dragover {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-gold);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-upload-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--white);
+        }
+
+        .file-upload-text {
+            flex: 1;
+            font-size: 0.875rem;
+            color: var(--medium-gray);
+        }
+
+        .file-upload-text strong {
+            color: var(--primary-green);
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--off-white);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-sm);
+        }
+
+        .file-preview-name {
+            flex: 1;
+            font-size: 0.75rem;
+            color: var(--dark-gray);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-preview-remove {
+            width: 20px;
+            height: 20px;
+            background: var(--accent-terracotta);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-preview-remove svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--white);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: var(--space-sm);
+            align-items: flex-end;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: var(--space-xs);
+        }
+
+        .input-action-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--off-white);
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .input-action-btn:hover {
+            border-color: var(--primary-green);
+            background: rgba(45, 90, 61, 0.05);
+        }
+
+        .input-action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--medium-gray);
+            transition: fill 0.2s;
+        }
+
+        .input-action-btn:hover svg {
+            fill: var(--primary-green);
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9375rem;
+            color: var(--dark-gray);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            resize: none;
+            min-height: 48px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(45, 90, 61, 0.1);
+        }
+
+        .chat-input::placeholder {
+            color: var(--medium-gray);
+        }
+
+        .send-button {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            border: none;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .send-button:hover::before {
+            left: 100%;
+        }
+
+        .send-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 20px rgba(201, 169, 98, 0.4);
+        }
+
+        .send-button:active {
+            transform: scale(0.95);
+        }
+
+        .send-button svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--white);
+            transition: transform 0.3s ease;
+        }
+
+        .send-button:hover svg {
+            transform: translateX(2px);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Enhanced Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: var(--space-sm);
+            flex-wrap: wrap;
+            margin-bottom: var(--space-md);
+        }
+
+        .quick-action {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--off-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .quick-action span,
+        .quick-action-icon {
+            position: relative;
+            z-index: 1;
+            transition: color 0.3s ease;
+        }
+
+        .quick-action:hover {
+            color: var(--white);
+            border-color: var(--primary-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 169, 98, 0.3);
+        }
+
+        .quick-action:hover::before {
+            opacity: 1;
+        }
+
+        .quick-action:active {
+            transform: translateY(0);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.75rem;
+            padding: var(--space-md);
+        }
+
+        .footer a {
+            color: var(--primary-gold);
+            text-decoration: none;
+        }
+
+        /* Scrollbar Styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--light-gray);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: var(--medium-gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .app-container {
+                padding: var(--space-sm);
+            }
+
+            .header {
+                padding: var(--space-lg);
+            }
+
+            .hotel-name {
+                font-size: 1.25rem;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        /* Enhanced Welcome Message Styling */
+        .welcome-message {
+            text-align: center;
+            padding: var(--space-2xl);
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-sunset));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            box-shadow: 0 8px 24px rgba(201, 169, 98, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(201, 169, 98, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 12px 32px rgba(201, 169, 98, 0.5); }
+        }
+
+        .welcome-icon svg {
+            width: 36px;
+            height: 36px;
+            fill: var(--white);
+        }
+
+        .welcome-message h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: var(--space-sm);
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-message p {
+            font-size: 0.9375rem;
+            color: var(--medium-gray);
+            margin-bottom: var(--space-lg);
+            line-height: 1.6;
+        }
+
+        /* Error Toast */
+        .error-toast {
+            position: fixed;
+            bottom: var(--space-2xl);
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent-terracotta);
+            color: var(--white);
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.875rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .error-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .error-toast.success {
+            background: var(--sentiment-positive);
+        }
+
+        /* Offline Banner */
+        .offline-banner {
+            background: var(--accent-terracotta);
+            color: var(--white);
+            padding: var(--space-sm) var(--space-md);
+            text-align: center;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .offline-banner.show {
+            display: block;
+        }
+
+        /* Escalation Alert */
+        .escalation-alert {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            margin-top: var(--space-sm);
+            display: none;
+        }
+
+        .escalation-alert.show {
+            display: block;
+        }
+
+        .escalation-alert-content {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .escalation-alert-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 193, 7, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .escalation-alert-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #856404;
+        }
+
+        .escalation-alert-text {
+            flex: 1;
+        }
+
+        .escalation-alert-text strong {
+            display: block;
+            color: #856404;
+            margin-bottom: 2px;
+        }
+
+        .escalation-alert-text p {
+            font-size: 0.75rem;
+            color: var(--dark-gray);
+        }
+
+        /* Mode Toggle Switch */
+        .mode-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+        }
+
+        .mode-toggle-container span {
+            color: var(--medium-gray);
+            font-weight: 500;
+        }
+
+        .mode-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--primary-gold);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .mode-switch.live {
+            background: var(--primary-green);
+        }
+
+        .mode-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .mode-switch.live::after {
+            transform: translateX(20px);
+        }
+
+        .mode-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-indicator.demo { color: var(--primary-gold); }
+        .mode-indicator.live { color: var(--primary-green); }
+
+        .mode-indicator svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* ========== Booking Modal Styles ========== */
+        .booking-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md);
+        }
+
+        .booking-modal.active {
+            display: flex;
+        }
+
+        .booking-modal-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .booking-modal-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-green));
+            color: var(--white);
+            padding: var(--space-xl);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            position: relative;
+        }
+
+        .booking-modal-close {
+            position: absolute;
+            top: var(--space-md);
+            right: var(--space-md);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .booking-modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .booking-modal-close svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--white);
+        }
+
+        .booking-modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .booking-modal-header p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .booking-modal-body {
+            padding: var(--space-xl);
+        }
+
+        .booking-form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .booking-form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--space-sm);
+            color: var(--primary-dark);
+            font-size: 0.875rem;
+        }
+
+        .booking-form-group input,
+        .booking-form-group select,
+        .booking-form-group textarea {
+            width: 100%;
+            padding: var(--space-md);
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.9375rem;
+            transition: border-color 0.2s;
+        }
+
+        .booking-form-group input:focus,
+        .booking-form-group select:focus,
+        .booking-form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .booking-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+        }
+
+        .room-cards {
+            display: grid;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .room-card {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .room-card:hover {
+            border-color: var(--primary-green);
+        }
+
+        .room-card.selected {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .room-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .room-card-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .room-card-price {
+            font-weight: 700;
+            color: var(--primary-gold);
+        }
+
+        .room-card-price span {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: var(--medium-gray);
+        }
+
+        .room-card-desc {
+            font-size: 0.8125rem;
+            color: var(--medium-gray);
+            margin-bottom: var(--space-sm);
+        }
+
+        .room-card-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        .room-card-amenity {
+            font-size: 0.6875rem;
+            padding: 2px 8px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            color: var(--medium-gray);
+        }
+
+        .room-card-units {
+            font-size: 0.75rem;
+            color: var(--sentiment-positive);
+            margin-top: var(--space-xs);
+        }
+
+        .booking-summary {
+            background: var(--off-white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .booking-summary h4 {
+            font-size: 0.875rem;
+            margin-bottom: var(--space-md);
+            color: var(--primary-dark);
+        }
+
+        .booking-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.875rem;
+        }
+
+        .booking-summary-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary-dark);
+            padding-top: var(--space-md);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .payment-method {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-green);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .payment-method svg {
+            width: 32px;
+            height: 32px;
+            margin-bottom: var(--space-xs);
+            fill: var(--primary-green);
+        }
+
+        .payment-method-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .booking-submit-btn {
+            width: 100%;
+            padding: var(--space-md) var(--space-xl);
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+
+        .booking-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .booking-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .booking-submit-btn svg {
             width: 20px;
             height: 20px;
             fill: currentColor;
         }
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-top: 32px;
-            padding-top: 32px;
-            border-top: 1px solid var(--light-gray);
+        .booking-loading {
+            display: none;
+            align-items: center;
+            gap: var(--space-sm);
         }
 
-        .feature {
+        .booking-loading.active {
+            display: flex;
+        }
+
+        .booking-loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .booking-success {
+            display: none;
             text-align: center;
-            padding: 12px;
+            padding: var(--space-xl);
         }
 
-        .feature-icon {
-            width: 40px;
-            height: 40px;
-            background: var(--off-white);
-            border-radius: 10px;
+        .booking-success.active {
+            display: block;
+        }
+
+        .booking-success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--sentiment-positive);
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 8px;
+            margin: 0 auto var(--space-lg);
         }
 
-        .feature-icon svg {
-            width: 20px;
-            height: 20px;
-            fill: var(--primary-green);
+        .booking-success-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
         }
 
-        .feature-text {
-            font-size: 0.75rem;
-            color: var(--dark-gray);
+        .booking-success h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: var(--space-md);
         }
 
-        .footer {
-            margin-top: 24px;
-            font-size: 0.75rem;
+        .booking-success-details {
+            background: var(--off-white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: left;
+            margin: var(--space-lg) 0;
+        }
+
+        .booking-success-details p {
+            margin-bottom: var(--space-sm);
+            font-size: 0.875rem;
+        }
+
+        .booking-success-details strong {
+            color: var(--primary-dark);
+        }
+
+        .booking-success-code {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            font-family: monospace;
+            font-size: 1.25rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin: var(--space-md) 0;
+        }
+
+        .booking-success-note {
+            font-size: 0.8125rem;
             color: var(--medium-gray);
+            margin-bottom: var(--space-lg);
         }
 
-        @media (max-width: 480px) {
-            .landing-card {
-                padding: 32px 24px;
-            }
+        .booking-success-close {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            cursor: pointer;
+        }
 
-            h1 {
-                font-size: 1.5rem;
-            }
+        /* Booking button in header */
+        .book-now-btn {
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            color: white;
+            border: none;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
 
-            .features {
-                grid-template-columns: 1fr;
-            }
+        .book-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .book-now-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
         }
     </style>
 </head>
 <body>
-    <div class="landing-container">
-        <div class="landing-card">
-            <div class="hotel-icon">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M19 7h-8v8H3V7H1v10h2v3c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-3h2V7h-4zm0 13H5v-3h14v3zM9 11h6v2H9v-2z"/>
-                </svg>
-            </div>
-
-            <h1>Sarova Hilltop Hotel</h1>
-            <p class="tagline">Nairobi, Kenya</p>
-
-            <p class="description">
-                Experience the future of hospitality with our AI-powered virtual concierge, Sam.
-                Available 24/7 to assist with bookings, information, and local recommendations.
-            </p>
-
-            <div class="cta-buttons">
-                <a href="chat.html" class="cta-btn primary">
-                    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
-                    Start Chat with Sam
-                </a>
-                <a href="analytics.html" class="cta-btn secondary">
-                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-                    View Analytics Dashboard
-                </a>
-            </div>
-
-            <div class="features">
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
-                    </div>
-                    <div class="feature-text">7 Languages</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
-                    </div>
-                    <div class="feature-text">24/7 Support</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/></svg>
-                    </div>
-                    <div class="feature-text">Instant Booking</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
-                    </div>
-                    <div class="feature-text">Safari Packages</div>
-                </div>
-            </div>
-
-            <p class="footer">
-                Karibu! Welcome to the future of Kenyan hospitality.
-            </p>
-        </div>
+    <!-- Offline Banner -->
+    <div class="offline-banner" id="offline-banner">
+        You are currently offline. Some features may be limited.
     </div>
 
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="hotel-logo">
+                <div class="hotel-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19 7h-8v8H3V7H1v10h2v3c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-3h2V7h-4zm0 13H5v-3h14v3zM9 11h6v2H9v-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="hotel-name">Sarova Hilltop Hotel</h1>
+                    <p class="hotel-tagline">Nairobi, Kenya</p>
+                </div>
+            </div>
+            <div class="connection-status online" id="connection-status">
+                <span>Online</span>
+            </div>
+            <div class="header-actions">
+                <button class="book-now-btn" onclick="openBookingModal()" title="Book Now">
+                    <svg viewBox="0 0 24 24"><path d="M19 7h-8v8H3V7H1v10h2v3c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-3h2V7h-4zm0 13H5v-3h14v3zM9 11h6v2H9v-2z"/></svg>
+                    Book Now
+                </button>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode" id="theme-toggle">
+                    <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+                </button>
+                <div class="faq-toggle" id="faq-toggle" onclick="toggleFAQ()">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+                    <span id="faq-label">FAQ</span>
+                </div>
+                <button class="header-btn" onclick="window.location.href='/analytics'" title="View Analytics">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                    Analytics
+                </button>
+                <button class="header-btn" onclick="clearHistory()" title="Clear conversation">
+                    <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    Clear Chat
+                </button>
+                <button class="header-btn" onclick="toggleUpload()" title="Upload file">
+                    <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                    Upload
+                </button>
+            </div>
+        </header>
 
+        <!-- Chat Container -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <div class="chat-avatar">S</div>
+                <div class="chat-info">
+                    <h2>Virtual Concierge - Sam</h2>
+                    <p>Here to assist with your inquiries</p>
+                </div>
+                <div class="chat-actions">
+                    <div class="mode-toggle-container">
+                        <span>Mode:</span>
+                        <div class="mode-switch" id="mode-switch" onclick="toggleMode()"></div>
+                        <div class="mode-indicator demo" id="mode-indicator">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Demo
+                        </div>
+                        <div class="mode-indicator live" id="live-indicator" style="display: none;">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Live
+                        </div>
+                    </div>
+                    <button class="chat-action-btn" onclick="clearHistory()" title="Clear chat">
+                        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                </div>
+            </div>
 
+            <div class="chat-messages" id="chat-messages">
+                <!-- Welcome Message -->
+                <div class="welcome-message">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                        </svg>
+                    </div>
+                    <h3>Welcome to Sarova Hilltop!</h3>
+                    <p>Karibu! I'm Sam, your virtual concierge. How may I assist you today?</p>
+                    <div class="quick-actions">
+                        <button class="quick-action" onclick="askQuestion('What are the check-in and check-out times?')">Check-in/out times</button>
+                        <button class="quick-action" onclick="askQuestion('Tell me about your restaurants')">Restaurants</button>
+                        <button class="quick-action" onclick="askQuestion('What nearby attractions can I visit?')">Attractions</button>
+                        <button class="quick-action" onclick="askQuestion('Jambo! Karibu?')">Swahili greeting</button>
+                    </div>
+                </div>
+            </div>
 
+            <div class="input-area">
+                <!-- File Upload -->
+                <div class="file-upload-container" id="file-upload-container">
+                    <div class="file-upload-wrapper" id="file-dropzone">
+                        <input type="file" id="file-input" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" onchange="handleFileSelect(event)">
+                        <div class="file-upload-icon">
+                            <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                        </div>
+                        <div class="file-upload-text">
+                            <strong>Click to upload</strong> or drag and drop<br>
+                            PDF, DOC, DOCX, JPG, PNG (max 5MB)
+                        </div>
+                    </div>
+                    <div class="file-preview" id="file-preview" style="display: none;">
+                        <span class="file-preview-name" id="file-preview-name"></span>
+                        <button class="file-preview-remove" onclick="removeFile()">
+                            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                        </button>
+                    </div>
+                </div>
 
+                <div class="input-wrapper">
+                    <div class="input-actions">
+                        <button class="input-action-btn" onclick="toggleUpload()" title="Attach file">
+                            <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+                        </button>
+                    </div>
+                    <div class="input-container">
+                        <textarea
+                            class="chat-input"
+                            id="user-input"
+                            placeholder="Type your message..."
+                            rows="1"
+                            onkeydown="handleKeyDown(event)"
+                            oninput="autoResize(this)"
+                        ></textarea>
+                    </div>
+                    <button class="send-button" id="send-btn" onclick="sendMessage()">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
 
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Sarova Hilltop Hotel, Westlands, Nairobi | <a href="tel:+254201234567">+254 20 123 4567</a></p>
+        </footer>
+    </div>
 
+    <!-- Error Toast -->
+    <div class="error-toast" id="error-toast"></div>
 
+    <script>
+        // Configuration
+        const API_ENDPOINT = '/chatbot';
+        const UPLOAD_ENDPOINT = '/upload';
+        const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here (e.g., 'https://your-app.railway.app')
 
+        // State
+        let hasStartedChat = false;
+        let selectedFile = null;
+        let isOnline = navigator.onLine;
+        let conversationHistory = [];
+        let isLiveMode = false;
+        let isFAQMode = false;
 
+        // Initialize theme on load
+        initTheme();
 
+        // Mode Toggle Function
+        function toggleMode() {
+            isLiveMode = !isLiveMode;
+            const modeSwitch = document.getElementById('mode-switch');
+            const modeIndicator = document.getElementById('mode-indicator');
+            const liveIndicator = document.getElementById('live-indicator');
 
+            if (isLiveMode) {
+                modeSwitch.classList.add('live');
+                modeIndicator.style.display = 'none';
+                liveIndicator.style.display = 'flex';
+            } else {
+                modeSwitch.classList.remove('live');
+                modeIndicator.style.display = 'flex';
+                liveIndicator.style.display = 'none';
+            }
+        }
 
+        // Theme Toggle Function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
 
+        // Initialize theme from localStorage
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // FAQ Mode Toggle
+        function toggleFAQ() {
+            isFAQMode = !isFAQMode;
+            const faqToggle = document.getElementById('faq-toggle');
+            const faqLabel = document.getElementById('faq-label');
+            if (isFAQMode) {
+                faqToggle.classList.add('active');
+                faqLabel.textContent = 'AI Mode';
+            } else {
+                faqToggle.classList.remove('active');
+                faqLabel.textContent = 'FAQ';
+            }
+        }
+
+        // ============ BOOKING MODAL FUNCTIONS ============
+
+        let selectedRoomType = null;
+        let selectedPaymentMethod = 'mpesa';
+
+        function openBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.add('active');
+                // Set minimum dates
+                const today = new Date().toISOString().split('T')[0];
+                const checkin = document.getElementById('booking-checkin');
+                const checkout = document.getElementById('booking-checkout');
+                if (checkin) checkin.min = today;
+                if (checkout) checkout.min = today;
+                // Load room types
+                loadRoomTypes();
+            }
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.remove('active');
+                resetBookingForm();
+            }
+        }
+
+        function resetBookingForm() {
+            selectedRoomType = null;
+            selectedPaymentMethod = 'mpesa';
+            document.getElementById('booking-form').reset();
+            document.getElementById('room-cards').innerHTML = '';
+            document.getElementById('booking-summary').innerHTML = '';
+            // Reset payment method selection
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector('.payment-method[data-method="mpesa"]').classList.add('selected');
+        }
+
+        async function loadRoomTypes() {
+            const roomCards = document.getElementById('room-cards');
+            const checkin = document.getElementById('booking-checkin').value;
+            const checkout = document.getElementById('booking-checkout').value;
+
+            const rooms = [
+                { type: 'standard', name: 'Standard Room', price: 150, desc: 'Comfortable room with city views', amenities: ['King Bed', 'City View', 'Free WiFi', 'Mini Bar'] },
+                { type: 'deluxe', name: 'Deluxe Room', price: 250, desc: 'Spacious room with panoramic views', amenities: ['King Bed', 'Panoramic View', 'Free WiFi', 'Bathtub'] },
+                { type: 'suite', name: 'Executive Suite', price: 450, desc: 'Luxurious suite with separate living area', amenities: ['King Bed', 'Living Room', 'Jacuzzi', 'Butler Service'] },
+                { type: 'family', name: 'Family Room', price: 350, desc: 'Large room perfect for families', amenities: ['Two Beds', 'Kids Corner', 'Free WiFi', 'Mini Bar'] }
+            ];
+
+            let html = '';
+            rooms.forEach(room => {
+                const nights = checkin && checkout ? calculateNights(checkin, checkout) : 1;
+                const total = room.price * nights;
+                html += `
+                    <div class="room-card ${selectedRoomType === room.type ? 'selected' : ''}" data-room="${room.type}" onclick="selectRoom('${room.type}', ${room.price})">
+                        <div class="room-header">
+                            <h4>${room.name}</h4>
+                            <div class="room-price">$${room.price}<span>/night</span></div>
+                        </div>
+                        <p class="room-desc">${room.desc}</p>
+                        <div class="room-amenities">
+                            ${room.amenities.map(a => `<span class="amenity-tag">${a}</span>`).join('')}
+                        </div>
+                        ${checkin && checkout ? `<div class="room-total">Total: $${total} for ${nights} night${nights > 1 ? 's' : ''}</div>` : ''}
+                    </div>
+                `;
+            });
+            roomCards.innerHTML = html;
+        }
+
+        function calculateNights(checkin, checkout) {
+            const d1 = new Date(checkin);
+            const d2 = new Date(checkout);
+            return Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+        }
+
+        function selectRoom(type, price) {
+            selectedRoomType = type;
+            const checkin = document.getElementById('booking-checkin').value;
+            const checkout = document.getElementById('booking-checkout').value;
+            const nights = checkin && checkout ? calculateNights(checkin, checkout) : 1;
+            const total = price * nights;
+
+            // Update UI
+            document.querySelectorAll('.room-card').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`.room-card[data-room="${type}"]`).classList.add('selected');
+
+            // Show summary
+            const summary = document.getElementById('booking-summary');
+            summary.innerHTML = `
+                <div class="booking-summary">
+                    <h4>Booking Summary</h4>
+                    <div class="summary-row">
+                        <span>Room:</span>
+                        <span>${type.charAt(0).toUpperCase() + type.slice(1)} Room</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Nights:</span>
+                        <span>${nights}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Price per night:</span>
+                        <span>$${price}</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total:</span>
+                        <span>$${total}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelector(`.payment-method[data-method="${method}"]`).classList.add('selected');
+        }
+
+        async function submitBooking() {
+            const name = document.getElementById('booking-name').value;
+            const email = document.getElementById('booking-email').value;
+            const phone = document.getElementById('booking-phone').value;
+            const checkin = document.getElementById('booking-checkin').value;
+            const checkout = document.getElementById('booking-checkout').value;
+            const guests = document.getElementById('booking-guests').value;
+            const requests = document.getElementById('booking-requests').value;
+
+            if (!name || !email || !phone || !checkin || !checkout || !selectedRoomType) {
+                alert('Please fill in all required fields and select a room.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('booking-submit');
+            const btnText = document.getElementById('booking-btn-text');
+            const loading = document.getElementById('booking-loading');
+
+            submitBtn.disabled = true;
+            btnText.style.display = 'none';
+            loading.style.display = 'flex';
+
+            try {
+                const response = await fetch('/api/bookings/instant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        guest_name: name,
+                        email: email,
+                        phone: phone,
+                        check_in: checkin,
+                        check_out: checkout,
+                        room_type: selectedRoomType,
+                        guests: parseInt(guests),
+                        payment_method: selectedPaymentMethod,
+                        special_requests: requests
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showBookingSuccess(result.booking);
+                    closeBookingModal();
+                    addBotMessage(`Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. We look forward to welcoming you to Sarova Hilltop Hotel!`);
+                } else {
+                    alert('Booking failed: ' + (result.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Booking error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.style.display = 'block';
+                loading.style.display = 'none';
+            }
+        }
+
+        function showBookingSuccess(booking) {
+            document.getElementById('success-name').textContent = booking.guest_name;
+            document.getElementById('success-room').textContent = booking.room_name;
+            document.getElementById('success-dates').textContent = `${booking.check_in} to ${booking.check_out}`;
+            document.getElementById('success-code').textContent = `Confirmation Code: ${booking.confirmation_code}`;
+
+            const successDiv = document.getElementById('booking-success');
+            successDiv.style.display = 'block';
+        }
+
+        function closeBookingSuccess() {
+            document.getElementById('booking-success').style.display = 'none';
+            resetBookingForm();
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('booking-modal');
+            if (modal && e.target === modal) {
+                closeBookingModal();
+            }
+        });
+
+        // FAQ Responses Database
+        const faqResponses = {
+            'check-in': {
+                keywords: ['check in', 'check-in', 'arrival', 'arriving'],
+                response: 'Check-in time at Sarova Hilltop Hotel is 2:00 PM (14:00). Early check-in may be available upon request.'
+            },
+            'check-out': {
+                keywords: ['check out', 'check-out', 'leaving', 'departure'],
+                response: 'Check-out time is 12:00 PM (noon). Late checkout may be available until 2:00 PM for an additional fee.'
+            },
+            'wifi': {
+                keywords: ['wifi', 'wi-fi', 'internet', 'connection'],
+                response: 'Complimentary high-speed WiFi is available throughout the hotel. Connect to "SarovaHilltop_Free" and enjoy!'
+            },
+            'breakfast': {
+                keywords: ['breakfast', 'brunch', 'morning meal'],
+                response: 'Breakfast is served daily from 6:30 AM to 10:30 AM at The Panorama Restaurant. Full English breakfast and continental options available.'
+            },
+            'pool': {
+                keywords: ['pool', 'swimming', 'swim', 'poolside'],
+                response: 'Our rooftop swimming pool is open daily from 7:00 AM to 9:00 PM. Poolside service available from 10:00 AM to 6:00 PM.'
+            },
+            'gym': {
+                keywords: ['gym', 'fitness', 'exercise', 'workout', 'spa'],
+                response: 'Our fitness center is open 24/7 for hotel guests. The spa offers treatments from 9:00 AM to 8:00 PM daily.'
+            },
+            'airport': {
+                keywords: ['airport', 'transfer', 'shuttle', 'taxi', 'pickup'],
+                response: 'We offer airport transfers. Shuttle from JKIA: $25/person. Private transfer: $45. Arrange 24 hours in advance.'
+            },
+            'restaurant': {
+                keywords: ['restaurant', 'dining', 'food', 'eat', 'dinner', 'lunch'],
+                response: 'Our dining options:\n- Panorama Restaurant: International, 6:30 AM - 11 PM\n- Tastes of Kenya: Kenyan cuisine, 12 PM - 10:30 PM\n- Rooftop Bar: 4 PM - 12 AM'
+            },
+            'safari': {
+                keywords: ['safari', 'tour', 'excursion', 'maasai mara', 'Amboseli'],
+                response: 'We arrange safaris to:\n- Maasai Mara\n- Amboseli National Park\n- Lake Nakuru\n- Mount Kenya\nContact tours desk: +254 20 123 4567'
+            },
+            'rooms': {
+                keywords: ['room', 'suite', 'accommodation', 'bedroom'],
+                response: 'Room categories:\n- Standard: From $150/night\n- Deluxe: From $200/night\n- Suite: From $350/night\n- Family Suite: From $450/night\nAll include WiFi, breakfast, and 24-hour room service.'
+            },
+            'contact': {
+                keywords: ['contact', 'phone', 'email', 'reach'],
+                response: 'Contact us:\n- Phone: +254 20 123 4567\n- WhatsApp: +254 708 101 604\n- Email: reservations@sarovahilltop.com\n24/7 availability.'
+            },
+            'hours': {
+                keywords: ['hours', 'open', 'time'],
+                response: 'Hotel Hours:\n- Front Desk: 24 hours\n- Restaurants: 6:30 AM - 12 AM\n- Pool: 7 AM - 9 PM\n- Gym: 24 hours\n- Spa: 9 AM - 8 PM'
+            },
+            'greeting': {
+                keywords: ['jambo', 'karibu', 'habari', 'hello', 'hi'],
+                response: 'Jambo! Karibu sana! Welcome to Sarova Hilltop Hotel! I\'m Sam, your virtual concierge. How may I assist you? Asante!'
+            },
+            'thank': {
+                keywords: ['thank', 'thanks', 'asante', 'appreciate'],
+                response: 'Asante! Thank you for choosing Sarova Hilltop Hotel. It\'s our pleasure to assist you. Anything else I can help with?'
+            },
+            'goodbye': {
+                keywords: ['bye', 'goodbye', 'see you', 'later'],
+                response: 'Kwaheri! Have a wonderful stay at Sarova Hilltop Hotel. Safari njema! (Safe travels!)'
+            }
+        };
+
+        // Get FAQ Response
+        function getFAQResponse(question) {
+            const q = question.toLowerCase();
+            for (const [key, data] of Object.entries(faqResponses)) {
+                for (const keyword of data.keywords) {
+                    if (q.includes(keyword)) {
+                        return data.response;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Hotel data for offline fallback
+        const hotelData = {
+            name: "Sarova Hilltop Hotel",
+            location: "Nairobi, Kenya",
+            phone: "+254 20 123 4567",
+            email: "reservations@sarovahilltop.com",
+            checkIn: "14:00 (2:00 PM)",
+            checkOut: "12:00 (12:00 PM)",
+            restaurants: [
+                { name: "The Panorama Restaurant", cuisine: "International", feature: "Panoramic city views" },
+                { name: "Tastes of Kenya", cuisine: "Authentic Kenyan", feature: "Local ingredients" },
+                { name: "The Coffee Lounge", cuisine: "Premium coffee & snacks", feature: "Kenyan coffee" },
+                { name: "The Rooftop Bar", cuisine: "Cocktails & beverages", feature: "Sunset views" }
+            ],
+            amenities: ["Free Wi-Fi", "Spa & Wellness", "Fitness Center", "Swimming Pool", "Business Center", "Airport Shuttle", "24-hour Concierge"],
+            attractions: [
+                { name: "Nairobi National Museum", distance: "3 km" },
+                { name: "Kenyatta International Conference Centre", distance: "4 km" },
+                { name: "Village Market Shopping Mall", distance: "2 km" },
+                { name: "Nairobi National Park", distance: "15 km" },
+                { name: "Giraffe Centre", distance: "8 km" },
+                { name: "Karen Blixen Museum", distance: "6 km" }
+            ],
+            safariPackages: ["Amboseli National Park", "Maasai Mara National Reserve", "Mount Kenya", "Lake Nakuru"]
+        };
+
+        // Offline response generator
+        function getOfflineResponse(question) {
+            const q = question.toLowerCase();
+
+            // Check-in/out times
+            if (q.includes('check-in') || q.includes('check out') || q.includes('checkout')) {
+                return `Check-in time is ${hotelData.checkIn} and check-out time is ${hotelData.checkOut}. For late checkout requests, please contact our front desk.`;
+            }
+
+            // Restaurant queries
+            if (q.includes('restaurant') || q.includes('food') || q.includes('dining') || q.includes('eat')) {
+                const restaurants = hotelData.restaurants.map(r => `${r.name} - ${r.cuisine} - ${r.feature}`).join('\n');
+                return `We have several dining options:\n\n${restaurants}\n\nReservations are recommended. Would you like me to help with a reservation?`;
+            }
+
+            // Attractions
+            if (q.includes('attraction') || q.includes('nearby') || q.includes('visit') || q.includes('tour')) {
+                const attractions = hotelData.attractions.map(a => `${a.name} - ${a.distance}`).join('\n');
+                return `We are conveniently located near:\n\n${attractions}\n\nOur concierge can arrange tours. Would you like more information?`;
+            }
+
+            // Safari
+            if (q.includes('safari') || q.includes('tour')) {
+                return `We offer safari packages to:\n\n${hotelData.safariPackages.join('\n')}\n\nPlease contact our tours desk at ${hotelData.phone} for details and booking.`;
+            }
+
+            // Amenities
+            if (q.includes('ameniti') || q.includes('facility') || q.includes('service')) {
+                return `Our amenities include:\n\n${hotelData.amenities.join('\n')}\n\nFor specific inquiries, please contact our concierge.`;
+            }
+
+            // Contact
+            if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
+                return `Contact Information:\n\nPhone: ${hotelData.phone}\nEmail: ${hotelData.email}\n\nWe are available 24/7 to assist you.`;
+            }
+
+            // Swahili greetings
+            if (q.includes('jambo') || q.includes('karibu') || q.includes('habari')) {
+                return "Jambo! Karibu sana! Welcome to Sarova Hilltop Hotel! I'm Sam, your virtual concierge. How may I assist you today? Asante for your interest in our hotel!";
+            }
+
+            // Default
+            return "Thank you for your question! For detailed assistance, please connect with our concierge at " + hotelData.phone + " or try again when online. Karibu!";
+        }
+
+        // DOM Elements
+        const chatContainer = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const errorToast = document.getElementById('error-toast');
+        const connectionStatus = document.getElementById('connection-status');
+        const offlineBanner = document.getElementById('offline-banner');
+        const fileUploadContainer = document.getElementById('file-upload-container');
+        const fileInput = document.getElementById('file-input');
+        const fileDropzone = document.getElementById('file-dropzone');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewName = document.getElementById('file-preview-name');
+
+        // Network status monitoring
+        function updateOnlineStatus() {
+            isOnline = navigator.onLine;
+            connectionStatus.className = 'connection-status ' + (isOnline ? 'online' : 'offline');
+            connectionStatus.innerHTML = `<span>${isOnline ? 'Online' : 'Offline'}</span>`;
+            offlineBanner.className = 'offline-banner' + (isOnline ? '' : ' show');
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+
+        // File upload handling
+        function toggleUpload() {
+            fileUploadContainer.classList.toggle('active');
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processFile(file);
+            }
+        }
+
+        function processFile(file) {
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('File too large. Maximum size is 5MB.');
+                return;
+            }
+
+            // Validate file type
+            const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                showError('File type not allowed. Please upload PDF, DOC, DOCX, JPG, PNG, or GIF.');
+                return;
+            }
+
+            selectedFile = file;
+            filePreviewName.textContent = file.name;
+            filePreview.style.display = 'flex';
+            fileDropzone.style.display = 'none';
+        }
+
+        function removeFile() {
+            selectedFile = null;
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            fileDropzone.style.display = 'flex';
+        }
+
+        // Drag and drop
+        fileDropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropzone.classList.add('dragover');
+        });
+
+        fileDropzone.addEventListener('dragleave', () => {
+            fileDropzone.classList.remove('dragover');
+        });
+
+        fileDropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropzone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                processFile(file);
+            }
+        });
+
+        fileDropzone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Chat functions
+        function handleKeyDown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        function askQuestion(question) {
+            userInput.value = question;
+            sendMessage();
+        }
+
+        function removeWelcomeMessage() {
+            const welcome = document.querySelector('.welcome-message');
+            if (welcome) {
+                welcome.remove();
+            }
+        }
+
+        function formatTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function getSentimentIcon(sentiment) {
+            switch (sentiment) {
+                case 'positive':
+                    return '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+                case 'negative':
+                    return '<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
+                case 'escalate':
+                    return '<svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+                default:
+                    return '';
+            }
+        }
+
+        function addMessage(sender, message, sentiment = null, showTime = true) {
+            removeWelcomeMessage();
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const avatar = sender === 'user' ? 'Y' : 'S';
+
+            let sentimentBadge = '';
+            if (sentiment && sentiment !== 'neutral') {
+                sentimentBadge = `<div class="sentiment-badge ${sentiment}">${getSentimentIcon(sentiment)} ${sentiment}</div>`;
+            }
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div>
+                    <div class="message-content">${escapeHtml(message)}</div>
+                    ${sentimentBadge}
+                    ${showTime ? `<div class="message-time">${formatTime()}</div>` : ''}
+                </div>
+            `;
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addEscalationAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'escalation-alert show';
+            alertDiv.innerHTML = `
+                <div class="escalation-alert-content">
+                    <div class="escalation-alert-icon">
+                        <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    </div>
+                    <div class="escalation-alert-text">
+                        <strong>Connecting to Guest Relations</strong>
+                        <p>${escapeHtml(message)}</p>
+                    </div>
+                </div>
+            `;
+            chatContainer.appendChild(alertDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">S</div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            chatContainer.appendChild(typingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) {
+                typing.remove();
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        function showError(message, isSuccess = false) {
+            const toast = document.getElementById('error-toast');
+            toast.textContent = message;
+            toast.className = 'error-toast show' + (isSuccess ? ' success' : '');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        async function sendMessage() {
+            const userMessage = userInput.value.trim();
+
+            if (!userMessage) {
+                return;
+            }
+
+            // Add user message
+            addMessage('user', userMessage);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            // Disable send button
+            sendBtn.disabled = true;
+
+            // Add typing indicator
+            addTypingIndicator();
+
+            try {
+                // Check FAQ mode first
+                if (isFAQMode) {
+                    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate thinking
+                    removeTypingIndicator();
+                    const faqResponse = getFAQResponse(userMessage);
+                    if (faqResponse) {
+                        addMessage('bot', faqResponse, 'neutral');
+                    } else {
+                        addMessage('bot', 'I\'m in FAQ mode. For detailed questions, please switch to AI Mode. Common topics: check-in, restaurant, wifi, pool, safari, contact.', 'neutral');
+                    }
+                    sendBtn.disabled = false;
+                    return;
+                }
+
+                // Determine which endpoint to use based on mode
+                let endpoint = API_ENDPOINT;
+                let useApi = true;
+
+                if (isLiveMode && LIVE_BACKEND_URL) {
+                    // Live mode with external backend
+                    endpoint = LIVE_BACKEND_URL + API_ENDPOINT;
+                } else if (isOnline) {
+                    // Default online mode - use local backend
+                    endpoint = API_ENDPOINT;
+                } else {
+                    // Offline mode
+                    useApi = false;
+                }
+
+                if (useApi) {
+                    // Call API
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ question: userMessage }),
+                    });
+
+                    removeTypingIndicator();
+
+                    if (!response.ok) {
+                        if (response.status === 429) {
+                            throw new Error('Too many requests. Please wait a moment.');
+                        }
+                        throw new Error('Failed to get response');
+                    }
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+
+                    // Add bot response
+                    addMessage('bot', data.response, data.sentiment);
+
+                    // Handle escalation
+                    if (data.escalation && data.escalationMessage) {
+                        addEscalationAlert(data.escalationMessage);
+                    }
+
+                    // Store in history
+                    conversationHistory.push({ role: 'user', content: userMessage });
+                    conversationHistory.push({ role: 'assistant', content: data.response });
+
+                    // Upload file if selected
+                    if (selectedFile) {
+                        await uploadFile();
+                    }
+
+                } else {
+                    // Offline mode - use fallback
+                    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate delay
+                    removeTypingIndicator();
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse, 'neutral');
+                    showError('Using offline mode - responses may be limited', false);
+                }
+
+            } catch (error) {
+                removeTypingIndicator();
+
+                // Try offline fallback on error
+                if (isOnline) {
+                    const offlineResponse = getOfflineResponse(userMessage);
+                    addMessage('bot', offlineResponse + '\n\n(Note: ' + error.message + ')', 'neutral');
+                    showError('Using offline mode due to error');
+                } else {
+                    showError('Sorry, I encountered an error. Please try again.');
+                }
+                console.error('Error:', error);
+            } finally {
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(UPLOAD_ENDPOINT, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    showError('File uploaded successfully!', true);
+                    removeFile();
+                } else {
+                    showError(data.error || 'Upload failed');
+                }
+            } catch (error) {
+                showError('File upload failed. Please try again.');
+                console.error('Upload error:', error);
+            }
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear the conversation?')) {
+                // Clear UI
+                chatContainer.innerHTML = `
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                            </svg>
+                        </div>
+                        <h3>Welcome to Sarova Hilltop!</h3>
+                        <p>Karibu! I'm Sam, your virtual concierge. How may I assist you today?</p>
+                        <div class="quick-actions">
+                            <button class="quick-action" onclick="askQuestion('What are the check-in and check-out times?')">Check-in/out times</button>
+                            <button class="quick-action" onclick="askQuestion('Tell me about your restaurants')">Restaurants</button>
+                            <button class="quick-action" onclick="askQuestion('What nearby attractions can I visit?')">Attractions</button>
+                            <button class="quick-action" onclick="askQuestion('Jambo! Karibu?')">Swahili greeting</button>
+                        </div>
+                    </div>
+                `;
+
+                // Clear server history
+                if (isOnline) {
+                    fetch('/history/clear', { method: 'POST' }).catch(() => {});
+                }
+
+                // Clear local history
+                conversationHistory = [];
+                showError('Conversation cleared', true);
+            }
+        }
+
+        // Focus input on load
+        window.addEventListener('load', () => {
+            userInput.focus();
+
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/static/sw.js').catch(() => {
+                    console.log('Service worker registration skipped');
+                });
+            }
+        });
+
+        // Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Create inline service worker
+                const swCode = `
+                    const CACHE_NAME = 'sarova-chatbot-v1';
+                    const urlsToCache = ['/'];
+
+                    self.addEventListener('install', (event) => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then((cache) => cache.addAll(urlsToCache))
+                        );
+                    });
+
+                    self.addEventListener('fetch', (event) => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then((response) => response || fetch(event.request))
+                                .catch(() => caches.match('/'))
+                        );
+                    });
+                `;
+
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                // Note: In production, use a proper service worker file
+            });
+        }
+
+        // ========== Booking Modal Functions ==========
+        let bookingData = {
+            checkIn: '',
+            checkOut: '',
+            roomType: '',
+            guests: 1,
+            paymentMethod: 'mpesa',
+            guestName: '',
+            email: '',
+            phone: '',
+            specialRequests: ''
+        };
+
+        const roomOptions = [
+            {
+                type: 'standard',
+                name: 'Standard Room',
+                description: 'Comfortable room with city views, king bed, work desk',
+                price: 150,
+                amenities: ['King Bed', 'City View', 'Free WiFi', 'Mini Bar']
+            },
+            {
+                type: 'deluxe',
+                name: 'Deluxe Room',
+                description: 'Spacious room with panoramic views, luxury bathroom',
+                price: 250,
+                amenities: ['King Bed', 'Panoramic View', 'Free WiFi', 'Bathtub']
+            },
+            {
+                type: 'suite',
+                name: 'Executive Suite',
+                description: 'Luxurious suite with separate living area',
+                price: 450,
+                amenities: ['King Bed', 'Living Room', 'Jacuzzi', 'Butler Service']
+            },
+            {
+                type: 'family',
+                name: 'Family Room',
+                description: 'Large room perfect for families',
+                price: 350,
+                amenities: ['Two Beds', 'Kids Corner', 'Connecting Room']
+            }
+        ];
+
+        function openBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                // Set minimum dates
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('booking-checkin').min = today;
+                document.getElementById('booking-checkout').min = today;
+                // Render room cards
+                renderRoomCards();
+            }
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function renderRoomCards() {
+            const container = document.getElementById('room-cards');
+            if (!container) return;
+
+            container.innerHTML = roomOptions.map(room => `
+                <div class="room-card" data-type="${room.type}" onclick="selectRoom('${room.type}')">
+                    <div class="room-card-header">
+                        <span class="room-card-name">${room.name}</span>
+                        <span class="room-card-price">$${room.price}<span>/night</span></span>
+                    </div>
+                    <p class="room-card-desc">${room.description}</p>
+                    <div class="room-card-amenities">
+                        ${room.amenities.map(a => `<span class="room-card-amenity">${a}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectRoom(type) {
+            bookingData.roomType = type;
+            document.querySelectorAll('.room-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.type === type);
+            });
+            updateBookingSummary();
+        }
+
+        function selectPayment(method) {
+            bookingData.paymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(p => {
+                p.classList.toggle('selected', p.dataset.method === method);
+            });
+            updatePaymentInstructions(method);
+        }
+
+        function updatePaymentInstructions(method) {
+            const instructionsDiv = document.getElementById('payment-instructions');
+            if (!instructionsDiv) return;
+
+            const instructions = {
+                'mpesa': '<strong>M-Pesa:</strong> You will receive an STK push prompt on your phone. Enter your M-Pesa PIN to complete payment.',
+                'credit_card': '<strong>Credit Card:</strong> You will be redirected to our secure payment page to enter your card details.',
+                'paypal': '<strong>PayPal:</strong> You will be redirected to PayPal to authorize the payment.',
+                'bank_transfer': '<strong>Bank Transfer:</strong> Our reservations team will send you bank details via email within 24 hours.'
+            };
+
+            instructionsDiv.innerHTML = instructions[method] || '';
+        }
+
+        function updateBookingSummary() {
+            const summary = document.getElementById('booking-summary');
+            if (!summary) return;
+
+            const checkIn = document.getElementById('booking-checkin')?.value;
+            const checkOut = document.getElementById('booking-checkout')?.value;
+            const guests = document.getElementById('booking-guests')?.value || 1;
+
+            let nights = 0;
+            let roomName = '';
+            let pricePerNight = 0;
+
+            if (checkIn && checkOut) {
+                const d1 = new Date(checkIn);
+                const d2 = new Date(checkOut);
+                nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+
+            if (bookingData.roomType) {
+                const room = roomOptions.find(r => r.type === bookingData.roomType);
+                if (room) {
+                    roomName = room.name;
+                    pricePerNight = room.price;
+                }
+            }
+
+            const total = pricePerNight * nights;
+
+            summary.innerHTML = `
+                <h4>Booking Summary</h4>
+                <div class="booking-summary-row">
+                    <span>Room</span>
+                    <span>${roomName || 'Select a room'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Check-in</span>
+                    <span>${checkIn || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Check-out</span>
+                    <span>${checkOut || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Nights</span>
+                    <span>${nights || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Guests</span>
+                    <span>${guests}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Rate/night</span>
+                    <span>${pricePerNight ? '$' + pricePerNight : '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Total</span>
+                    <span>${total ? '$' + total : '-'}</span>
+                </div>
+            `;
+        }
+
+        async function submitBooking() {
+            const submitBtn = document.getElementById('booking-submit');
+            const loading = document.getElementById('booking-loading');
+            const btnText = document.getElementById('booking-btn-text');
+
+            // Validate
+            const guestName = document.getElementById('booking-name')?.value;
+            const email = document.getElementById('booking-email')?.value;
+            const phone = document.getElementById('booking-phone')?.value;
+            const checkIn = document.getElementById('booking-checkin')?.value;
+            const checkOut = document.getElementById('booking-checkout')?.value;
+
+            if (!guestName || !email || !phone || !checkIn || !checkOut || !bookingData.roomType) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            // Show loading
+            submitBtn.disabled = true;
+            if (loading) loading.classList.add('active');
+            if (btnText) btnText.textContent = 'Processing...';
+
+            try {
+                const response = await fetch('/api/bookings/instant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        guest_name: guestName,
+                        email: email,
+                        phone: phone,
+                        check_in: checkIn,
+                        check_out: checkOut,
+                        room_type: bookingData.roomType,
+                        guests: parseInt(document.getElementById('booking-guests')?.value || 1),
+                        payment_method: bookingData.paymentMethod,
+                        special_requests: document.getElementById('booking-requests')?.value || ''
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success
+                    showBookingSuccess(result.booking);
+                    // Add confirmation message to chat
+                    addMessage('bot', `Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. Check your email for details.`, 'positive');
+                } else {
+                    showError(result.error || 'Booking failed');
+                }
+            } catch (error) {
+                showError('Booking failed. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                if (loading) loading.classList.remove('active');
+                if (btnText) btnText.textContent = 'Confirm Booking';
+            }
+        }
+
+        function showBookingSuccess(booking) {
+            const form = document.getElementById('booking-form');
+            const success = document.getElementById('booking-success');
+
+            if (form && success) {
+                form.style.display = 'none';
+                success.classList.add('active');
+
+                document.getElementById('success-name').textContent = booking.guest_name;
+                document.getElementById('success-room').textContent = booking.room_name;
+                document.getElementById('success-dates').textContent = `${booking.check_in} to ${booking.check_out}`;
+                document.getElementById('success-code').textContent = booking.confirmation_code;
+            }
+        }
+
+        function closeBookingSuccess() {
+            closeBookingModal();
+            // Reset form
+            setTimeout(() => {
+                const form = document.getElementById('booking-form');
+                const success = document.getElementById('booking-success');
+                if (form && success) {
+                    form.style.display = 'block';
+                    success.classList.remove('active');
+                    form.reset();
+                    bookingData = {
+                        checkIn: '', checkOut: '', roomType: '', guests: 1,
+                        paymentMethod: 'mpesa', guestName: '', email: '', phone: '', specialRequests: ''
+                    };
+                    renderRoomCards();
+                    updateBookingSummary();
+                }
+            }, 300);
+        }
+
+        // Close modal on outside click
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('booking-modal');
+            if (e.target === modal) {
+                closeBookingModal();
+            }
+        });
+
+        // Add event listeners for form inputs
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkinInput = document.getElementById('booking-checkin');
+            const checkoutInput = document.getElementById('booking-checkout');
+
+            if (checkinInput) {
+                checkinInput.addEventListener('change', () => {
+                    bookingData.checkIn = checkinInput.value;
+                    // Set checkout min date
+                    if (checkoutInput) {
+                        checkoutInput.min = checkinInput.value;
+                    }
+                    updateBookingSummary();
+                });
+            }
+
+            if (checkoutInput) {
+                checkoutInput.addEventListener('change', () => {
+                    bookingData.checkOut = checkoutInput.value;
+                    updateBookingSummary();
+                });
+            }
+
+            const guestsInput = document.getElementById('booking-guests');
+            if (guestsInput) {
+                guestsInput.addEventListener('change', () => {
+                    bookingData.guests = parseInt(guestsInput.value);
+                    updateBookingSummary();
+                });
+            }
+        });
+    </script>
+
+    <!-- Booking Modal -->
+    <div class="booking-modal" id="booking-modal">
+        <div class="booking-modal-content">
+            <div class="booking-modal-header">
+                <button class="booking-modal-close" onclick="closeBookingModal()">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+                <h2>Book Your Stay</h2>
+                <p>Instant booking at Sarova Hilltop Hotel</p>
+            </div>
+
+            <div class="booking-modal-body">
+                <!-- Booking Form -->
+                <form id="booking-form" onsubmit="event.preventDefault(); submitBooking();">
+                    <!-- Guest Information -->
+                    <div class="booking-form-group">
+                        <label>Guest Name *</label>
+                        <input type="text" id="booking-name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="booking-form-row">
+                        <div class="booking-form-group">
+                            <label>Email *</label>
+                            <input type="email" id="booking-email" placeholder="your@email.com" required>
+                        </div>
+                        <div class="booking-form-group">
+                            <label>Phone *</label>
+                            <input type="tel" id="booking-phone" placeholder="+254 XXX XXX XXX" required>
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="booking-form-row">
+                        <div class="booking-form-group">
+                            <label>Check-in *</label>
+                            <input type="date" id="booking-checkin" required>
+                        </div>
+                        <div class="booking-form-group">
+                            <label>Check-out *</label>
+                            <input type="date" id="booking-checkout" required>
+                        </div>
+                    </div>
+
+                    <div class="booking-form-group">
+                        <label>Guests</label>
+                        <select id="booking-guests">
+                            <option value="1">1 Guest</option>
+                            <option value="2">2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                            <option value="5">5 Guests</option>
+                            <option value="6">6 Guests</option>
+                        </select>
+                    </div>
+
+                    <!-- Room Selection -->
+                    <div class="booking-form-group">
+                        <label>Select Room *</label>
+                        <div class="room-cards" id="room-cards"></div>
+                    </div>
+
+                    <!-- Booking Summary -->
+                    <div id="booking-summary"></div>
+
+                    <!-- Payment Methods -->
+                    <div class="booking-form-group">
+                        <label>Payment Method</label>
+                        <div class="payment-methods">
+                            <div class="payment-method selected" data-method="mpesa" onclick="selectPayment('mpesa')">
+                                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                                <div class="payment-method-name">M-Pesa</div>
+                            </div>
+                            <div class="payment-method" data-method="credit_card" onclick="selectPayment('credit_card')">
+                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                                <div class="payment-method-name">Card</div>
+                            </div>
+                            <div class="payment-method" data-method="paypal" onclick="selectPayment('paypal')">
+                                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                <div class="payment-method-name">PayPal</div>
+                            </div>
+                            <div class="payment-method" data-method="bank_transfer" onclick="selectPayment('bank_transfer')">
+                                <svg viewBox="0 0 24 24"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></svg>
+                                <div class="payment-method-name">Bank</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Instructions -->
+                    <div class="booking-form-group">
+                        <div id="payment-instructions" style="font-size: 0.875rem; color: var(--medium-gray); background: var(--off-white); padding: var(--space-md); border-radius: var(--radius-md);">
+                            <strong>M-Pesa:</strong> You will receive an STK push prompt on your phone. Enter your M-Pesa PIN to complete payment.
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="booking-form-group">
+                        <label>Special Requests</label>
+                        <textarea id="booking-requests" rows="3" placeholder="Any special requests?"></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="booking-submit-btn" id="booking-submit">
+                        <span id="booking-btn-text">Confirm Booking</span>
+                        <div class="booking-loading" id="booking-loading">
+                            <div class="booking-loading-spinner"></div>
+                            <span>Processing...</span>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Success State -->
+                <div class="booking-success" id="booking-success">
+                    <div class="booking-success-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </div>
+                    <h3>Booking Confirmed!</h3>
+                    <p>Karibu! Welcome to Sarova Hilltop Hotel.</p>
+
+                    <div class="booking-success-details">
+                        <p><strong>Guest:</strong> <span id="success-name"></span></p>
+                        <p><strong>Room:</strong> <span id="success-room"></span></p>
+                        <p><strong>Dates:</strong> <span id="success-dates"></span></p>
+                    </div>
+
+                    <div class="booking-success-code" id="success-code"></div>
+
+                    <p class="booking-success-note">A confirmation email has been sent to your email address.</p>
+
+                    <button class="booking-success-close" onclick="closeBookingSuccess()">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

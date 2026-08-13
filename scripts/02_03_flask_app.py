@@ -32,6 +32,7 @@ from scripts.notifications import get_notification_service
 from scripts.analytics import get_analytics_service
 from scripts.translations import detect_language, get_multilingual_response
 from scripts.booking import get_booking_service
+from scripts.payments import get_payment_service, PaymentMethod
 from scripts.database import (
     init_database, save_conversation, get_conversation_history,
     save_analytics, get_analytics_summary
@@ -66,6 +67,7 @@ llm = OpenAI(
 notification_service = get_notification_service()
 analytics_service = get_analytics_service()
 booking_service = get_booking_service()
+payment_service = get_payment_service()
 
 # Initialize database
 try:
@@ -545,6 +547,115 @@ def get_available_rooms():
 
     result = booking_service.get_available_rooms_api(check_in, check_out)
     return jsonify(result)
+
+
+# ============ PAYMENT SYSTEM ROUTES ============
+
+@app.route("/api/payments/methods", methods=["GET"])
+def get_payment_methods():
+    """Get all available payment methods."""
+    methods = payment_service.get_payment_methods()
+    return jsonify({"payment_methods": methods})
+
+
+@app.route("/api/payments/initiate", methods=["POST"])
+def initiate_payment():
+    """Initiate a payment for a booking."""
+    data = request.get_json()
+
+    booking_id = data.get("booking_id")
+    amount = data.get("amount")
+    payment_method = data.get("payment_method")
+    payment_details = data.get("payment_details", {})
+    customer_info = data.get("customer_info", {})
+
+    if not all([booking_id, amount, payment_method]):
+        return jsonify({"error": "Missing required fields: booking_id, amount, payment_method"}), 400
+
+    # Validate payment method
+    valid_methods = [m.value for m in PaymentMethod]
+    if payment_method not in valid_methods:
+        return jsonify({"error": f"Invalid payment method. Valid methods: {valid_methods}"}), 400
+
+    result = payment_service.process_payment(
+        booking_id=booking_id,
+        amount=amount,
+        payment_method=payment_method,
+        payment_details=payment_details,
+        customer_info=customer_info
+    )
+
+    if result.get("success"):
+        return jsonify(result), 200
+    else:
+        return jsonify(result), 400
+
+
+@app.route("/api/payments/mpesa/status", methods=["POST"])
+def check_mpesa_status():
+    """Check M-Pesa payment status."""
+    data = request.get_json()
+    checkout_request_id = data.get("checkout_request_id")
+
+    if not checkout_request_id:
+        return jsonify({"error": "checkout_request_id is required"}), 400
+
+    result = payment_service.check_mpesa_payment_status(checkout_request_id)
+    return jsonify(result)
+
+
+@app.route("/api/payments/paypal/execute", methods=["POST"])
+def execute_paypal():
+    """Execute/complete PayPal payment."""
+    data = request.get_json()
+    paypal_order_id = data.get("paypal_order_id")
+    payer_id = data.get("payer_id")
+
+    if not paypal_order_id or not payer_id:
+        return jsonify({"error": "paypal_order_id and payer_id are required"}), 400
+
+    result = payment_service.execute_paypal_payment(paypal_order_id, payer_id)
+    return jsonify(result)
+
+
+@app.route("/api/payments/transaction/<transaction_id>", methods=["GET"])
+def get_transaction(transaction_id):
+    """Get transaction details."""
+    transaction = payment_service.get_transaction(transaction_id)
+
+    if transaction:
+        return jsonify({"transaction": transaction})
+    else:
+        return jsonify({"error": "Transaction not found"}), 404
+
+
+@app.route("/api/payments/booking/<booking_id>", methods=["GET"])
+def get_booking_transaction(booking_id):
+    """Get transaction for a specific booking."""
+    transaction = payment_service.get_transaction_by_booking(booking_id)
+
+    if transaction:
+        return jsonify({"transaction": transaction})
+    else:
+        return jsonify({"error": "No transaction found for this booking"}), 404
+
+
+@app.route("/api/payments/refund", methods=["POST"])
+def refund_payment():
+    """Process a refund."""
+    data = request.get_json()
+    transaction_id = data.get("transaction_id")
+    reason = data.get("reason", "")
+
+    if not transaction_id:
+        return jsonify({"error": "transaction_id is required"}), 400
+
+    result = payment_service.refund_payment(transaction_id, reason)
+
+    if result.get("success"):
+        return jsonify(result), 200
+    else:
+        return jsonify(result), 400
 
 
 # ============ NOTIFICATION ROUTES ============
