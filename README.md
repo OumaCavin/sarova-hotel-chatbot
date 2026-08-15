@@ -83,6 +83,7 @@ A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Na
 - **Analytics Dashboard**: Track conversations, sentiment, top queries, and daily trends at `/analytics`
 - **Multi-Language Support**: Automatic detection and responses in English, Swahili, French, German, Spanish, Chinese, and Arabic
 - **Booking System**: Room availability checking, reservations, and booking management
+- **Payment System**: 4 integrated payment methods (M-Pesa, Credit Card, PayPal, Bank Transfer)
 
 ### UI/UX Features
 - Modern African safari-themed design
@@ -93,6 +94,9 @@ A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Na
 - Connection status indicator
 - File drag-and-drop support
 - Analytics dashboard access from chat header
+- Dark/Light theme toggle
+- Booking modal with room selection
+- **4 Payment method options** with dynamic instructions
 
 ### Security Features
 - Rate limiting (30 requests/minute)
@@ -112,6 +116,7 @@ sarova-hotel-chatbot/
 │   ├── website_text.txt       # Scraped website content
 │   ├── keywords.txt           # Extracted keywords
 │   ├── bookings.json          # Booking records
+│   ├── transactions.json       # Payment transaction records
 │   └── analytics.json         # Conversation analytics
 ├── scripts/
 │   ├── 01_02_extract_pdf.py   # PDF text extraction
@@ -122,7 +127,8 @@ sarova-hotel-chatbot/
 │   ├── notifications.py       # WhatsApp/SMS notifications (Twilio)
 │   ├── analytics.py           # Conversation analytics service
 │   ├── translations.py        # Multi-language support
-│   └── booking.py             # Booking system
+│   ├── booking.py             # Booking system
+│   └── payments.py            # Payment processing (M-Pesa, Stripe, PayPal)
 ├── templates/
 │   ├── index.html             # Chat interface
 │   └── analytics.html         # Analytics dashboard
@@ -246,6 +252,14 @@ python scripts/02_01_extract_keywords.py
 | `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp number (e.g., whatsapp:+14155238886) | No |
 | `TWILIO_SMS_FROM` | Twilio SMS number | No |
 | `HOTEL_PHONE` | Hotel contact number (default: +254 708 101 604) | No |
+| `MPESA_API_KEY` | Safaricom Daraja API key | No |
+| `MPESA_SHORTCODE` | M-Pesa shortcode (default: 174379) | No |
+| `MPESA_PASSKEY` | M-Pesa passkey | No |
+| `MPESA_CALLBACK_URL` | M-Pesa callback URL | No |
+| `STRIPE_API_KEY` | Stripe API key | No |
+| `PAYPAL_CLIENT_ID` | PayPal client ID | No |
+| `PAYPAL_CLIENT_SECRET` | PayPal client secret | No |
+| `PAYPAL_MODE` | PayPal mode: sandbox or live (default: sandbox) | No |
 
 ### Analytics Dashboard
 
@@ -295,6 +309,104 @@ For Live mode to work, you need:
 | `/api/bookings` | POST | Create a new booking |
 | `/api/bookings/<id>` | GET | Get booking details |
 | `/api/bookings/<id>/cancel` | POST | Cancel a booking |
+| `/api/bookings/instant` | POST | Instant booking with payment |
+
+### Payment System API
+
+The payment system supports 4 payment methods for seamless hotel bookings:
+
+| Payment Method | Description | Currency |
+|---------------|-------------|----------|
+| **M-Pesa** | Safaricom mobile money (Kenya) | KES |
+| **Credit Card** | Visa, Mastercard, Amex | USD, EUR, GBP |
+| **PayPal** | PayPal account payments | USD, EUR, GBP |
+| **Bank Transfer** | Direct bank transfer (Equity Bank) | USD, EUR, GBP, KES |
+
+#### Payment API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/payments/methods` | GET | List all available payment methods |
+| `/api/payments/initiate` | POST | Initiate a payment for a booking |
+| `/api/payments/mpesa/status` | POST | Check M-Pesa STK push status |
+| `/api/payments/paypal/execute` | POST | Execute/complete PayPal payment |
+| `/api/payments/transaction/<id>` | GET | Get transaction details |
+| `/api/payments/booking/<id>` | GET | Get payment for a booking |
+| `/api/payments/refund` | POST | Process a refund |
+
+#### Example: Initiate Payment
+
+```bash
+# Initiate M-Pesa payment
+curl -X POST https://your-domain.com/api/payments/initiate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_id": "BK123456",
+    "amount": 15000,
+    "payment_method": "mpesa",
+    "payment_details": {
+      "phone": "254712345678"
+    },
+    "customer_info": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    }
+  }'
+```
+
+#### Example: Credit Card Payment
+
+```bash
+curl -X POST https://your-domain.com/api/payments/initiate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_id": "BK123456",
+    "amount": 150,
+    "payment_method": "credit_card",
+    "payment_details": {
+      "number": "4111111111111111",
+      "expiry": "12/25",
+      "cvv": "123"
+    },
+    "customer_info": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    }
+  }'
+```
+
+#### Example: Bank Transfer
+
+```bash
+curl -X POST https://your-domain.com/api/payments/initiate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "booking_id": "BK123456",
+    "amount": 150,
+    "payment_method": "bank_transfer",
+    "payment_details": {},
+    "customer_info": {
+      "name": "John Doe",
+      "email": "john@example.com"
+    }
+  }'
+```
+
+#### Payment Response Format
+
+```json
+{
+  "success": true,
+  "transaction_id": "TXN17437920240101120000ABC123",
+  "message": "Payment request sent to 254712345678. Please check your phone and enter your PIN.",
+  "instructions": {
+    "step1": "Check your phone for the M-Pesa prompt",
+    "step2": "Enter your M-Pesa PIN",
+    "step3": "Confirm payment amount",
+    "step4": "Wait for confirmation SMS"
+  }
+}
+```
 
 ---
 
