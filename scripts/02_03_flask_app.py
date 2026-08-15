@@ -719,7 +719,14 @@ def health_check():
                 "rate_limiting": "enabled",
                 "notifications": notification_status,
                 "analytics": "enabled",
-                "booking": "enabled"
+                "booking": "enabled",
+                "payments": "enabled"
+            },
+            "payment_methods": {
+                "mpesa": {"name": "M-Pesa", "status": "active"},
+                "credit_card": {"name": "Credit/Debit Card", "status": "active"},
+                "paypal": {"name": "PayPal", "status": "active"},
+                "bank_transfer": {"name": "Bank Transfer", "status": "active"}
             },
             "context_files": context_files
         })
