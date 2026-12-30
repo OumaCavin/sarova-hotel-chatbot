@@ -375,12 +375,12 @@ Description: Interactive CLI chatbot for Sarova Hilltop Hotel using LangChain an
 """
 
 import os
-from langchain_openai import OpenAI
+from langchain_openai import ChatOpenAI
 from langchain.prompts import PromptTemplate
 
 # Initialize OpenAI client
-llm = OpenAI(
-    model="gpt-3.5-turbo-instruct",
+llm = ChatOpenAI(
+    model=os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo"),
     temperature=0,
     openai_api_key=os.environ.get("OPENAI_API_KEY")
 )
@@ -504,14 +504,14 @@ Description: Web-based chatbot interface for Sarova Hilltop Hotel.
 
 import os
 from flask import Flask, render_template, request, jsonify
-from langchain_openai import OpenAI
+from langchain_openai import ChatOpenAI
 from langchain.prompts import PromptTemplate
 
 app = Flask(__name__)
 
 # Initialize OpenAI client
-llm = OpenAI(
-    model="gpt-3.5-turbo-instruct",
+llm = ChatOpenAI(
+    model=os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo"),
     temperature=0,
     openai_api_key=os.environ.get("OPENAI_API_KEY")
 )

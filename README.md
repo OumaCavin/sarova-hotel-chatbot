@@ -1,152 +1,226 @@
 # Sarova Hilltop Hotel - Virtual Concierge Chatbot
 
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=for-the-badge&logo=flask&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-0.3-2E4053?style=for-the-badge&logo=langchain&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5--Turbo-412991?style=for-the-badge&logo=openai&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Gunicorn](https://img.shields.io/badge/Gunicorn-Production-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-CSS3-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Manifest-5A0FC8?style=for-the-badge&logo=googlechrome&logoColor=white)
+[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/OumaCavin/sarova-hotel-chatbot/actions)
+[![Render](https://img.shields.io/badge/Deploy_to_Render-461e10?style=for-the-badge&logo=render&logoColor=white)](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+[![Railway](https://img.shields.io/badge/Deploy_to_Railway-4B44AC?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+[![Fly.io](https://img.shields.io/badge/Deploy_to_Fly.io-9b2cfa?style=for-the-badge&logo=fly&logoColor=white)](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+
 ![Nairobi Skyline](images/featured.jpg)
 *Nairobi, Kenya - Home of Sarova Hilltop Hotel*
 
 ---
 
-## Quick Deployment
+## Live Demo
 
-Deploy to your preferred platform with one click:
+**Hosted demo:** https://srvvp4768h8pj.space.mcode.io
 
-[![Deploy to Render](https://img.shields.io/badge/Deploy_to_Render-461e10?style=for-the-badge&logo=render&logoColor=white)](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
-[![Deploy to Railway](https://img.shields.io/badge/Deploy_to_Railway-4B44AC?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
-[![Deploy to Fly.io](https://img.shields.io/badge/Deploy_to_Fly.io-9b2cfa?style=for-the-badge&logo=fly&logoColor=white)](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+The hosted build runs the full concierge experience, including instant booking with all four
+payment methods, without needing a backend account. Run it in **Demo** mode to explore the
+interface, or deploy your own instance below to connect the Flask backend.
 
----
+| Deployment | URL | What you get |
+|------------|-----|--------------|
+| **Hosted static demo** | https://srvvp4768h8pj.space.mcode.io | Live now. Full UI, demo responses, no account needed |
+| Render | [Launch from template](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend with `render.yaml` and auto-deploy |
+| Railway | [Launch from template](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend with Nixpacks |
+| Fly.io | [Launch from template](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend in a container |
+| Hugging Face Spaces | [oumacavin/sarova-chatbot](https://huggingface.co/spaces/oumacavin/sarova-chatbot) | Container build on Spaces |
 
-## Technology Stack
+> Add `OPENAI_API_KEY` as an environment variable on your own instance to switch the concierge
+> from the local knowledge-base fallback to live model answers.
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-2.3-000000?style=for-the-badge&logo=flask&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-0.0.350-2E4053?style=for-the-badge&logo=python&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5-412991?style=for-the-badge&logo=openai&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML5](https://img.shields.io/badge/HTML5-CSS3-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CI/CD](https://img.shields.io/badge/GitHub_Actions-CI/CD-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
+### Screenshots
 
-### Additional Technologies
-
-| Category | Technology |
-|----------|------------|
-| **Web Framework** | Flask, Werkzeug |
-| **LLM Orchestration** | LangChain, OpenAI SDK |
-| **Data Processing** | PyMuPDF, BeautifulSoup4 |
-| **Rate Limiting** | Flask-Limiter |
-| **Testing** | pytest, pytest-flask, pytest-cov |
-| **Production Server** | Gunicorn |
-| **Containerization** | Docker, Docker Compose |
-
----
-
-## Author
-
-**Cavin Otieno**
+| | |
+|---|---|
+| ![Chat interface](docs/screenshots/chat-interface-light.png) | ![Dark mode](docs/screenshots/chat-interface-dark.png) |
+| *Concierge answering in light theme, live mode enabled* | *Dark theme with the same conversation* |
+| ![Booking modal](docs/screenshots/booking-modal-payment-methods.png) | ![Analytics](docs/screenshots/analytics-dashboard.png) |
+| *Instant booking with M-Pesa, Card, PayPal and Bank Transfer* | *Analytics dashboard at `/analytics`* |
+| ![Mobile](docs/screenshots/mobile-chat-interface.png) | ![Mobile booking](docs/screenshots/mobile-booking-modal.png) |
+| *Responsive layout on a 390px viewport* | *Booking flow on mobile* |
 
 ---
 
 ## Overview
 
-A personalized AI-powered chatbot for Sarova Hilltop Hotel, a luxury hotel in Nairobi, Kenya. The chatbot uses OpenAI's language models and LangChain to provide guests with information about hotel services, amenities, dining options, and local attractions.
+A virtual concierge for Sarova Hilltop Hotel, a luxury hotel in Westlands, Nairobi. The
+concierge answers questions about rooms, dining, facilities and local attractions, takes
+instant bookings, processes payments in four currencies and methods, and escalates
+unhappy guests to a human.
+
+The application works with or without an OpenAI key. When a key is configured the answers
+come from the model; when it is not, the concierge falls back to the hotel knowledge base so
+the deployment never fails to boot.
 
 ---
 
-## Live Demo
+## Architecture
 
-**Try it now** - Available deployments:
+The full diagram set lives in [`docs/diagrams/`](docs/diagrams) as pure Mermaid files, which
+GitHub renders directly.
 
-| Platform | URL | Status |
-|----------|-----|--------|
-| Render | `https://sarova-chatbot.onrender.com` | Coming Soon |
-| Railway | `https://sarova-chatbot.up.railway.app` | Coming Soon |
-| Fly.io | `https://sarova-chatbot.fly.dev` | Coming Soon |
-| Hugging Face | `https://huggingface.co/spaces/oumacavin/sarova-chatbot` | Coming Soon |
+```mermaid
+flowchart TB
+    subgraph Guest["Guest Experience"]
+        Browser["Web Browser<br/>Chat Interface"]
+        Mobile["Mobile Browser<br/>Responsive Layout"]
+        Analytics["Analytics Dashboard<br/>/analytics"]
+    end
 
-> **Note**: Deploy to any platform above using the Quick Deployment buttons, then add your `OPENAI_API_KEY` as an environment variable.
+    subgraph Edge["Edge / Platform"]
+        Render["Render<br/>Python Web Service"]
+        Railway["Railway<br/>Nixpacks Build"]
+        Fly["Fly.io<br/>Container Deployment"]
+        Static["Static Hosting<br/>CDN Delivered Demo"]
+    end
+
+    subgraph App["Application Tier"]
+        Flask["Flask Application<br/>02_03_flask_app.py"]
+        Limiter["Rate Limiter<br/>Flask-Limiter"]
+        Templates["Jinja Templates<br/>templates/"]
+    end
+
+    subgraph Services["Domain Services"]
+        Booking["Booking Service<br/>booking.py"]
+        Payments["Payment Service<br/>payments.py"]
+        AnalyticsSvc["Analytics Service<br/>analytics.py"]
+        Notifications["Notification Service<br/>notifications.py"]
+        Translations["Translation Service<br/>translations.py"]
+        Database["Persistence Layer<br/>database.py"]
+    end
+
+    subgraph Intelligence["Intelligence"]
+        LangChain["LangChain<br/>Prompt Orchestration"]
+        OpenAI["OpenAI API<br/>gpt-3.5-turbo"]
+        KB["Hotel Knowledge Base<br/>data/Sarova-Hotel.txt"]
+    end
+
+    subgraph Gateways["External Gateways"]
+        Daraja["Safaricom Daraja<br/>M-Pesa STK Push"]
+        Stripe["Card Processing"]
+        PayPal["PayPal REST API"]
+        Equity["Equity Bank Kenya"]
+        Twilio["Twilio<br/>WhatsApp and SMS"]
+    end
+
+    Browser --> Flask
+    Mobile --> Flask
+    Analytics --> Flask
+    Flask --> Templates
+    Flask --> Limiter
+    Render --> Flask
+    Railway --> Flask
+    Fly --> Flask
+    Static --> Browser
+    Flask --> Booking
+    Flask --> Payments
+    Flask --> AnalyticsSvc
+    Flask --> Notifications
+    Flask --> Translations
+    Flask --> LangChain
+    LangChain --> OpenAI
+    LangChain --> KB
+    Booking --> Database
+    Payments --> Database
+    AnalyticsSvc --> Database
+    Payments --> Daraja
+    Payments --> Stripe
+    Payments --> PayPal
+    Payments --> Equity
+    Notifications --> Twilio
+```
+
+### Diagram index
+
+| Diagram | File |
+|---------|------|
+| System architecture | [`system-architecture.mmd`](docs/diagrams/system-architecture.mmd) |
+| Component breakdown | [`component-diagram.mmd`](docs/diagrams/component-diagram.mmd) |
+| Chat request sequence | [`request-sequence.mmd`](docs/diagrams/request-sequence.mmd) |
+| Booking flow | [`booking-flow.mmd`](docs/diagrams/booking-flow.mmd) |
+| Payment flow | [`payment-flow.mmd`](docs/diagrams/payment-flow.mmd) |
+| CI/CD pipeline | [`ci-cd-pipeline.mmd`](docs/diagrams/ci-cd-pipeline.mmd) |
+| Deployment topology | [`deployment-topology.mmd`](docs/diagrams/deployment-topology.mmd) |
+| Data model | [`data-model.mmd`](docs/diagrams/data-model.mmd) |
+| Language routing | [`language-routing.mmd`](docs/diagrams/language-routing.mmd) |
+| Repository layout | [`project-structure.mmd`](docs/diagrams/project-structure.mmd) |
+
+### Repository layout
+
+```mermaid
+flowchart TD
+    Root["sarova-hotel-chatbot"] --> Data["data/"]
+    Root --> Scripts["scripts/"]
+    Root --> Templates["templates/"]
+    Root --> Demo["demo/"]
+    Root --> Static["static/"]
+    Root --> Tests["tests/"]
+    Root --> Workflows[".github/workflows/"]
+    Root --> Docs["docs/"]
+    Root --> RootFiles["Repository root"]
+
+    Data --> DataKb["Sarova-Hotel.txt<br/>Hotel knowledge base"]
+    Scripts --> ScriptsApp["02_03_flask_app.py<br/>Web application"]
+    Scripts --> ScriptsDomain["booking.py payments.py<br/>analytics.py notifications.py translations.py database.py"]
+    Scripts --> ScriptsOps["smoke_test.py<br/>build_demo.py"]
+    Templates --> TplChat["index.html<br/>Chat interface"]
+    Demo --> DemoChat["chat.html<br/>Static concierge"]
+    Static --> StaticSw["sw.js<br/>Offline shell"]
+    Tests --> TestChatbot["test_chatbot.py"]
+    Workflows --> WfCi["ci.yml<br/>Lint test smoke build scan"]
+    Docs --> DocsDiagrams["diagrams/<br/>Mermaid architecture set"]
+    Docs --> DocsScreenshots["screenshots/<br/>Application captures"]
+    RootFiles --> RootConfig["render.yaml railway.json fly.toml<br/>Dockerfile docker-compose.yml"]
+    RootFiles --> RootPy["pyproject.toml<br/>requirements.txt"]
+```
 
 ---
 
 ## Features
 
-### Core Features
-- Context-aware responses using hotel-specific information
+### Core
+- Context-aware answers using hotel-specific information
 - Professional concierge persona ("Sam")
 - Conversation history and memory
 - Sentiment analysis with escalation triggers
-- Swahili language support
+- Swahili language support, plus French, German, Spanish and Arabic detection
 - File upload for booking inquiries
-- Offline fallback mode
+- **Offline knowledge-base fallback**, so the app boots and answers without an API key
 
-### Advanced Features
-- **WhatsApp/SMS Notifications**: Twilio integration for booking confirmations and escalation alerts
-- **Analytics Dashboard**: Track conversations, sentiment, top queries, and daily trends at `/analytics`
-- **Multi-Language Support**: Automatic detection and responses in English, Swahili, French, German, Spanish, Chinese, and Arabic
-- **Booking System**: Room availability checking, reservations, and booking management
-- **Payment System**: 4 integrated payment methods (M-Pesa, Credit Card, PayPal, Bank Transfer)
+### Advanced
+- **Instant booking** with room selection, availability checks and confirmation codes
+- **Payment system** with 4 methods: M-Pesa, Credit Card, PayPal, Bank Transfer
+- **WhatsApp and SMS notifications** through Twilio
+- **Analytics dashboard** tracking conversations, sentiment, languages, top queries and daily trends
+- **Multi-language support** with accent-insensitive whole-word language detection
 
-### UI/UX Features
-- Modern African safari-themed design
-- Responsive mobile-friendly layout
-- Real-time typing indicators
-- Quick action buttons
-- Sentiment badges
-- Connection status indicator
+### UI/UX
+- African safari-inspired design
+- Dark and light themes
+- Responsive, mobile-first layout
+- Real-time typing indicators and quick action buttons
+- Sentiment badges and connection status indicator
 - File drag-and-drop support
-- Analytics dashboard access from chat header
-- Dark/Light theme toggle
-- Booking modal with room selection
-- **4 Payment method options** with dynamic instructions
+- Booking modal with room selection and dynamic payment instructions
+- Installable progressive web app with an offline service worker
 
-### Security Features
-- Rate limiting (30 requests/minute)
-- Input sanitization
-- SQL injection prevention
+### Security
+- Rate limiting (100 per minute, 500 per hour)
+- Input sanitization that strips script, style and embedded content
+- SQL injection prevention through parameterised queries
 - Non-root Docker deployment
-
----
-
-## Project Structure
-
-```
-sarova-hotel-chatbot/
-├── data/
-│   ├── Sarova-Hotel.txt       # Hotel information text
-│   ├── pdf_text.txt           # Extracted PDF content
-│   ├── website_text.txt       # Scraped website content
-│   ├── keywords.txt           # Extracted keywords
-│   ├── bookings.json          # Booking records
-│   ├── transactions.json       # Payment transaction records
-│   └── analytics.json         # Conversation analytics
-├── scripts/
-│   ├── 01_02_extract_pdf.py   # PDF text extraction
-│   ├── 01_03_scrape_website.py # Website scraping
-│   ├── 02_01_extract_keywords.py # Keyword extraction
-│   ├── 02_02_chatbot_cli.py   # CLI chatbot interface
-│   ├── 02_03_flask_app.py     # Flask web application
-│   ├── notifications.py       # WhatsApp/SMS notifications (Twilio)
-│   ├── analytics.py           # Conversation analytics service
-│   ├── translations.py        # Multi-language support
-│   ├── booking.py             # Booking system
-│   └── payments.py            # Payment processing (M-Pesa, Stripe, PayPal)
-├── templates/
-│   ├── index.html             # Chat interface
-│   └── analytics.html         # Analytics dashboard
-├── .streamlit/
-│   └── app.py                 # Streamlit demo app
-├── tests/
-│   └── test_chatbot.py        # Unit tests
-├── .github/
-│   └── workflows/              # CI/CD pipelines
-├── Dockerfile                  # Multi-stage Docker build
-├── docker-compose.yml          # Docker Compose config
-├── requirements.txt            # Python dependencies
-├── render.yaml                 # Render deployment config
-├── railway.json                # Railway deployment config
-├── fly.toml                    # Fly.io deployment config
-├── DEPLOYMENT.md               # Deployment guide
-└── README.md                   # This file
-```
+- Trivy vulnerability scanning in CI
 
 ---
 
@@ -154,307 +228,176 @@ sarova-hotel-chatbot/
 
 ### Prerequisites
 
-- Python 3.9 or higher
-- OpenAI API key
+- Python 3.11 or newer
+- Optional: an OpenAI API key
 
-### Local Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/OumaCavin/sarova-hotel-chatbot.git
-   cd sarova-hotel-chatbot
-   ```
-
-2. Create a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Set up environment variables:
-   ```bash
-   export OPENAI_API_KEY=your_api_key_here
-   ```
-
-5. Run the application:
-   ```bash
-   python scripts/02_03_flask_app.py
-   ```
-
-6. Open your browser: `http://localhost:5000`
-
-### Docker Deployment
+### Installation
 
 ```bash
-# Build and run with Docker
+git clone https://github.com/OumaCavin/sarova-hotel-chatbot.git
+cd sarova-hotel-chatbot
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+export OPENAI_API_KEY=your_api_key_here   # optional
+python scripts/02_03_flask_app.py
+```
+
+Open http://localhost:5000. The concierge answers immediately; add `OPENAI_API_KEY` to switch
+from the knowledge base to live model responses.
+
+### Docker
+
+```bash
+docker compose up -d          # app + redis rate limiter
+# or
 docker build -t sarova-chatbot .
 docker run -p 5000:5000 -e OPENAI_API_KEY=your_key sarova-chatbot
-
-# Or with Docker Compose
-docker-compose up -d
 ```
 
----
+### Static demo only
 
-## Usage
-
-### Web Interface
-
-The web interface provides a modern, responsive chat experience with:
-
-- Real-time message display
-- Typing indicators
-- Quick action buttons for common questions
-- Professional hotel branding
-- Connection status indicator
-- File upload support
-
-### CLI Interface
-
-For testing or terminal-based interaction:
+The demo folder is a self-contained build that runs without a backend:
 
 ```bash
-python scripts/02_02_chatbot_cli.py
-```
-
-### Data Preparation Scripts
-
-```bash
-# Extract PDF content
-python scripts/01_02_extract_pdf.py
-
-# Scrape website
-python scripts/01_03_scrape_website.py
-
-# Extract keywords
-python scripts/02_01_extract_keywords.py
+python scripts/build_demo.py   # assembles dist/
 ```
 
 ---
 
 ## Configuration
 
-### Environment Variables
-
 | Variable | Description | Required |
 |----------|-------------|----------|
-| `OPENAI_API_KEY` | Your OpenAI API key | Yes |
-| `SECRET_KEY` | Flask secret key | No (auto-generated) |
+| `OPENAI_API_KEY` | OpenAI API key. Omit to use the knowledge-base fallback | No |
+| `OPENAI_MODEL` | Model name (default `gpt-3.5-turbo`) | No |
+| `SECRET_KEY` | Flask secret key (auto-generated when absent) | No |
 | `FLASK_DEBUG` | Enable Flask debug mode | No |
-| `PORT` | Server port (default: 5000) | No |
-| `TWILIO_ACCOUNT_SID` | Twilio Account SID for WhatsApp/SMS | No |
+| `PORT` | Server port (default `5000`) | No |
+| `RATE_LIMIT_STORAGE_URI` | Rate limiter backend (default `memory://`, use `redis://host:6379` in production) | No |
+| `DATABASE_PATH` | SQLite database location (default `data/chatbot.db`) | No |
+| `TWILIO_ACCOUNT_SID` | Twilio Account SID | No |
 | `TWILIO_AUTH_TOKEN` | Twilio Auth Token | No |
-| `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp number (e.g., whatsapp:+14155238886) | No |
+| `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp number, e.g. `whatsapp:+14155238886` | No |
 | `TWILIO_SMS_FROM` | Twilio SMS number | No |
-| `HOTEL_PHONE` | Hotel contact number (default: +254 708 101 604) | No |
+| `HOTEL_PHONE` | Hotel contact number (default `+254 708 101 604`) | No |
 | `MPESA_API_KEY` | Safaricom Daraja API key | No |
-| `MPESA_SHORTCODE` | M-Pesa shortcode (default: 174379) | No |
+| `MPESA_SHORTCODE` | M-Pesa shortcode (default `174379`) | No |
 | `MPESA_PASSKEY` | M-Pesa passkey | No |
 | `MPESA_CALLBACK_URL` | M-Pesa callback URL | No |
 | `STRIPE_API_KEY` | Stripe API key | No |
 | `PAYPAL_CLIENT_ID` | PayPal client ID | No |
 | `PAYPAL_CLIENT_SECRET` | PayPal client secret | No |
-| `PAYPAL_MODE` | PayPal mode: sandbox or live (default: sandbox) | No |
+| `PAYPAL_MODE` | `sandbox` or `live` (default `sandbox`) | No |
 
-### Analytics Dashboard
+---
 
-Access conversation insights at `/analytics`:
-- Total conversations and messages
-- Sentiment breakdown
-- Language distribution
-- Top queries
-- Daily trends (last 7 days)
+## API Reference
 
-### Demo Mode Toggle
-
-The chat interface and analytics dashboard include a **mode toggle** to switch between:
-
-| Mode | Description |
-|------|-------------|
-| **Demo** | Uses mock responses and sample data - no backend required |
-| **Live** | Connects to your deployed backend for real AI-powered responses |
-
-#### Configuration
-
-To enable Live mode, set the `LIVE_BACKEND_URL` variable in the HTML files:
-
-1. Open `demo/chat.html` or `demo/analytics.html`
-2. Find this line:
-   ```javascript
-   const LIVE_BACKEND_URL = ''; // Set your deployed backend URL here
-   ```
-3. Replace with your deployed URL:
-   ```javascript
-   const LIVE_BACKEND_URL = 'https://sarova-chatbot.onrender.com';
-   ```
-
-#### Live Mode Requirements
-
-For Live mode to work, you need:
-1. Deploy the Flask app to a hosting platform (Render, Railway, Fly.io)
-2. Set the `OPENAI_API_KEY` environment variable
-3. Configure the `LIVE_BACKEND_URL` in the demo HTML files
-
-### Booking System API
+### Core
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/rooms` | GET | Get available room types |
-| `/api/availability` | POST | Check room availability |
-| `/api/bookings` | POST | Create a new booking |
-| `/api/bookings/<id>` | GET | Get booking details |
+| `/` | GET | Chat interface |
+| `/analytics` | GET | Analytics dashboard |
+| `/analytics/data` | GET | Dashboard metrics |
+| `/chatbot` | POST | Send a message to the concierge |
+| `/history` | GET | Conversation history |
+| `/history/clear` | POST | Clear conversation history |
+| `/upload` | POST | Upload a booking inquiry (5 MB limit) |
+| `/health` | GET | Health check with service status |
+
+### Booking
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/rooms` | GET | Available room types |
+| `/api/availability` | POST | Check availability for a date range |
+| `/api/rooms/available` | GET | Available rooms for a date range |
+| `/api/bookings` | POST | Create a booking |
+| `/api/bookings/<id>` | GET | Booking details |
 | `/api/bookings/<id>/cancel` | POST | Cancel a booking |
 | `/api/bookings/instant` | POST | Instant booking with payment |
 
-### Payment System API
-
-The payment system supports 4 payment methods for seamless hotel bookings:
-
-| Payment Method | Description | Currency |
-|---------------|-------------|----------|
-| **M-Pesa** | Safaricom mobile money (Kenya) | KES |
-| **Credit Card** | Visa, Mastercard, Amex | USD, EUR, GBP |
-| **PayPal** | PayPal account payments | USD, EUR, GBP |
-| **Bank Transfer** | Direct bank transfer (Equity Bank) | USD, EUR, GBP, KES |
-
-#### Payment API Endpoints
+### Payments
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/payments/methods` | GET | List all available payment methods |
 | `/api/payments/initiate` | POST | Initiate a payment for a booking |
 | `/api/payments/mpesa/status` | POST | Check M-Pesa STK push status |
-| `/api/payments/paypal/execute` | POST | Execute/complete PayPal payment |
-| `/api/payments/transaction/<id>` | GET | Get transaction details |
-| `/api/payments/booking/<id>` | GET | Get payment for a booking |
+| `/api/payments/paypal/execute` | POST | Complete a PayPal payment |
+| `/api/payments/transaction/<id>` | GET | Transaction details |
+| `/api/payments/booking/<id>` | GET | Payment status for a booking |
 | `/api/payments/refund` | POST | Process a refund |
 
-#### Example: Initiate Payment
+### Example
 
 ```bash
-# Initiate M-Pesa payment
-curl -X POST https://your-domain.com/api/payments/initiate \
+curl -X POST http://localhost:5000/api/payments/initiate \
   -H "Content-Type: application/json" \
   -d '{
     "booking_id": "BK123456",
-    "amount": 15000,
+    "amount": 45000,
     "payment_method": "mpesa",
-    "payment_details": {
-      "phone": "254712345678"
-    },
+    "payment_details": { "phone": "254712345678" },
     "customer_info": {
-      "name": "John Doe",
-      "email": "john@example.com"
+      "name": "Cavin Otieno",
+      "email": "cavin.otieno012@gmail.com"
     }
   }'
 ```
-
-#### Example: Credit Card Payment
-
-```bash
-curl -X POST https://your-domain.com/api/payments/initiate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "booking_id": "BK123456",
-    "amount": 150,
-    "payment_method": "credit_card",
-    "payment_details": {
-      "number": "4111111111111111",
-      "expiry": "12/25",
-      "cvv": "123"
-    },
-    "customer_info": {
-      "name": "John Doe",
-      "email": "john@example.com"
-    }
-  }'
-```
-
-#### Example: Bank Transfer
-
-```bash
-curl -X POST https://your-domain.com/api/payments/initiate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "booking_id": "BK123456",
-    "amount": 150,
-    "payment_method": "bank_transfer",
-    "payment_details": {},
-    "customer_info": {
-      "name": "John Doe",
-      "email": "john@example.com"
-    }
-  }'
-```
-
-#### Payment Response Format
-
-```json
-{
-  "success": true,
-  "transaction_id": "TXN17437920240101120000ABC123",
-  "message": "Payment request sent to 254712345678. Please check your phone and enter your PIN.",
-  "instructions": {
-    "step1": "Check your phone for the M-Pesa prompt",
-    "step2": "Enter your M-Pesa PIN",
-    "step3": "Confirm payment amount",
-    "step4": "Wait for confirmation SMS"
-  }
-}
-```
-
----
-
-## Kenyan Hospitality Theme
-
-The chatbot embodies Kenyan hospitality with:
-
-- Warm, welcoming greetings ("Karibu" - Welcome)
-- Information about local attractions
-- Authentic Kenyan cuisine references
-- Safari and adventure package information
-- Local contact details and services
-- Swahili language support ("Jambo!", "Karibu!", "Asante!")
-
----
-
-## Deployment Platforms
-
-| Platform | Status | Docs |
-|----------|--------|------|
-| Render.com | Ready | [Guide](DEPLOYMENT.md#1-rendercom-recommended) |
-| Railway.app | Ready | [Guide](DEPLOYMENT.md#2-railwayapp) |
-| Fly.io | Ready | [Guide](DEPLOYMENT.md#3-flyio) |
-| Hugging Face | Ready | [Guide](DEPLOYMENT.md#4-hugging-face-spaces) |
-| Docker | Ready | [Guide](DEPLOYMENT.md#6-docker--any-cloud-provider) |
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 
 ---
 
 ## Testing
 
 ```bash
-# Run all tests
+# Unit tests
 pytest tests/ -v
 
-# Run with coverage
+# With coverage
 pytest tests/ -v --cov=scripts --cov-report=html
 
-# View coverage report
-open htmlcov/index.html
+# Smoke test against a running instance
+python scripts/smoke_test.py --base-url http://127.0.0.1:5000
 ```
+
+The smoke test boots the application, exercises every public endpoint, creates a booking,
+starts a transaction in each of the four payment methods and reports a pass or fail for each
+check. It runs in CI on every push.
+
+---
+
+## CI/CD
+
+| Workflow | Purpose |
+|----------|---------|
+| `ci.yml` | Lint (black, isort, flake8), unit tests with coverage, application smoke test, Docker build, Trivy scan |
+| `deploy-render.yml` | Triggers the Render deploy hook and verifies the live service answers |
+| `deploy-railway.yml` | Uploads the project to Railway with the CLI |
+| `deploy-fly.yml` | Deploys to Fly.io with the official `flyctl` binary |
+| `deploy-huggingface.yml` | Syncs the application into a Hugging Face Space |
+
+**Render is the primary deployment target.** `render.yaml` provisions the service, its
+environment variables and the automatic deploy behaviour, so a push to `main` deploys
+without further configuration. Add `RENDER_DEPLOY_HOOK_URL` as a repository secret to let the
+workflow trigger and verify the deployment.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step instructions on each platform.
 
 ---
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome. Please open an issue describing the change first, and keep commits
+on the conventional format `<type>(<scope>): <description>`.
+
+---
+
+## Author
+
+**Cavin Otieno** - [github.com/OumaCavin](https://github.com/OumaCavin)
 
 ---
 

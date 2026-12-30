@@ -61,12 +61,12 @@ Click **"Create Web Service"**. The deployment will start automatically.
 
 Once deployed, your backend will be available at:
 ```
-https://sarova-chatbot.onrender.com
+https://your-app.onrender.com
 ```
 
 Test the health endpoint:
 ```
-https://sarova-chatbot.onrender.com/health
+https://your-app.onrender.com/health
 ```
 
 You should see:
@@ -133,7 +133,7 @@ You should see:
    flyctl deploy
    ```
 
-**Backend URL**: `https://sarova-chatbot.fly.dev`
+**Backend URL**: `https://your-app.fly.dev`
 
 ---
 
@@ -148,7 +148,7 @@ Once your backend is deployed, update the frontend to connect to it:
    ```
 3. Replace with your backend URL:
    ```javascript
-   const LIVE_BACKEND_URL = 'https://sarova-chatbot.onrender.com'; // or your URL
+   const LIVE_BACKEND_URL = 'https://your-app.onrender.com'; // or your URL
    ```
 
 4. Do the same for `demo/analytics.html`
