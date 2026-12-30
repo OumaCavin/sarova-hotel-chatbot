@@ -1,19 +1,28 @@
-# Sarova Hotel Chatbot - Render Configuration
+# Sarova Hilltop Hotel Chatbot - Render Configuration
 # Author: Cavin Otieno
-# https://render.com/docs/deploy-flask
+# https://render.com/docs/blueprint-spec
+#
+# Render is the primary deployment target. The blueprint provisions the web
+# service, its environment variables and the automatic deploy behaviour, so a
+# push to main is deployed without any further configuration.
 
 services:
   - type: web
     name: sarova-chatbot
-    env: python
+    runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn scripts.02_03_flask_app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    startCommand: gunicorn scripts.02_03_flask_app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --access-logfile - --error-logfile -
+    healthCheckPath: /health
+    autoDeployTrigger: commit
     envVars:
       - key: OPENAI_API_KEY
         sync: false
+      - key: OPENAI_MODEL
+        value: gpt-3.5-turbo
       - key: FLASK_ENV
         value: production
-      - key: PORT
-        value: 10000
       - key: SECRET_KEY
         generateValue: true
+      - key: RATE_LIMIT_STORAGE_URI
+        value: memory://

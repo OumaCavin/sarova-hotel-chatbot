@@ -1,29 +1,54 @@
-# Sarova Hotel Chatbot - Hugging Face Spaces Deployment
+# Sarova Hilltop Hotel Chatbot - Hugging Face Spaces Deployment
 # Author: Cavin Otieno
+#
+# Required repository secrets:
+#   HF_TOKEN      - Hugging Face write token
+#   HF_SPACE_NAME - Target Space repository, for example oumacavin/sarova-chatbot
 
 name: Deploy to Hugging Face Spaces
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-huggingface
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to Hugging Face Spaces
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Push to Hugging Face Space
+      - name: Push the application to the Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_NAME: ${{ vars.HF_SPACE_NAME }}
         run: |
-          git clone https://huggingface.co/spaces/${{ secrets.HF_SPACE_NAME }} hf_space
-          cp -r templates scripts data README.md requirements.txt hf_space/
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE_NAME" ]; then
+            echo "HF_TOKEN or HF_SPACE_NAME is not configured, skipping the deployment."
+            exit 0
+          fi
+
+          git clone "https://huggingface.co/spaces/$HF_SPACE_NAME" hf_space
+          cp -r templates scripts data static README.md requirements.txt hf_space/
           cd hf_space
+
           git lfs install
-          git add .
-          git commit -m "Update from GitHub Actions"
-          git push https://user:$HF_TOKEN@huggingface.co/spaces/${{ secrets.HF_SPACE_NAME }} main
+          git add -A
+
+          # The Space repository needs an author identity and a conventional
+          # commit message, otherwise the commit is rejected.
+          git config user.name "OumaCavin"
+          git config user.email "cavin.otieno012@gmail.com"
+          git commit -m "chore(deploy): sync application files from GitHub Actions"
+
+          git push "https://user:$HF_TOKEN@huggingface.co/spaces/$HF_SPACE_NAME" main

@@ -1,25 +1,67 @@
-# Sarova Hotel Chatbot - Render Deployment
+# Sarova Hilltop Hotel Chatbot - Render Deployment
 # Author: Cavin Otieno
+#
+# Render is the primary deployment target for this project. The service is
+# defined by render.yaml, so a push to main triggers a Render build. This
+# workflow additionally pings the Render deploy hook so that the deployment
+# starts from the pull request environment as well.
+#
+# Required repository secret: RENDER_DEPLOY_HOOK_URL
 
 name: Deploy to Render
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-render
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy to Render
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy to Render
-        uses: johnbeynon/render-deploy-action@v0.0.1
-        with:
-          service-id: ${{ secrets.RENDER_SERVICE_ID }}
-          api-key: ${{ secrets.RENDER_API_KEY }}
-          # Or use deploy hook for simpler setup
-          deploy-hook: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      - name: Trigger the Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL is not configured. Skipping the deploy hook."
+            echo "Render can still deploy automatically from render.yaml."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK_URL")
+          echo "Render deploy hook responded with HTTP $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Deploy hook failed"
+            exit 1
+          fi
+
+      - name: Verify the deployed service answers
+        env:
+          RENDER_HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
+        run: |
+          if [ -z "$RENDER_HEALTH_URL" ]; then
+            echo "RENDER_HEALTH_URL is not configured, skipping the health check."
+            exit 0
+          fi
+          for attempt in $(seq 1 12); do
+            if curl -fsS "$RENDER_HEALTH_URL/health" > /dev/null 2>&1; then
+              echo "Deployed service is healthy"
+              exit 0
+            fi
+            echo "Waiting for the deployment (attempt ${attempt}/12)"
+            sleep 15
+          done
+          echo "The deployed service did not become healthy in time"
+          exit 1

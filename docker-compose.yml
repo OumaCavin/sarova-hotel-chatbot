@@ -11,11 +11,16 @@ services:
       - "5000:5000"
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-3.5-turbo}
       - FLASK_DEBUG=false
       - PORT=5000
+      - RATE_LIMIT_STORAGE_URI=redis://redis:6379
     volumes:
-      - ./data:/app/data:ro
+      # The SQLite database lives in data/, so this mount has to be writable.
+      - ./data:/app/data
       - ./uploads:/app/uploads
+    depends_on:
+      - redis
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
@@ -26,10 +31,11 @@ services:
     networks:
       - chatbot-network
 
-  # Redis for rate limiting with distributed state (optional)
+  # Redis backs the distributed rate limiter in containerised deployments.
   redis:
     image: redis:7-alpine
     container_name: sarova-redis
+    command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
     volumes:
@@ -37,8 +43,6 @@ services:
     restart: unless-stopped
     networks:
       - chatbot-network
-    profiles:
-      - production
 
 networks:
   chatbot-network:
