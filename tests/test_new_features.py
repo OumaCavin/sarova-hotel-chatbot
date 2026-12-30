@@ -4,18 +4,24 @@ Author: Cavin Otieno
 Tests: Notifications, Analytics, Translations, Booking System
 """
 
-import pytest
 import json
 import os
-from datetime import datetime
 
 # Import the services
 import sys
+from datetime import datetime, timedelta
+
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scripts.translations import detect_language, get_translation, get_multilingual_response
-from scripts.booking import BookingService
 from scripts.analytics import AnalyticsService
+from scripts.booking import BookingService
+from scripts.translations import (
+    detect_language,
+    get_multilingual_response,
+    get_translation,
+)
 
 
 class TestTranslations:
@@ -78,8 +84,12 @@ class TestBookingService:
 
     def test_check_availability_valid_dates(self):
         """Test availability check with valid dates."""
-        future_date = (datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)).strftime("%Y-%m-%d")
-        future_checkout = (datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)).strftime("%Y-%m-%d")
+        future_date = (
+            datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ).strftime("%Y-%m-%d")
+        future_checkout = (
+            datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ).strftime("%Y-%m-%d")
 
         # Check if dates are valid for testing
         assert self.booking_service.check_availability is not None
@@ -94,8 +104,10 @@ class TestBookingService:
 
     def test_check_availability_invalid_range(self):
         """Test availability check with invalid date range."""
-        future_date = "2025-12-31"
-        past_date = "2025-01-01"
+        # Derive the dates from today so the check-out date is always in the
+        # past while the check-in date is still in the future.
+        future_date = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+        past_date = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
         result = self.booking_service.check_availability(future_date, past_date)
         assert result["available"] == False
         assert "check-out" in result["error"].lower()
@@ -108,13 +120,15 @@ class TestBookingService:
 
     def test_create_booking_missing_email(self):
         """Test booking creation with missing email."""
-        result = self.booking_service.create_booking({
-            "guest_name": "John Doe",
-            "phone": "+254700000000",
-            "check_in": "2025-12-01",
-            "check_out": "2025-12-05",
-            "room_type": "standard"
-        })
+        result = self.booking_service.create_booking(
+            {
+                "guest_name": "John Doe",
+                "phone": "+254700000000",
+                "check_in": "2025-12-01",
+                "check_out": "2025-12-05",
+                "room_type": "standard",
+            }
+        )
         assert result["success"] == False
         assert "email" in result["error"].lower()
 
@@ -135,7 +149,7 @@ class TestAnalyticsService:
             query="Test query",
             response="Test response",
             sentiment="positive",
-            language="en"
+            language="en",
         )
 
         assert self.analytics_service.total_messages == initial_count + 1
@@ -151,7 +165,7 @@ class TestAnalyticsService:
             query="This is terrible service!",
             response="Let me help you",
             sentiment="escalate",
-            language="en"
+            language="en",
         )
 
         assert self.analytics_service.escalation_count == initial_escalations + 1
@@ -186,10 +200,11 @@ class TestNotifications:
     def test_notification_service_initialization(self):
         """Test that notification service initializes without error."""
         from scripts.notifications import NotificationService
+
         service = NotificationService()
         # Service should initialize regardless of credentials
-        assert hasattr(service, 'enabled')
-        assert hasattr(service, 'send_booking_confirmation')
+        assert hasattr(service, "enabled")
+        assert hasattr(service, "send_booking_confirmation")
 
 
 if __name__ == "__main__":

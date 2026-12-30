@@ -5,14 +5,16 @@ Description: Comprehensive test suite for Flask application.
 """
 
 import os
-import pytest
 import sys
 
+import pytest
+
 # Add the scripts directory to the path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+
+from unittest.mock import MagicMock, patch
 
 from flask import Flask
-from unittest.mock import patch, MagicMock
 
 
 class TestSanitization:
@@ -20,13 +22,12 @@ class TestSanitization:
 
     def test_sanitize_removes_html_tags(self):
         """Test that HTML tags are removed from input."""
-        from importlib import import_module
-
         # Import the sanitize function dynamically
         import importlib.util
+        from importlib import import_module
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -39,9 +40,9 @@ class TestSanitization:
     def test_sanitize_removes_null_bytes(self):
         """Test that null bytes are removed."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -53,9 +54,9 @@ class TestSanitization:
     def test_sanitize_trims_whitespace(self):
         """Test that whitespace is trimmed."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -66,9 +67,9 @@ class TestSanitization:
     def test_sanitize_limits_length(self):
         """Test that input length is limited."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -80,9 +81,9 @@ class TestSanitization:
     def test_sanitize_removes_sql_patterns(self):
         """Test that SQL injection patterns are removed."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -98,54 +99,58 @@ class TestSentimentAnalysis:
     def test_detect_escalation_keywords(self):
         """Test detection of escalation keywords."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        sentiment, confidence = module.analyze_sentiment("I am very angry about this terrible service!")
-        assert sentiment == 'escalate'
+        sentiment, confidence = module.analyze_sentiment(
+            "I am very angry about this terrible service!"
+        )
+        assert sentiment == "escalate"
 
     def test_detect_negative_sentiment(self):
         """Test detection of negative sentiment."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
         sentiment, confidence = module.analyze_sentiment("The room was bad and dirty")
-        assert sentiment == 'negative'
+        assert sentiment == "negative"
 
     def test_detect_positive_sentiment(self):
         """Test detection of positive sentiment."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        sentiment, confidence = module.analyze_sentiment("Thank you! Great service, amazing room!")
-        assert sentiment == 'positive'
+        sentiment, confidence = module.analyze_sentiment(
+            "Thank you! Great service, amazing room!"
+        )
+        assert sentiment == "positive"
 
     def test_detect_neutral_sentiment(self):
         """Test detection of neutral sentiment."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
         sentiment, confidence = module.analyze_sentiment("What time is checkout?")
-        assert sentiment == 'neutral'
+        assert sentiment == "neutral"
 
 
 class TestLanguageDetection:
@@ -154,27 +159,27 @@ class TestLanguageDetection:
     def test_detect_swahili(self):
         """Test detection of Swahili language."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        assert module.detect_language("Jambo! Karibu sana!") == 'swahili'
-        assert module.detect_language("Asante for your help") == 'swahili'
+        assert module.detect_language("Jambo! Karibu sana!") == "sw"
+        assert module.detect_language("Asante for your help") == "sw"
 
     def test_detect_english(self):
         """Test detection of English language."""
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        assert module.detect_language("What time is checkout?") == 'en'
+        assert module.detect_language("What time is checkout?") == "en"
 
 
 class TestFlaskApp:
@@ -183,19 +188,19 @@ class TestFlaskApp:
     @pytest.fixture
     def client(self):
         """Create a test client for the Flask app."""
-        os.environ['FLASK_ENV'] = 'testing'
-        os.environ['OPENAI_API_KEY'] = 'test-key'
+        os.environ["FLASK_ENV"] = "testing"
+        os.environ["OPENAI_API_KEY"] = "test-key"
 
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        module.app.config['TESTING'] = True
-        module.app.config['SECRET_KEY'] = 'test-secret'
+        module.app.config["TESTING"] = True
+        module.app.config["SECRET_KEY"] = "test-secret"
 
         with module.app.test_client() as client:
             with module.app.app_context():
@@ -203,53 +208,53 @@ class TestFlaskApp:
 
     def test_index_route(self, client):
         """Test that index route returns 200."""
-        response = client.get('/')
+        response = client.get("/")
         assert response.status_code == 200
 
     def test_health_check(self, client):
         """Test health check endpoint."""
-        response = client.get('/health')
+        response = client.get("/health")
         assert response.status_code == 200
         data = response.get_json()
-        assert data['status'] == 'healthy'
-        assert 'Sarova Hilltop Hotel' in data['hotel']
+        assert data["status"] == "healthy"
+        assert "Sarova Hilltop Hotel" in data["hotel"]
 
     def test_empty_question_returns_error(self, client):
         """Test that empty question returns error."""
-        response = client.post('/chatbot',
-                               json={'question': ''},
-                               content_type='application/json')
+        response = client.post(
+            "/chatbot", json={"question": ""}, content_type="application/json"
+        )
         assert response.status_code == 400
 
     def test_missing_question_returns_error(self, client):
         """Test that missing question returns error."""
-        response = client.post('/chatbot',
-                               json={},
-                               content_type='application/json')
+        response = client.post("/chatbot", json={}, content_type="application/json")
         assert response.status_code == 400
 
     def test_html_injection_blocked(self, client):
         """Test that HTML injection is blocked."""
-        response = client.post('/chatbot',
-                               json={'question': '<script>alert(1)</script>Hello'},
-                               content_type='application/json')
+        response = client.post(
+            "/chatbot",
+            json={"question": "<script>alert(1)</script>Hello"},
+            content_type="application/json",
+        )
         # Should not contain script tags in the response
         assert response.status_code in [200, 429, 500]  # 429 if rate limited
 
     def test_history_endpoint(self, client):
         """Test history endpoint."""
-        response = client.get('/history')
+        response = client.get("/history")
         assert response.status_code == 200
         data = response.get_json()
-        assert 'history' in data
-        assert 'count' in data
+        assert "history" in data
+        assert "count" in data
 
     def test_clear_history(self, client):
         """Test clearing conversation history."""
-        response = client.post('/history/clear')
+        response = client.post("/history/clear")
         assert response.status_code == 200
         data = response.get_json()
-        assert data['status'] == 'cleared'
+        assert data["status"] == "cleared"
 
 
 class TestFileUpload:
@@ -258,19 +263,19 @@ class TestFileUpload:
     @pytest.fixture
     def client(self):
         """Create a test client for the Flask app."""
-        os.environ['FLASK_ENV'] = 'testing'
-        os.environ['OPENAI_API_KEY'] = 'test-key'
+        os.environ["FLASK_ENV"] = "testing"
+        os.environ["OPENAI_API_KEY"] = "test-key"
 
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        module.app.config['TESTING'] = True
-        module.app.config['SECRET_KEY'] = 'test-secret'
+        module.app.config["TESTING"] = True
+        module.app.config["SECRET_KEY"] = "test-secret"
 
         with module.app.test_client() as client:
             with module.app.app_context():
@@ -278,22 +283,25 @@ class TestFileUpload:
 
     def test_upload_no_file(self, client):
         """Test upload with no file."""
-        response = client.post('/upload')
+        response = client.post("/upload")
         assert response.status_code == 400
 
     def test_upload_empty_filename(self, client):
         """Test upload with empty filename."""
-        response = client.post('/upload',
-                               data={'file': (b'', '')},
-                               content_type='multipart/form-data')
+        response = client.post(
+            "/upload", data={"file": (b"", "")}, content_type="multipart/form-data"
+        )
         assert response.status_code == 400
 
     def test_upload_invalid_file_type(self, client):
         """Test upload with invalid file type."""
         from io import BytesIO
-        response = client.post('/upload',
-                               data={'file': (BytesIO(b'exe content'), 'malware.exe')},
-                               content_type='multipart/form-data')
+
+        response = client.post(
+            "/upload",
+            data={"file": (BytesIO(b"exe content"), "malware.exe")},
+            content_type="multipart/form-data",
+        )
         assert response.status_code == 400
 
 
@@ -302,26 +310,28 @@ class TestRateLimiting:
 
     def test_rate_limit_exceeded(self):
         """Test that rate limiting is enforced."""
-        os.environ['FLASK_ENV'] = 'testing'
-        os.environ['OPENAI_API_KEY'] = 'test-key'
+        os.environ["FLASK_ENV"] = "testing"
+        os.environ["OPENAI_API_KEY"] = "test-key"
 
         import importlib.util
+
         spec = importlib.util.spec_from_file_location(
-            "flask_app",
-            "scripts/02_03_flask_app.py"
+            "flask_app", "scripts/02_03_flask_app.py"
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
-        module.app.config['TESTING'] = True
-        module.app.config['SECRET_KEY'] = 'test-secret'
+        module.app.config["TESTING"] = True
+        module.app.config["SECRET_KEY"] = "test-secret"
 
         with module.app.test_client() as client:
             # Make many requests to trigger rate limit
             for _ in range(35):
-                response = client.post('/chatbot',
-                                     json={'question': 'Test question'},
-                                     content_type='application/json')
+                response = client.post(
+                    "/chatbot",
+                    json={"question": "Test question"},
+                    content_type="application/json",
+                )
                 # After 30 requests, should be rate limited
                 if response.status_code == 429:
                     assert True
@@ -331,5 +341,5 @@ class TestRateLimiting:
             pytest.skip("Rate limiting behavior in test mode")
 
 
-if __name__ == '__main__':
-    pytest.main([__file__, '-v', '--cov=scripts', '--cov-report=html'])
+if __name__ == "__main__":
+    pytest.main([__file__, "-v", "--cov=scripts", "--cov-report=html"])

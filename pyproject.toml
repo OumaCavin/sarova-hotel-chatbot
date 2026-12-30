@@ -1,0 +1,23 @@
+# Tooling configuration for the Sarova Hilltop Hotel chatbot.
+# isort and black are configured with a shared profile so that running them
+# in either order produces the same result.
+
+[tool.isort]
+profile = "black"
+line_length = 88
+known_first_party = ["scripts"]
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "--tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
