@@ -30,10 +30,16 @@ build/
 Thumbs.db
 
 # Project specific
+uploads/
 data/pdf_text.txt
 data/website_text.txt
 data/keywords.txt
 *.pdf
+data/*.db
+data/*.sqlite3
+data/bookings.json
+data/transactions.json
+data/analytics.json
 
 # Logs
 *.log
