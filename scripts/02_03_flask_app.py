@@ -6,11 +6,11 @@ Features: Rate limiting, input sanitization, conversation history, sentiment ana
           WhatsApp notifications, analytics, multi-language support, booking system.
 """
 
-import os
-import sys
-import re
 import json
 import logging
+import os
+import re
+import sys
 from pathlib import Path
 
 # Add project root to Python path for module imports
@@ -18,34 +18,45 @@ _project_root = Path(__file__).resolve().parent.parent
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
+from collections import defaultdict
 from datetime import datetime, timedelta
 from functools import wraps
-from collections import defaultdict
-from flask import Flask, render_template, request, jsonify, session
+
+from flask import Flask, jsonify, render_template, request, session
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from langchain_openai import OpenAI
 from langchain_core.prompts import PromptTemplate
+from langchain_openai import ChatOpenAI
+
+from scripts.analytics import get_analytics_service
+from scripts.booking import get_booking_service
+from scripts.database import (
+    get_analytics_summary,
+    get_conversation_history,
+    init_database,
+    save_analytics,
+    save_conversation,
+)
 
 # Import new services
 from scripts.notifications import get_notification_service
-from scripts.analytics import get_analytics_service
+from scripts.payments import PaymentMethod, get_payment_service
 from scripts.translations import detect_language, get_multilingual_response
-from scripts.booking import get_booking_service
-from scripts.payments import get_payment_service, PaymentMethod
-from scripts.database import (
-    init_database, save_conversation, get_conversation_history,
-    save_analytics, get_analytics_summary
-)
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
-app = Flask(__name__)
+# The module lives in scripts/, so the template and static folders have to be
+# pointed at the project root explicitly. Without this Flask would look for
+# scripts/templates and every page would fail with TemplateNotFound.
+app = Flask(
+    __name__,
+    template_folder=str(_project_root / "templates"),
+    static_folder=str(_project_root / "static"),
+)
 app.secret_key = os.environ.get("SECRET_KEY", os.urandom(32))
 
 # Initialize rate limiter
@@ -53,15 +64,29 @@ limiter = Limiter(
     app=app,
     key_func=get_remote_address,
     default_limits=["100 per minute", "500 per hour"],
-    storage_uri="memory://"
+    storage_uri=os.environ.get("RATE_LIMIT_STORAGE_URI", "memory://"),
 )
 
-# Initialize OpenAI client
-llm = OpenAI(
-    model="gpt-3.5-turbo-instruct",
-    temperature=0,
-    openai_api_key=os.environ.get("OPENAI_API_KEY")
-)
+# LLM configuration. The client is created lazily so the application still
+# boots and answers from the local knowledge base when no API key is set.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo")
+_llm_client = None
+
+
+def get_llm():
+    """Return the configured chat model, or None when it is unavailable."""
+    global _llm_client
+    if _llm_client is None and OPENAI_API_KEY:
+        try:
+            _llm_client = ChatOpenAI(
+                model=OPENAI_MODEL, temperature=0, openai_api_key=OPENAI_API_KEY
+            )
+            logger.info("LLM client initialized with model %s", OPENAI_MODEL)
+        except Exception as exc:
+            logger.error("Failed to initialize LLM client: %s", exc)
+    return _llm_client
+
 
 # Initialize services
 notification_service = get_notification_service()
@@ -83,7 +108,7 @@ def sanitize_input(text):
         return ""
 
     # Remove null bytes
-    text = text.replace('\x00', '')
+    text = text.replace("\x00", "")
 
     # Trim whitespace
     text = text.strip()
@@ -91,13 +116,31 @@ def sanitize_input(text):
     # Limit length to 2000 characters
     text = text[:2000]
 
-    # Remove potential HTML/script tags
-    text = re.sub(r'<[^>]*>', '', text)
+    # Remove script, style and embedded content blocks together with their
+    # contents, so the inner text of an injected script cannot survive.
+    text = re.sub(
+        r"(?is)<(script|style|iframe|object|embed)[^>]*>.*?</\1\s*>", " ", text
+    )
+
+    # Remove any remaining HTML tags
+    text = re.sub(r"<[^>]*>", "", text)
 
     # Remove potential SQL injection patterns
-    sql_patterns = ['DROP TABLE', 'DELETE FROM', 'INSERT INTO', 'UPDATE ', 'SELECT ', '--', ';--', '/*', '*/', 'xp_', 'sp_']
+    sql_patterns = [
+        "DROP TABLE",
+        "DELETE FROM",
+        "INSERT INTO",
+        "UPDATE ",
+        "SELECT ",
+        "--",
+        ";--",
+        "/*",
+        "*/",
+        "xp_",
+        "sp_",
+    ]
     for pattern in sql_patterns:
-        text = re.sub(re.escape(pattern), '', text, flags=re.IGNORECASE)
+        text = re.sub(re.escape(pattern), "", text, flags=re.IGNORECASE)
 
     return text
 
@@ -108,21 +151,56 @@ def analyze_sentiment(text):
 
     # Escalation triggers - words that suggest frustration, urgency, or complaints
     escalation_keywords = [
-        'angry', 'frustrated', 'terrible', 'horrible', 'worst', 'awful',
-        'complaint', 'manager', 'supervisor', 'escalate', 'lawsuit',
-        ' refund', 'cancel', 'demand', 'emergency', 'urgent', 'immediately'
+        "angry",
+        "frustrated",
+        "terrible",
+        "horrible",
+        "worst",
+        "awful",
+        "complaint",
+        "manager",
+        "supervisor",
+        "escalate",
+        "lawsuit",
+        " refund",
+        "cancel",
+        "demand",
+        "emergency",
+        "urgent",
+        "immediately",
     ]
 
     # Negative sentiment indicators
     negative_keywords = [
-        'bad', 'poor', 'disappointed', 'unhappy', 'upset', 'problem',
-        'issue', 'wrong', 'broken', 'slow', 'rude', 'dirty', 'cold'
+        "bad",
+        "poor",
+        "disappointed",
+        "unhappy",
+        "upset",
+        "problem",
+        "issue",
+        "wrong",
+        "broken",
+        "slow",
+        "rude",
+        "dirty",
+        "cold",
     ]
 
     # Positive sentiment indicators
     positive_keywords = [
-        'thank', 'great', 'excellent', 'amazing', 'wonderful', 'perfect',
-        'love', 'helpful', 'friendly', 'recommend', 'best', 'beautiful'
+        "thank",
+        "great",
+        "excellent",
+        "amazing",
+        "wonderful",
+        "perfect",
+        "love",
+        "helpful",
+        "friendly",
+        "recommend",
+        "best",
+        "beautiful",
     ]
 
     sentiment_score = 0
@@ -130,7 +208,7 @@ def analyze_sentiment(text):
     # Check for escalation triggers
     for keyword in escalation_keywords:
         if keyword in text_lower:
-            return 'escalate', 1.0
+            return "escalate", 1.0
 
     # Check for negative sentiment
     for keyword in negative_keywords:
@@ -143,57 +221,54 @@ def analyze_sentiment(text):
             sentiment_score += 0.3
 
     if sentiment_score < -0.5:
-        return 'negative', abs(sentiment_score)
+        return "negative", abs(sentiment_score)
     elif sentiment_score > 0.5:
-        return 'positive', abs(sentiment_score)
+        return "positive", abs(sentiment_score)
     else:
-        return 'neutral', abs(sentiment_score)
+        return "neutral", abs(sentiment_score)
 
 
 def init_conversation_history():
     """Initialize conversation history in session."""
-    if 'conversation_history' not in session:
-        session['conversation_history'] = []
+    if "conversation_history" not in session:
+        session["conversation_history"] = []
 
     # Initialize user ID if not exists
-    if 'user_id' not in session:
-        session['user_id'] = f"user_{datetime.now().timestamp()}"
+    if "user_id" not in session:
+        session["user_id"] = f"user_{datetime.now().timestamp()}"
 
 
 def add_to_history(role, content, sentiment=None):
     """Add a message to conversation history."""
     init_conversation_history()
 
-    entry = {
-        'role': role,
-        'content': content,
-        'timestamp': datetime.now().isoformat()
-    }
+    entry = {"role": role, "content": content, "timestamp": datetime.now().isoformat()}
 
     if sentiment:
-        entry['sentiment'] = sentiment
+        entry["sentiment"] = sentiment
 
     # Keep only last 10 messages
-    history = session['conversation_history']
+    history = session["conversation_history"]
     history.append(entry)
 
     if len(history) > 10:
         history = history[-10:]
 
-    session['conversation_history'] = history
+    session["conversation_history"] = history
 
 
 def build_contextual_prompt(question, conversation_history):
     """Build a prompt with conversation context."""
-    context = load_context()
+    context = escape_braces(load_context())
 
     # Add conversation history context
     history_context = ""
     if conversation_history:
         history_context = "\n\nPrevious conversation:\n"
         for entry in conversation_history[-5:]:
-            role = "Guest" if entry['role'] == 'user' else "Sam"
+            role = "Guest" if entry["role"] == "user" else "Sam"
             history_context += f"{role}: {entry['content']}\n"
+    history_context = escape_braces(history_context)
 
     template = context + history_context + """
 
@@ -217,47 +292,283 @@ Answer:
     return template
 
 
+def data_path(filename):
+    """Resolve a file inside the project data directory."""
+    return _project_root / "data" / filename
+
+
 def load_context():
     """Load hotel context from text files."""
     context = ""
 
-    # Load PDF text
-    try:
-        with open("data/pdf_text.txt", "r", encoding="utf-8") as file:
-            context += file.read() + "\n\n"
-    except FileNotFoundError:
-        pass
+    for filename in ("pdf_text.txt", "website_text.txt", "Sarova-Hotel.txt"):
+        try:
+            context += data_path(filename).read_text(encoding="utf-8") + "\n\n"
+        except (FileNotFoundError, OSError):
+            continue
 
-    # Load website text
-    try:
-        with open("data/website_text.txt", "r", encoding="utf-8") as file:
-            context += file.read() + "\n\n"
-    except FileNotFoundError:
-        pass
+    return context if context.strip() else "Sarova Hilltop Hotel - Nairobi, Kenya"
 
-    # Load base hotel info
-    try:
-        with open("data/Sarova-Hotel.txt", "r", encoding="utf-8") as file:
-            context += file.read()
-    except FileNotFoundError:
-        pass
 
-    return context if context else "Sarova Hilltop Hotel - Nairobi, Kenya"
+# Common English words excluded from keyword matching.
+_STOP_WORDS = {
+    "the",
+    "and",
+    "for",
+    "are",
+    "but",
+    "not",
+    "you",
+    "all",
+    "can",
+    "her",
+    "was",
+    "one",
+    "our",
+    "out",
+    "has",
+    "had",
+    "his",
+    "how",
+    "its",
+    "may",
+    "did",
+    "get",
+    "any",
+    "who",
+    "would",
+    "there",
+    "their",
+    "what",
+    "about",
+    "which",
+    "when",
+    "will",
+    "with",
+    "this",
+    "that",
+    "from",
+    "have",
+    "they",
+    "been",
+    "were",
+    "please",
+    "thank",
+    "thanks",
+    "hello",
+    "tell",
+    "know",
+    "want",
+    "need",
+    "hotel",
+    "sarova",
+    "hilltop",
+}
+
+
+def escape_braces(text):
+    """Escape curly braces so prompt templates only interpret {question}."""
+    return text.replace("{", "{{").replace("}", "}}")
+
+
+def tokenize(text):
+    """Split text into lowercase content tokens."""
+    return {
+        word
+        for word in re.findall(r"[a-z0-9']+", text.lower())
+        if len(word) > 2 and word not in _STOP_WORDS
+    }
+
+
+# Guest vocabulary that maps onto the knowledge base headings, so a question
+# about "rooms" reaches the accommodation section.
+HEADING_SYNONYMS = {
+    "accommodations": {"room", "rooms", "suite", "suites", "bed", "bedroom", "stay"},
+    "dining": {
+        "restaurant",
+        "restaurants",
+        "food",
+        "eat",
+        "meal",
+        "cuisine",
+        "dinner",
+        "lunch",
+        "breakfast",
+        "drinks",
+        "bar",
+        "cafe",
+    },
+    "facilities and services": {
+        "facility",
+        "facilities",
+        "amenities",
+        "amenity",
+        "service",
+        "services",
+        "gym",
+        "pool",
+        "spa",
+        "wifi",
+        "internet",
+        "conference",
+    },
+    "local attractions": {
+        "near",
+        "nearby",
+        "attraction",
+        "attractions",
+        "tour",
+        "tours",
+        "museum",
+        "park",
+        "visit",
+        "around",
+        "shopping",
+        "excursion",
+    },
+    "special packages": {
+        "package",
+        "packages",
+        "safari",
+        "offer",
+        "offers",
+        "promotion",
+        "deal",
+        "honeymoon",
+        "business",
+    },
+    "contact information": {
+        "contact",
+        "phone",
+        "email",
+        "address",
+        "reach",
+        "call",
+        "directions",
+        "check",
+        "checkout",
+        "time",
+    },
+    "guest reviews": {"review", "reviews", "feedback", "testimonials"},
+}
+
+
+def split_sections(context):
+    """Split the knowledge base into titled sections.
+
+    Headings are the short upper-case lines such as "ACCOMMODATIONS" or
+    "DINING". Text before the first heading is returned as a preamble.
+    """
+    sections = []
+    heading = ""
+    body = []
+
+    for line in context.split("\n"):
+        stripped = line.strip()
+        is_heading = (
+            stripped
+            and len(stripped) <= 40
+            and stripped.isupper()
+            and not stripped.startswith("-")
+            and any(char.isalpha() for char in stripped)
+        )
+        if is_heading:
+            if heading or body:
+                sections.append((heading, "\n".join(body).strip()))
+            heading = stripped
+            body = []
+        else:
+            body.append(line)
+
+    if heading or body:
+        sections.append((heading, "\n".join(body).strip()))
+
+    return [section for section in sections if section[0] or section[1]]
+
+
+def retrieve_context(question, top_k=1):
+    """Return the knowledge-base sections most relevant to the question.
+
+    A heading match weighs more than a body match, so a question about rooms
+    returns the accommodation section rather than an unrelated list of
+    facilities.
+    """
+    sections = split_sections(load_context())
+    if not sections:
+        return ""
+
+    question_tokens = tokenize(question)
+    if not question_tokens:
+        return sections[0][1]
+
+    scored = []
+    for heading, body in sections:
+        heading_tokens = tokenize(heading) | HEADING_SYNONYMS.get(
+            heading.strip().lower(), set()
+        )
+        body_tokens = tokenize(body)
+        if not body_tokens:
+            continue
+
+        heading_overlap = question_tokens & heading_tokens
+        body_overlap = question_tokens & body_tokens
+        if not heading_overlap and not body_overlap:
+            continue
+
+        score = 3.0 * len(heading_overlap) + len(body_overlap) / (
+            len(question_tokens) ** 0.5 * len(body_tokens) ** 0.5
+        )
+        scored.append((score, heading, body))
+
+    if not scored:
+        return ""
+
+    scored.sort(key=lambda item: item[0], reverse=True)
+
+    passages = []
+    for _score, heading, body in scored[:top_k]:
+        passages.append("%s\n%s" % (heading, body) if heading else body)
+
+    return "\n\n".join(passage for passage in passages if passage)
+
+
+def build_offline_response(question):
+    """Compose a concierge answer from the local hotel knowledge base."""
+    passages = retrieve_context(question)
+
+    if passages:
+        return (
+            "Welcome to Sarova Hilltop Hotel. Here is what I can tell you:\n\n"
+            f"{passages}\n\n"
+            "For anything further, our reception is available on +254 708 101 604 "
+            "or reservations@sarovahilltop.com."
+        )
+
+    return (
+        "I do not have that specific detail in my hotel notes just yet. "
+        "Our reception team on +254 708 101 604 will be glad to help, and I "
+        "can also arrange a dining recommendation, an airport transfer, or a "
+        "day trip to Nairobi National Park."
+    )
 
 
 def query_llm(question, conversation_history=None):
-    """Send a query to the LLM with conversation context."""
+    """Answer a question using the LLM when one is configured, and the local
+    hotel knowledge base otherwise."""
+    client = get_llm()
+    if client is None:
+        logger.info("No LLM client configured, answering from knowledge base")
+        return build_offline_response(question)
+
     template = build_contextual_prompt(question, conversation_history)
 
-    prompt = PromptTemplate(
-        input_variables=["question"],
-        template=template
-    )
-
-    chain = prompt | llm
-    response = chain.invoke({"question": question})
-
-    return response
+    try:
+        prompt = PromptTemplate(input_variables=["question"], template=template)
+        chain = prompt | client
+        return chain.invoke({"question": question})
+    except Exception as exc:
+        logger.warning("LLM request failed, using knowledge base fallback: %s", exc)
+        return build_offline_response(question)
 
 
 @app.route("/")
@@ -297,8 +608,8 @@ def chatbot():
 
         # Initialize conversation history
         init_conversation_history()
-        history = session.get('conversation_history', [])
-        user_id = session.get('user_id', 'anonymous')
+        history = session.get("conversation_history", [])
+        user_id = session.get("user_id", "anonymous")
 
         # Analyze sentiment
         sentiment, confidence = analyze_sentiment(question)
@@ -306,15 +617,19 @@ def chatbot():
         # Detect language
         language = detect_language(question)
 
-        logger.info(f"User query - Sentiment: {sentiment}, Language: {language}, Question: {question[:100]}")
+        logger.info(
+            f"User query - Sentiment: {sentiment}, Language: {language}, Question: {question[:100]}"
+        )
 
         # Add user message to history
-        add_to_history('user', question, sentiment)
+        add_to_history("user", question, sentiment)
 
         # Save user message to database
-        session_id = session.get('user_id', 'anonymous')
+        session_id = session.get("user_id", "anonymous")
         try:
-            save_conversation(session_id, user_id, 'user', question, sentiment, language)
+            save_conversation(
+                session_id, user_id, "user", question, sentiment, language
+            )
         except Exception as e:
             logger.warning(f"Failed to save user message to database: {str(e)}")
 
@@ -325,26 +640,32 @@ def chatbot():
         response = get_multilingual_response(question, language, response)
 
         # Add bot response to history
-        add_to_history('assistant', response)
+        add_to_history("assistant", response)
 
         # Save bot response to database
         try:
-            save_conversation(session_id, user_id, 'assistant', response, None, language)
+            save_conversation(
+                session_id, user_id, "assistant", response, None, language
+            )
         except Exception as e:
             logger.warning(f"Failed to save bot response to database: {str(e)}")
 
         # Track analytics
-        analytics_service.track_message(user_id, question, response, sentiment, language)
+        analytics_service.track_message(
+            user_id, question, response, sentiment, language
+        )
 
         # Save analytics to database
         try:
-            save_analytics(session_id, user_id, question, response, sentiment, language, 0)
+            save_analytics(
+                session_id, user_id, question, response, sentiment, language, 0
+            )
         except Exception as e:
             logger.warning(f"Failed to save analytics to database: {str(e)}")
 
         # Check for escalation and send notification
         escalation_response = None
-        if sentiment == 'escalate':
+        if sentiment == "escalate":
             escalation_response = "I understand your concern. Let me connect you with our guest relations manager. Please call +254 20 123 4567 or stay on the line."
             logger.warning(f"Escalation triggered - Question: {question[:100]}")
 
@@ -352,17 +673,19 @@ def chatbot():
             notification_service.send_escalation_alert(
                 guest_name="Guest",
                 phone=data.get("phone", ""),
-                issue_summary=question[:200]
+                issue_summary=question[:200],
             )
 
-        return jsonify({
-            "response": response,
-            "sentiment": sentiment,
-            "language": language,
-            "escalation": escalation_response is not None,
-            "escalationMessage": escalation_response,
-            "timestamp": datetime.now().isoformat()
-        })
+        return jsonify(
+            {
+                "response": response,
+                "sentiment": sentiment,
+                "language": language,
+                "escalation": escalation_response is not None,
+                "escalationMessage": escalation_response,
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
 
     except Exception as e:
         logger.error(f"Error in chatbot endpoint: {str(e)}")
@@ -373,16 +696,18 @@ def chatbot():
 def get_history():
     """Get conversation history."""
     init_conversation_history()
-    return jsonify({
-        "history": session.get('conversation_history', []),
-        "count": len(session.get('conversation_history', []))
-    })
+    return jsonify(
+        {
+            "history": session.get("conversation_history", []),
+            "count": len(session.get("conversation_history", [])),
+        }
+    )
 
 
 @app.route("/history/clear", methods=["POST"])
 def clear_history():
     """Clear conversation history."""
-    session['conversation_history'] = []
+    session["conversation_history"] = []
     return jsonify({"status": "cleared"})
 
 
@@ -390,19 +715,22 @@ def clear_history():
 def handle_upload():
     """Handle file uploads for booking inquiries."""
     try:
-        if 'file' not in request.files:
+        if "file" not in request.files:
             return jsonify({"error": "No file provided"}), 400
 
-        file = request.files['file']
+        file = request.files["file"]
 
-        if file.filename == '':
+        if file.filename == "":
             return jsonify({"error": "No file selected"}), 400
 
         # Allowed file extensions
-        allowed_extensions = {'png', 'jpg', 'jpeg', 'gif', 'pdf', 'doc', 'docx'}
+        allowed_extensions = {"png", "jpg", "jpeg", "gif", "pdf", "doc", "docx"}
 
         def allowed_file(filename):
-            return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_extensions
+            return (
+                "." in filename
+                and filename.rsplit(".", 1)[1].lower() in allowed_extensions
+            )
 
         if not allowed_file(file.filename):
             return jsonify({"error": "File type not allowed"}), 400
@@ -416,22 +744,24 @@ def handle_upload():
             return jsonify({"error": "File too large. Maximum size is 5MB."}), 400
 
         # Save file
-        upload_dir = "uploads"
-        os.makedirs(upload_dir, exist_ok=True)
+        upload_dir = _project_root / "uploads"
+        upload_dir.mkdir(parents=True, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"{timestamp}_{sanitize_input(file.filename)}"
-        filepath = os.path.join(upload_dir, filename)
+        filepath = upload_dir / filename
 
-        file.save(filepath)
+        file.save(str(filepath))
 
         logger.info(f"File uploaded: {filename}")
 
-        return jsonify({
-            "status": "success",
-            "filename": filename,
-            "message": "File received. Our team will review and contact you shortly."
-        })
+        return jsonify(
+            {
+                "status": "success",
+                "filename": filename,
+                "message": "File received. Our team will review and contact you shortly.",
+            }
+        )
 
     except Exception as e:
         logger.error(f"Error handling upload: {str(e)}")
@@ -439,6 +769,7 @@ def handle_upload():
 
 
 # ============ BOOKING SYSTEM ROUTES ============
+
 
 @app.route("/api/rooms", methods=["GET"])
 def get_rooms():
@@ -477,7 +808,7 @@ def create_booking():
             phone=booking["phone"],
             check_in=booking["check_in"],
             check_out=booking["check_out"],
-            room_type=booking["room_name"]
+            room_type=booking["room_name"],
         )
 
         return jsonify(result), 201
@@ -528,7 +859,7 @@ def create_instant_booking():
             phone=booking["phone"],
             check_in=booking["check_in"],
             check_out=booking["check_out"],
-            room_type=booking["room_name"]
+            room_type=booking["room_name"],
         )
 
         return jsonify(result), 201
@@ -551,6 +882,7 @@ def get_available_rooms():
 
 # ============ PAYMENT SYSTEM ROUTES ============
 
+
 @app.route("/api/payments/methods", methods=["GET"])
 def get_payment_methods():
     """Get all available payment methods."""
@@ -570,19 +902,29 @@ def initiate_payment():
     customer_info = data.get("customer_info", {})
 
     if not all([booking_id, amount, payment_method]):
-        return jsonify({"error": "Missing required fields: booking_id, amount, payment_method"}), 400
+        return (
+            jsonify(
+                {"error": "Missing required fields: booking_id, amount, payment_method"}
+            ),
+            400,
+        )
 
     # Validate payment method
     valid_methods = [m.value for m in PaymentMethod]
     if payment_method not in valid_methods:
-        return jsonify({"error": f"Invalid payment method. Valid methods: {valid_methods}"}), 400
+        return (
+            jsonify(
+                {"error": f"Invalid payment method. Valid methods: {valid_methods}"}
+            ),
+            400,
+        )
 
     result = payment_service.process_payment(
         booking_id=booking_id,
         amount=amount,
         payment_method=payment_method,
         payment_details=payment_details,
-        customer_info=customer_info
+        customer_info=customer_info,
     )
 
     if result.get("success"):
@@ -660,6 +1002,7 @@ def refund_payment():
 
 # ============ NOTIFICATION ROUTES ============
 
+
 @app.route("/api/notifications/safari", methods=["POST"])
 def safari_notification():
     """Send safari booking notification."""
@@ -670,7 +1013,7 @@ def safari_notification():
         phone=data.get("phone", ""),
         safari_package=data.get("safari_package", ""),
         date=data.get("date", ""),
-        guests=data.get("guests", 1)
+        guests=data.get("guests", 1),
     )
 
     return jsonify(result)
@@ -685,7 +1028,7 @@ def concierge_notification():
         guest_name=data.get("guest_name", "Guest"),
         phone=data.get("phone", ""),
         request_type=data.get("request_type", "General"),
-        details=data.get("details", "")
+        details=data.get("details", ""),
     )
 
     return jsonify(result)
@@ -693,43 +1036,49 @@ def concierge_notification():
 
 # ============ HEALTH CHECK ============
 
+
 @app.route("/health", methods=["GET"])
 def health_check():
     """Health check endpoint with detailed status."""
     try:
         # Check OpenAI connection
-        openai_status = "configured" if os.environ.get("OPENAI_API_KEY") else "missing"
+        openai_status = "configured" if OPENAI_API_KEY else "missing"
 
         # Check context files
         context_files = {
-            "pdf_text.txt": os.path.exists("data/pdf_text.txt"),
-            "website_text.txt": os.path.exists("data/website_text.txt"),
-            "Sarova-Hotel.txt": os.path.exists("data/Sarova-Hotel.txt")
+            "pdf_text.txt": data_path("pdf_text.txt").exists(),
+            "website_text.txt": data_path("website_text.txt").exists(),
+            "Sarova-Hotel.txt": data_path("Sarova-Hotel.txt").exists(),
         }
 
         # Check notification service
         notification_status = "enabled" if notification_service.enabled else "disabled"
 
-        return jsonify({
-            "status": "healthy",
-            "hotel": "Sarova Hilltop Hotel",
-            "timestamp": datetime.now().isoformat(),
-            "services": {
-                "openai": openai_status,
-                "rate_limiting": "enabled",
-                "notifications": notification_status,
-                "analytics": "enabled",
-                "booking": "enabled",
-                "payments": "enabled"
-            },
-            "payment_methods": {
-                "mpesa": {"name": "M-Pesa", "status": "active"},
-                "credit_card": {"name": "Credit/Debit Card", "status": "active"},
-                "paypal": {"name": "PayPal", "status": "active"},
-                "bank_transfer": {"name": "Bank Transfer", "status": "active"}
-            },
-            "context_files": context_files
-        })
+        return jsonify(
+            {
+                "status": "healthy",
+                "hotel": "Sarova Hilltop Hotel",
+                "timestamp": datetime.now().isoformat(),
+                "services": {
+                    "openai": openai_status,
+                    "response_mode": (
+                        "llm" if get_llm() is not None else "knowledge_base"
+                    ),
+                    "rate_limiting": "enabled",
+                    "notifications": notification_status,
+                    "analytics": "enabled",
+                    "booking": "enabled",
+                    "payments": "enabled",
+                },
+                "payment_methods": {
+                    "mpesa": {"name": "M-Pesa", "status": "active"},
+                    "credit_card": {"name": "Credit/Debit Card", "status": "active"},
+                    "paypal": {"name": "PayPal", "status": "active"},
+                    "bank_transfer": {"name": "Bank Transfer", "status": "active"},
+                },
+                "context_files": context_files,
+            }
+        )
     except Exception as e:
         logger.error(f"Health check error: {str(e)}")
         return jsonify({"status": "unhealthy", "error": str(e)}), 500
@@ -739,17 +1088,25 @@ def health_check():
 def ratelimit_handler(e):
     """Handle rate limit exceeded."""
     logger.warning(f"Rate limit exceeded from {get_remote_address()}")
-    return jsonify({
-        "error": "Too many requests. Please wait a moment before trying again.",
-        "retry_after": 60
-    }), 429
+    return (
+        jsonify(
+            {
+                "error": "Too many requests. Please wait a moment before trying again.",
+                "retry_after": 60,
+            }
+        ),
+        429,
+    )
 
 
 @app.errorhandler(500)
 def internal_error(e):
     """Handle internal server errors."""
     logger.error(f"Internal server error: {str(e)}")
-    return jsonify({"error": "An internal error occurred. Please try again later."}), 500
+    return (
+        jsonify({"error": "An internal error occurred. Please try again later."}),
+        500,
+    )
 
 
 if __name__ == "__main__":

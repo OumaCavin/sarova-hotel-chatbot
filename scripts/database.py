@@ -4,14 +4,16 @@ Author: Cavin Otieno
 Description: SQLite database for persistent storage of conversations, analytics, and bookings.
 """
 
-import sqlite3
-import os
 import json
+import os
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
-# Database path
-DB_PATH = os.environ.get('DATABASE_PATH', 'data/chatbot.db')
+# Database path, resolved against the project root so the app can be
+# started from any working directory.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DB_PATH = os.environ.get("DATABASE_PATH", str(PROJECT_ROOT / "data" / "chatbot.db"))
 
 
 def get_db():
@@ -31,7 +33,7 @@ def init_db():
     cursor = conn.cursor()
 
     # Conversations table
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS conversations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             session_id TEXT NOT NULL,
@@ -42,10 +44,10 @@ def init_db():
             language TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    """)
 
     # Analytics table
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS analytics (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             session_id TEXT NOT NULL,
@@ -57,10 +59,10 @@ def init_db():
             response_time_ms INTEGER,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    """)
 
     # Bookings table
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             booking_id TEXT UNIQUE NOT NULL,
@@ -76,10 +78,10 @@ def init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    """)
 
     # Users table (for future authentication)
-    cursor.execute('''
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
@@ -87,29 +89,42 @@ def init_db():
             phone TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-    ''')
+    """)
 
     # Create indexes
-    cursor.execute('CREATE INDEX IF NOT EXISTS idx_conversations_session ON conversations(session_id)')
-    cursor.execute('CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics(session_id)')
-    cursor.execute('CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics(created_at)')
-    cursor.execute('CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status)')
-    cursor.execute('CREATE INDEX IF NOT EXISTS idx_bookings_dates ON bookings(check_in, check_out)')
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_conversations_session ON conversations(session_id)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics(session_id)"
+    )
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics(created_at)"
+    )
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status)")
+    cursor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_bookings_dates ON bookings(check_in, check_out)"
+    )
 
     conn.commit()
     conn.close()
     print(f"Database initialized at {DB_PATH}")
 
 
-def save_conversation(session_id, user_id, role, message, sentiment=None, language=None):
+def save_conversation(
+    session_id, user_id, role, message, sentiment=None, language=None
+):
     """Save a conversation message."""
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(
+        """
         INSERT INTO conversations (session_id, user_id, role, message, sentiment, language)
         VALUES (?, ?, ?, ?, ?, ?)
-    ''', (session_id, user_id, role, message, sentiment, language))
+    """,
+        (session_id, user_id, role, message, sentiment, language),
+    )
 
     conn.commit()
     conn.close()
@@ -120,13 +135,16 @@ def get_conversation_history(session_id, limit=50):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(
+        """
         SELECT role, message, sentiment, language, created_at
         FROM conversations
         WHERE session_id = ?
-        ORDER BY created_at DESC
+        ORDER BY created_at DESC, id DESC
         LIMIT ?
-    ''', (session_id, limit))
+    """,
+        (session_id, limit),
+    )
 
     rows = cursor.fetchall()
     conn.close()
@@ -134,15 +152,20 @@ def get_conversation_history(session_id, limit=50):
     return [dict(row) for row in reversed(rows)]
 
 
-def save_analytics(session_id, user_id, query, response, sentiment, language, response_time_ms):
+def save_analytics(
+    session_id, user_id, query, response, sentiment, language, response_time_ms
+):
     """Save analytics data."""
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(
+        """
         INSERT INTO analytics (session_id, user_id, query, response, sentiment, language, response_time_ms)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    ''', (session_id, user_id, query, response, sentiment, language, response_time_ms))
+    """,
+        (session_id, user_id, query, response, sentiment, language, response_time_ms),
+    )
 
     conn.commit()
     conn.close()
@@ -153,84 +176,131 @@ def get_analytics_summary(days=30):
     conn = get_db()
     cursor = conn.cursor()
 
-    # Total conversations
-    cursor.execute('''
+    # Total conversations. Both totals are derived from the analytics table
+    # so that they stay consistent with the sentiment, language and trend
+    # breakdowns reported alongside them.
+    cursor.execute(
+        """
         SELECT COUNT(DISTINCT session_id) as total_sessions
-        FROM conversations
+        FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
-    ''', (days,))
-    total_sessions = cursor.fetchone()['total_sessions']
+    """,
+        (days,),
+    )
+    total_sessions = cursor.fetchone()["total_sessions"]
 
-    # Total messages
-    cursor.execute('''
+    # Total messages (one analytics row per guest exchange)
+    cursor.execute(
+        """
         SELECT COUNT(*) as total_messages
-        FROM conversations
+        FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
-    ''', (days,))
-    total_messages = cursor.fetchone()['total_messages']
+    """,
+        (days,),
+    )
+    total_messages = cursor.fetchone()["total_messages"]
 
     # Sentiment breakdown
-    cursor.execute('''
+    cursor.execute(
+        """
         SELECT sentiment, COUNT(*) as count
         FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
         AND sentiment IS NOT NULL
         GROUP BY sentiment
-    ''', (days,))
-    sentiment_data = {row['sentiment']: row['count'] for row in cursor.fetchall()}
+    """,
+        (days,),
+    )
+    sentiment_data = {row["sentiment"]: row["count"] for row in cursor.fetchall()}
 
     # Language breakdown
-    cursor.execute('''
+    cursor.execute(
+        """
         SELECT language, COUNT(*) as count
         FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
         AND language IS NOT NULL
         GROUP BY language
-    ''', (days,))
-    language_data = {row['language']: row['count'] for row in cursor.fetchall()}
+    """,
+        (days,),
+    )
+    language_data = {row["language"]: row["count"] for row in cursor.fetchall()}
 
     # Top queries
-    cursor.execute('''
+    cursor.execute(
+        """
         SELECT query, COUNT(*) as count
         FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
         GROUP BY query
         ORDER BY count DESC
         LIMIT 10
-    ''', (days,))
-    top_queries = [{'query': row['query'], 'count': row['count']} for row in cursor.fetchall()]
+    """,
+        (days,),
+    )
+    top_queries = [
+        {"query": row["query"], "count": row["count"]} for row in cursor.fetchall()
+    ]
 
     # Daily trends
-    cursor.execute('''
+    cursor.execute(
+        """
         SELECT DATE(created_at) as date, COUNT(*) as count
         FROM analytics
         WHERE created_at >= datetime('now', '-' || ? || ' days')
         GROUP BY DATE(created_at)
         ORDER BY date
-    ''', (days,))
-    daily_trends = [{'date': row['date'], 'count': row['count']} for row in cursor.fetchall()]
+    """,
+        (days,),
+    )
+    daily_trends = [
+        {"date": row["date"], "count": row["count"]} for row in cursor.fetchall()
+    ]
 
     conn.close()
 
     return {
-        'total_sessions': total_sessions,
-        'total_messages': total_messages,
-        'sentiment_breakdown': sentiment_data,
-        'language_breakdown': language_data,
-        'top_queries': top_queries,
-        'daily_trends': daily_trends
+        "total_sessions": total_sessions,
+        "total_messages": total_messages,
+        "sentiment_breakdown": sentiment_data,
+        "language_breakdown": language_data,
+        "top_queries": top_queries,
+        "daily_trends": daily_trends,
     }
 
 
-def save_booking(booking_id, guest_name, guest_email, guest_phone, room_type, check_in, check_out, guests, special_requests):
+def save_booking(
+    booking_id,
+    guest_name,
+    guest_email,
+    guest_phone,
+    room_type,
+    check_in,
+    check_out,
+    guests,
+    special_requests,
+):
     """Save a booking."""
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(
+        """
         INSERT INTO bookings (booking_id, guest_name, guest_email, guest_phone, room_type, check_in, check_out, guests, special_requests)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', (booking_id, guest_name, guest_email, guest_phone, room_type, check_in, check_out, guests, special_requests))
+    """,
+        (
+            booking_id,
+            guest_name,
+            guest_email,
+            guest_phone,
+            room_type,
+            check_in,
+            check_out,
+            guests,
+            special_requests,
+        ),
+    )
 
     conn.commit()
     conn.close()
@@ -241,7 +311,7 @@ def get_booking(booking_id):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('SELECT * FROM bookings WHERE booking_id = ?', (booking_id,))
+    cursor.execute("SELECT * FROM bookings WHERE booking_id = ?", (booking_id,))
     row = cursor.fetchone()
     conn.close()
 
@@ -253,11 +323,14 @@ def update_booking_status(booking_id, status):
     conn = get_db()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(
+        """
         UPDATE bookings
         SET status = ?, updated_at = CURRENT_TIMESTAMP
         WHERE booking_id = ?
-    ''', (status, booking_id))
+    """,
+        (status, booking_id),
+    )
 
     conn.commit()
     conn.close()
@@ -270,7 +343,8 @@ def get_available_rooms(check_in, check_out, room_type=None):
 
     if room_type:
         # Check specific room type
-        cursor.execute('''
+        cursor.execute(
+            """
             SELECT COUNT(*) as booked
             FROM bookings
             WHERE room_type = ?
@@ -280,10 +354,13 @@ def get_available_rooms(check_in, check_out, room_type=None):
                 (check_in < ? AND check_out >= ?) OR
                 (check_in >= ? AND check_out <= ?)
             )
-        ''', (room_type, check_out, check_in, check_out, check_in, check_in, check_out))
+        """,
+            (room_type, check_out, check_in, check_out, check_in, check_in, check_out),
+        )
     else:
         # Check all rooms
-        cursor.execute('''
+        cursor.execute(
+            """
             SELECT room_type, COUNT(*) as booked
             FROM bookings
             WHERE status IN ('pending', 'confirmed')
@@ -293,27 +370,24 @@ def get_available_rooms(check_in, check_out, room_type=None):
                 (check_in >= ? AND check_out <= ?)
             )
             GROUP BY room_type
-        ''', (check_out, check_in, check_out, check_in, check_in, check_out))
+        """,
+            (check_out, check_in, check_out, check_in, check_in, check_out),
+        )
 
     result = cursor.fetchall()
     conn.close()
 
     # Room capacities
-    room_capacity = {
-        'standard': 10,
-        'deluxe': 8,
-        'suite': 5,
-        'family': 3
-    }
+    room_capacity = {"standard": 10, "deluxe": 8, "suite": 5, "family": 3}
 
     if room_type:
-        booked = result[0]['booked'] if result else 0
+        booked = result[0]["booked"] if result else 0
         available = room_capacity.get(room_type, 5) - booked
-        return {'room_type': room_type, 'available': max(0, available)}
+        return {"room_type": room_type, "available": max(0, available)}
     else:
         availability = {}
         for rt, capacity in room_capacity.items():
-            booked = next((r['booked'] for r in result if r['room_type'] == rt), 0)
+            booked = next((r["booked"] for r in result if r["room_type"] == rt), 0)
             availability[rt] = max(0, capacity - booked)
         return availability
 
@@ -327,6 +401,6 @@ def init_database():
         init_db()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     init_database()
     print("Database module ready!")
