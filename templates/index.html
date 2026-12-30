@@ -1176,6 +1176,434 @@
             height: 14px;
             fill: currentColor;
         }
+
+        /* ========== Booking Modal Styles ========== */
+        .booking-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md);
+        }
+
+        .booking-modal.active {
+            display: flex;
+        }
+
+        .booking-modal-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .booking-modal-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-green));
+            color: var(--white);
+            padding: var(--space-xl);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            position: relative;
+        }
+
+        .booking-modal-close {
+            position: absolute;
+            top: var(--space-md);
+            right: var(--space-md);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .booking-modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .booking-modal-close svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--white);
+        }
+
+        .booking-modal-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .booking-modal-header p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .booking-modal-body {
+            padding: var(--space-xl);
+        }
+
+        .booking-form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .booking-form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: var(--space-sm);
+            color: var(--primary-dark);
+            font-size: 0.875rem;
+        }
+
+        .booking-form-group input,
+        .booking-form-group select,
+        .booking-form-group textarea {
+            width: 100%;
+            padding: var(--space-md);
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.9375rem;
+            transition: border-color 0.2s;
+        }
+
+        .booking-form-group input:focus,
+        .booking-form-group select:focus,
+        .booking-form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .booking-form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+        }
+
+        .room-cards {
+            display: grid;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .room-card {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .room-card:hover {
+            border-color: var(--primary-green);
+        }
+
+        .room-card.selected {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .room-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .room-card-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .room-card-price {
+            font-weight: 700;
+            color: var(--primary-gold);
+        }
+
+        .room-card-price span {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: var(--medium-gray);
+        }
+
+        .room-card-desc {
+            font-size: 0.8125rem;
+            color: var(--medium-gray);
+            margin-bottom: var(--space-sm);
+        }
+
+        .room-card-amenities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-xs);
+        }
+
+        .room-card-amenity {
+            font-size: 0.6875rem;
+            padding: 2px 8px;
+            background: var(--off-white);
+            border-radius: var(--radius-full);
+            color: var(--medium-gray);
+        }
+
+        .room-card-units {
+            font-size: 0.75rem;
+            color: var(--sentiment-positive);
+            margin-top: var(--space-xs);
+        }
+
+        .booking-summary {
+            background: var(--off-white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .booking-summary h4 {
+            font-size: 0.875rem;
+            margin-bottom: var(--space-md);
+            color: var(--primary-dark);
+        }
+
+        .booking-summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--space-sm) 0;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.875rem;
+        }
+
+        .booking-summary-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary-dark);
+            padding-top: var(--space-md);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .payment-method {
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-green);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-gold);
+            background: rgba(201, 169, 98, 0.1);
+        }
+
+        .payment-method svg {
+            width: 32px;
+            height: 32px;
+            margin-bottom: var(--space-xs);
+            fill: var(--primary-green);
+        }
+
+        .payment-method-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .booking-submit-btn {
+            width: 100%;
+            padding: var(--space-md) var(--space-xl);
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+
+        .booking-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .booking-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .booking-submit-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .booking-loading {
+            display: none;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .booking-loading.active {
+            display: flex;
+        }
+
+        .booking-loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .booking-success {
+            display: none;
+            text-align: center;
+            padding: var(--space-xl);
+        }
+
+        .booking-success.active {
+            display: block;
+        }
+
+        .booking-success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--sentiment-positive);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+        }
+
+        .booking-success-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        .booking-success h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: var(--space-md);
+        }
+
+        .booking-success-details {
+            background: var(--off-white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: left;
+            margin: var(--space-lg) 0;
+        }
+
+        .booking-success-details p {
+            margin-bottom: var(--space-sm);
+            font-size: 0.875rem;
+        }
+
+        .booking-success-details strong {
+            color: var(--primary-dark);
+        }
+
+        .booking-success-code {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            font-family: monospace;
+            font-size: 1.25rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin: var(--space-md) 0;
+        }
+
+        .booking-success-note {
+            font-size: 0.8125rem;
+            color: var(--medium-gray);
+            margin-bottom: var(--space-lg);
+        }
+
+        .booking-success-close {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Booking button in header */
+        .book-now-btn {
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-terracotta));
+            color: white;
+            border: none;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .book-now-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .book-now-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
     </style>
 </head>
 <body>
@@ -1202,6 +1630,10 @@
                 <span>Online</span>
             </div>
             <div class="header-actions">
+                <button class="book-now-btn" onclick="openBookingModal()" title="Book Now">
+                    <svg viewBox="0 0 24 24"><path d="M19 7h-8v8H3V7H1v10h2v3c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-3h2V7h-4zm0 13H5v-3h14v3zM9 11h6v2H9v-2z"/></svg>
+                    Book Now
+                </button>
                 <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode" id="theme-toggle">
                     <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
                     <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
@@ -1337,11 +1769,20 @@
         let selectedFile = null;
         let isOnline = navigator.onLine;
         let conversationHistory = [];
-        let isLiveMode = false;
+        let isLiveMode = true;
         let isFAQMode = false;
 
         // Initialize theme on load
         initTheme();
+
+        // This page is rendered by the Flask application, so the concierge
+        // talks to the backend on the same origin and starts in live mode.
+        const modeSwitch = document.getElementById('mode-switch');
+        const demoIndicator = document.getElementById('mode-indicator');
+        const liveIndicator = document.getElementById('live-indicator');
+        if (modeSwitch) modeSwitch.classList.add('live');
+        if (demoIndicator) demoIndicator.style.display = 'none';
+        if (liveIndicator) liveIndicator.style.display = 'flex';
 
         // Mode Toggle Function
         function toggleMode() {
@@ -1970,6 +2411,448 @@
                 // Note: In production, use a proper service worker file
             });
         }
+
+        // ========== Booking Modal Functions ==========
+        let bookingData = {
+            checkIn: '',
+            checkOut: '',
+            roomType: '',
+            guests: 1,
+            paymentMethod: 'mpesa',
+            guestName: '',
+            email: '',
+            phone: '',
+            specialRequests: ''
+        };
+
+        const roomOptions = [
+            {
+                type: 'standard',
+                name: 'Standard Room',
+                description: 'Comfortable room with city views, king bed, work desk',
+                price: 150,
+                amenities: ['King Bed', 'City View', 'Free WiFi', 'Mini Bar']
+            },
+            {
+                type: 'deluxe',
+                name: 'Deluxe Room',
+                description: 'Spacious room with panoramic views, luxury bathroom',
+                price: 250,
+                amenities: ['King Bed', 'Panoramic View', 'Free WiFi', 'Bathtub']
+            },
+            {
+                type: 'suite',
+                name: 'Executive Suite',
+                description: 'Luxurious suite with separate living area',
+                price: 450,
+                amenities: ['King Bed', 'Living Room', 'Jacuzzi', 'Butler Service']
+            },
+            {
+                type: 'family',
+                name: 'Family Room',
+                description: 'Large room perfect for families',
+                price: 350,
+                amenities: ['Two Beds', 'Kids Corner', 'Connecting Room']
+            }
+        ];
+
+        function openBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                // Set minimum dates
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('booking-checkin').min = today;
+                document.getElementById('booking-checkout').min = today;
+                // Render room cards
+                renderRoomCards();
+            }
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function renderRoomCards() {
+            const container = document.getElementById('room-cards');
+            if (!container) return;
+
+            container.innerHTML = roomOptions.map(room => `
+                <div class="room-card" data-type="${room.type}" onclick="selectRoom('${room.type}')">
+                    <div class="room-card-header">
+                        <span class="room-card-name">${room.name}</span>
+                        <span class="room-card-price">$${room.price}<span>/night</span></span>
+                    </div>
+                    <p class="room-card-desc">${room.description}</p>
+                    <div class="room-card-amenities">
+                        ${room.amenities.map(a => `<span class="room-card-amenity">${a}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectRoom(type) {
+            bookingData.roomType = type;
+            document.querySelectorAll('.room-card').forEach(card => {
+                card.classList.toggle('selected', card.dataset.type === type);
+            });
+            updateBookingSummary();
+        }
+
+        function selectPayment(method) {
+            bookingData.paymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(p => {
+                p.classList.toggle('selected', p.dataset.method === method);
+            });
+            updatePaymentInstructions(method);
+        }
+
+        function updatePaymentInstructions(method) {
+            const instructionsDiv = document.getElementById('payment-instructions');
+            if (!instructionsDiv) return;
+
+            const instructions = {
+                'mpesa': '<strong>M-Pesa:</strong> You will receive an STK push prompt on your phone. Enter your M-Pesa PIN to complete payment.',
+                'credit_card': '<strong>Credit Card:</strong> You will be redirected to our secure payment page to enter your card details.',
+                'paypal': '<strong>PayPal:</strong> You will be redirected to PayPal to authorize the payment.',
+                'bank_transfer': '<strong>Bank Transfer:</strong> Our reservations team will send you bank details via email within 24 hours.'
+            };
+
+            instructionsDiv.innerHTML = instructions[method] || '';
+        }
+
+        function updateBookingSummary() {
+            const summary = document.getElementById('booking-summary');
+            if (!summary) return;
+
+            const checkIn = document.getElementById('booking-checkin')?.value;
+            const checkOut = document.getElementById('booking-checkout')?.value;
+            const guests = document.getElementById('booking-guests')?.value || 1;
+
+            let nights = 0;
+            let roomName = '';
+            let pricePerNight = 0;
+
+            if (checkIn && checkOut) {
+                const d1 = new Date(checkIn);
+                const d2 = new Date(checkOut);
+                nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+
+            if (bookingData.roomType) {
+                const room = roomOptions.find(r => r.type === bookingData.roomType);
+                if (room) {
+                    roomName = room.name;
+                    pricePerNight = room.price;
+                }
+            }
+
+            const total = pricePerNight * nights;
+
+            summary.innerHTML = `
+                <h4>Booking Summary</h4>
+                <div class="booking-summary-row">
+                    <span>Room</span>
+                    <span>${roomName || 'Select a room'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Check-in</span>
+                    <span>${checkIn || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Check-out</span>
+                    <span>${checkOut || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Nights</span>
+                    <span>${nights || '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Guests</span>
+                    <span>${guests}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Rate/night</span>
+                    <span>${pricePerNight ? '$' + pricePerNight : '-'}</span>
+                </div>
+                <div class="booking-summary-row">
+                    <span>Total</span>
+                    <span>${total ? '$' + total : '-'}</span>
+                </div>
+            `;
+        }
+
+        async function submitBooking() {
+            const submitBtn = document.getElementById('booking-submit');
+            const loading = document.getElementById('booking-loading');
+            const btnText = document.getElementById('booking-btn-text');
+
+            // Validate
+            const guestName = document.getElementById('booking-name')?.value;
+            const email = document.getElementById('booking-email')?.value;
+            const phone = document.getElementById('booking-phone')?.value;
+            const checkIn = document.getElementById('booking-checkin')?.value;
+            const checkOut = document.getElementById('booking-checkout')?.value;
+
+            if (!guestName || !email || !phone || !checkIn || !checkOut || !bookingData.roomType) {
+                showError('Please fill in all required fields');
+                return;
+            }
+
+            // Show loading
+            submitBtn.disabled = true;
+            if (loading) loading.classList.add('active');
+            if (btnText) btnText.textContent = 'Processing...';
+
+            try {
+                const response = await fetch('/api/bookings/instant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        guest_name: guestName,
+                        email: email,
+                        phone: phone,
+                        check_in: checkIn,
+                        check_out: checkOut,
+                        room_type: bookingData.roomType,
+                        guests: parseInt(document.getElementById('booking-guests')?.value || 1),
+                        payment_method: bookingData.paymentMethod,
+                        special_requests: document.getElementById('booking-requests')?.value || ''
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success
+                    showBookingSuccess(result.booking);
+                    // Add confirmation message to chat
+                    addMessage('bot', `Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. Check your email for details.`, 'positive');
+                } else {
+                    showError(result.error || 'Booking failed');
+                }
+            } catch (error) {
+                showError('Booking failed. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                if (loading) loading.classList.remove('active');
+                if (btnText) btnText.textContent = 'Confirm Booking';
+            }
+        }
+
+        function showBookingSuccess(booking) {
+            const form = document.getElementById('booking-form');
+            const success = document.getElementById('booking-success');
+
+            if (form && success) {
+                form.style.display = 'none';
+                success.classList.add('active');
+
+                document.getElementById('success-name').textContent = booking.guest_name;
+                document.getElementById('success-room').textContent = booking.room_name;
+                document.getElementById('success-dates').textContent = `${booking.check_in} to ${booking.check_out}`;
+                document.getElementById('success-code').textContent = booking.confirmation_code;
+            }
+        }
+
+        function closeBookingSuccess() {
+            closeBookingModal();
+            // Reset form
+            setTimeout(() => {
+                const form = document.getElementById('booking-form');
+                const success = document.getElementById('booking-success');
+                if (form && success) {
+                    form.style.display = 'block';
+                    success.classList.remove('active');
+                    form.reset();
+                    bookingData = {
+                        checkIn: '', checkOut: '', roomType: '', guests: 1,
+                        paymentMethod: 'mpesa', guestName: '', email: '', phone: '', specialRequests: ''
+                    };
+                    renderRoomCards();
+                    updateBookingSummary();
+                }
+            }, 300);
+        }
+
+        // Close modal on outside click
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('booking-modal');
+            if (e.target === modal) {
+                closeBookingModal();
+            }
+        });
+
+        // Add event listeners for form inputs
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkinInput = document.getElementById('booking-checkin');
+            const checkoutInput = document.getElementById('booking-checkout');
+
+            if (checkinInput) {
+                checkinInput.addEventListener('change', () => {
+                    bookingData.checkIn = checkinInput.value;
+                    // Set checkout min date
+                    if (checkoutInput) {
+                        checkoutInput.min = checkinInput.value;
+                    }
+                    updateBookingSummary();
+                });
+            }
+
+            if (checkoutInput) {
+                checkoutInput.addEventListener('change', () => {
+                    bookingData.checkOut = checkoutInput.value;
+                    updateBookingSummary();
+                });
+            }
+
+            const guestsInput = document.getElementById('booking-guests');
+            if (guestsInput) {
+                guestsInput.addEventListener('change', () => {
+                    bookingData.guests = parseInt(guestsInput.value);
+                    updateBookingSummary();
+                });
+            }
+        });
     </script>
+
+    <!-- Booking Modal -->
+    <div class="booking-modal" id="booking-modal">
+        <div class="booking-modal-content">
+            <div class="booking-modal-header">
+                <button class="booking-modal-close" onclick="closeBookingModal()">
+                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                </button>
+                <h2>Book Your Stay</h2>
+                <p>Instant booking at Sarova Hilltop Hotel</p>
+            </div>
+
+            <div class="booking-modal-body">
+                <!-- Booking Form -->
+                <form id="booking-form" onsubmit="event.preventDefault(); submitBooking();">
+                    <!-- Guest Information -->
+                    <div class="booking-form-group">
+                        <label>Guest Name *</label>
+                        <input type="text" id="booking-name" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="booking-form-row">
+                        <div class="booking-form-group">
+                            <label>Email *</label>
+                            <input type="email" id="booking-email" placeholder="your@email.com" required>
+                        </div>
+                        <div class="booking-form-group">
+                            <label>Phone *</label>
+                            <input type="tel" id="booking-phone" placeholder="+254 XXX XXX XXX" required>
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="booking-form-row">
+                        <div class="booking-form-group">
+                            <label>Check-in *</label>
+                            <input type="date" id="booking-checkin" required>
+                        </div>
+                        <div class="booking-form-group">
+                            <label>Check-out *</label>
+                            <input type="date" id="booking-checkout" required>
+                        </div>
+                    </div>
+
+                    <div class="booking-form-group">
+                        <label>Guests</label>
+                        <select id="booking-guests">
+                            <option value="1">1 Guest</option>
+                            <option value="2">2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                            <option value="5">5 Guests</option>
+                            <option value="6">6 Guests</option>
+                        </select>
+                    </div>
+
+                    <!-- Room Selection -->
+                    <div class="booking-form-group">
+                        <label>Select Room *</label>
+                        <div class="room-cards" id="room-cards"></div>
+                    </div>
+
+                    <!-- Booking Summary -->
+                    <div id="booking-summary"></div>
+
+                    <!-- Payment Methods -->
+                    <div class="booking-form-group">
+                        <label>Payment Method</label>
+                        <div class="payment-methods">
+                            <div class="payment-method selected" data-method="mpesa" onclick="selectPayment('mpesa')">
+                                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                                <div class="payment-method-name">M-Pesa</div>
+                            </div>
+                            <div class="payment-method" data-method="credit_card" onclick="selectPayment('credit_card')">
+                                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+                                <div class="payment-method-name">Card</div>
+                            </div>
+                            <div class="payment-method" data-method="paypal" onclick="selectPayment('paypal')">
+                                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                <div class="payment-method-name">PayPal</div>
+                            </div>
+                            <div class="payment-method" data-method="bank_transfer" onclick="selectPayment('bank_transfer')">
+                                <svg viewBox="0 0 24 24"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></svg>
+                                <div class="payment-method-name">Bank</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Instructions -->
+                    <div class="booking-form-group">
+                        <div id="payment-instructions" style="font-size: 0.875rem; color: var(--medium-gray); background: var(--off-white); padding: var(--space-md); border-radius: var(--radius-md);">
+                            <strong>M-Pesa:</strong> You will receive an STK push prompt on your phone. Enter your M-Pesa PIN to complete payment.
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div class="booking-form-group">
+                        <label>Special Requests</label>
+                        <textarea id="booking-requests" rows="3" placeholder="Any special requests?"></textarea>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="booking-submit-btn" id="booking-submit">
+                        <span id="booking-btn-text">Confirm Booking</span>
+                        <div class="booking-loading" id="booking-loading">
+                            <div class="booking-loading-spinner"></div>
+                            <span>Processing...</span>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Success State -->
+                <div class="booking-success" id="booking-success">
+                    <div class="booking-success-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    </div>
+                    <h3>Booking Confirmed!</h3>
+                    <p>Karibu! Welcome to Sarova Hilltop Hotel.</p>
+
+                    <div class="booking-success-details">
+                        <p><strong>Guest:</strong> <span id="success-name"></span></p>
+                        <p><strong>Room:</strong> <span id="success-room"></span></p>
+                        <p><strong>Dates:</strong> <span id="success-dates"></span></p>
+                    </div>
+
+                    <div class="booking-success-code" id="success-code"></div>
+
+                    <p class="booking-success-note">A confirmation email has been sent to your email address.</p>
+
+                    <button class="booking-success-close" onclick="closeBookingSuccess()">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
