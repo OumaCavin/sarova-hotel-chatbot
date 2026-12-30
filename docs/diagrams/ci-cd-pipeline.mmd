@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph Trigger["Triggers"]
+        Push["Push to main or develop"]
+        PR["Pull request to main"]
+        Manual["Manual dispatch"]
+    end
+
+    subgraph Quality["Quality Gate"]
+        Lint["Lint<br/>black and isort and flake8"]
+        Unit["Unit Tests<br/>pytest with coverage"]
+        Smoke["Smoke Test<br/>Boot the app and call every endpoint"]
+        Security["Security Scan<br/>Trivy filesystem scan"]
+        Docker["Docker Build<br/>Image build with cache"]
+    end
+
+    subgraph Publish["Publish"]
+        DockerPush["Push image to Docker Hub"]
+        Render["Render Deploy<br/>render.yaml blueprint"]
+        Railway["Railway Deploy<br/>CLI upload"]
+        Fly["Fly.io Deploy<br/>flyctl deploy"]
+        Spaces["Hugging Face Spaces<br/>Repository sync"]
+    end
+
+    Push --> Lint
+    PR --> Lint
+    Manual --> Lint
+    Lint --> Unit
+    Unit --> Smoke
+    Unit --> Security
+    Unit --> Docker
+    Smoke --> Docker
+    Docker --> DockerPush
+    DockerPush --> Render
+    DockerPush --> Railway
+    DockerPush --> Fly
+    DockerPush --> Spaces
+    Render --> Verify[Health check the live service]
+    Verify --> Live([Live deployment])

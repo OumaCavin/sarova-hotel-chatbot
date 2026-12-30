@@ -1,0 +1,51 @@
+flowchart TB
+    subgraph GitHub["GitHub Repository"]
+        Main[("main branch")]
+        Actions["GitHub Actions"]
+        Registry["Docker Hub<br/>sarova-chatbot image"]
+    end
+
+    subgraph Primary["Primary Platform - Render"]
+        RenderSvc["Render Web Service<br/>Python runtime"]
+        RenderDisk[("Render Disk<br/>optional persistence")]
+        RenderBuild["Build Command<br/>pip install -r requirements.txt"]
+        RenderStart["Start Command<br/>gunicorn on PORT"]
+    end
+
+    subgraph Alternatives["Alternative Platforms"]
+        RailwaySvc["Railway Service<br/>Nixpacks"]
+        FlySvc["Fly.io Machine<br/>fly.toml"]
+        SpaceSvc["Hugging Face Space<br/>Dockerfile.huggingface"]
+    end
+
+    subgraph Runtime["Container Runtime"]
+        DockerImage["Sarova Chatbot Image<br/>Non-root application user"]
+        Healthcheck["HEALTHCHECK<br/>GET /health"]
+        Gunicorn["Gunicorn<br/>Two workers four threads"]
+    end
+
+    subgraph Storage["State"]
+        Volume[("Writable Volume<br/>data and uploads")]
+        Secrets["Environment Secrets<br/>OPENAI_API_KEY and provider keys"]
+    end
+
+    Main --> Actions
+    Actions --> Registry
+    Main --> Render
+    Render --> RenderBuild --> RenderStart
+    RenderSvc --> RenderBuild
+    RenderSvc --> RenderDisk
+    RenderSvc --> DockerImage
+
+    Main --> RailwaySvc
+    Main --> FlySvc
+    Main --> SpaceSvc
+
+    RailwaySvc --> DockerImage
+    FlySvc --> DockerImage
+    SpaceSvc --> DockerImage
+
+    DockerImage --> Gunicorn
+    Gunicorn --> Healthcheck
+    Gunicorn --> Volume
+    Gunicorn --> Secrets

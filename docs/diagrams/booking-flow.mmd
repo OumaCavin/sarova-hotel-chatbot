@@ -1,0 +1,30 @@
+flowchart TD
+    Start([Guest opens the booking modal]) --> Dates[Enter check-in and check-out dates]
+    Dates --> ValidDates{Valid date range?}
+    ValidDates -->|No| Error1[Reject and show an error]
+    ValidDates -->|Yes| Rooms[Load room catalogue and availability]
+    Rooms --> Select[Guest selects a room type]
+    Select --> Payment{Select a payment method}
+    Payment --> Mpesa[M-Pesa]
+    Payment --> Card[Credit or debit card]
+    Payment --> Paypal[PayPal]
+    Payment --> Bank[Bank transfer]
+    Mpesa --> Details[Collect guest details and phone number]
+    Card --> Details
+    Paypal --> Details
+    Bank --> Details
+    Details --> Submit[Submit instant booking request]
+    Submit --> Engine{Availability still valid?}
+    Engine -->|Room taken| Error2[Return an unavailable response]
+    Engine -->|Available| Create[Create the reservation record]
+    Create --> Charge[Start the payment transaction]
+    Charge --> Result{Payment outcome}
+    Result -->|Approved| Confirm[Issue confirmation code]
+    Result -->|Pending| Pending[Await provider callback]
+    Result -->|Failed| Failed[Release the hold and report the error]
+    Confirm --> Notify[Send WhatsApp and SMS confirmation]
+    Pending --> Notify
+    Notify --> End([Reservation confirmed])
+    Error1 --> End
+    Error2 --> End
+    Failed --> End

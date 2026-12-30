@@ -1,0 +1,37 @@
+flowchart TD
+    Request([Payment initiation request]) --> Validate{Amount and method valid?}
+    Validate -->|No| Reject[Return an error response]
+    Validate -->|Yes| Route[Route to the method handler]
+    Route --> Mpesa[M-Pesa STK Push]
+    Route --> Card[Card authorisation]
+    Route --> Paypal[PayPal order creation]
+    Route --> Bank[Bank transfer instructions]
+
+    Mpesa --> MpesaCheck{Phone number format valid?}
+    MpesaCheck -->|No| Reject
+    MpesaCheck -->|Yes| Daraja[Call Safaricom Daraja]
+    Daraja --> MpesaState{Provider response}
+    MpesaState -->|Accepted| MpesaPending[Transaction pending<br/>STK push sent to guest]
+    MpesaState -->|Rejected| Reject
+
+    Card --> CardCheck{Card details valid?}
+    CardCheck -->|No| Reject
+    CardCheck -->|Yes| CardAuth[Authorise with the processor]
+    CardAuth --> CardState{Authorisation}
+    CardState -->|Approved| Completed[Transaction completed]
+    CardState -->|Declined| Reject
+
+    Paypal --> PaypalOrder[Create a PayPal order]
+    PaypalOrder --> PaypalPending[Transaction pending<br/>Awaiting payer approval]
+    PaypalPending --> PaypalExecute[Payer approves]
+    PaypalExecute --> Completed
+
+    Bank --> BankPending[Transaction pending<br/>Manual transfer]
+    BankPending --> BankConfirm[Confirm on receipt of funds]
+    BankConfirm --> Completed
+
+    MpesaPending --> Persist[Persist the transaction]
+    Completed --> Persist
+    Persist --> Respond[Return transaction id and instructions]
+    Respond --> End([Response to the guest])
+    Reject --> End

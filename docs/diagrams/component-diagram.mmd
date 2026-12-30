@@ -1,0 +1,61 @@
+flowchart LR
+    subgraph Presentation["Presentation Layer"]
+        ChatUI["Chat Interface<br/>templates/index.html"]
+        AnalyticsUI["Analytics Dashboard<br/>templates/analytics.html"]
+        DemoUI["Static Demo<br/>demo/chat.html"]
+    end
+
+    subgraph Routing["Routing Layer"]
+        Routes["HTTP Routes<br/>25 registered endpoints"]
+        Sessions["Session Handling<br/>Conversation History"]
+        Upload["File Upload Handler<br/>5MB limit"]
+    end
+
+    subgraph Middleware["Request Middleware"]
+        Sanitize["Input Sanitization<br/>Script and tag stripping"]
+        Sentiment["Sentiment Analysis<br/>Escalation triggers"]
+        Language["Language Detection<br/>Accent insensitive matching"]
+    end
+
+    subgraph Intelligence["Answer Engine"]
+        Orchestrator["Prompt Orchestrator<br/>Context and history"]
+        ModelClient["Chat Model Client<br/>Lazy initialisation"]
+        Retriever["Section Retriever<br/>Weighted keyword scoring"]
+        Fallback["Knowledge Base Fallback<br/>Always available"]
+    end
+
+    subgraph Domain["Domain Layer"]
+        Rooms["Room Catalogue"]
+        Availability["Availability Engine"]
+        Reservations["Reservation Manager"]
+        PaymentEngine["Payment Orchestrator<br/>Four methods"]
+        Refunds["Refund Processor"]
+        Analytics["Metrics Collector"]
+        Alerter["Escalation Alerter"]
+    end
+
+    ChatUI --> Routes
+    AnalyticsUI --> Routes
+    DemoUI -. static build .-> ChatUI
+
+    Routes --> Sanitize
+    Sanitize --> Sentiment
+    Sentiment --> Language
+    Language --> Orchestrator
+    Orchestrator --> ModelClient
+    Orchestrator --> Retriever
+    ModelClient -. unavailable .-> Fallback
+    Retriever --> Fallback
+    Fallback --> KB[(Hotel Knowledge Base)]
+
+    Routes --> Rooms
+    Routes --> Availability
+    Routes --> Reservations
+    Routes --> PaymentEngine
+    Routes --> Analytics
+    Routes --> Upload
+    Routes --> Sessions
+
+    PaymentEngine --> Refunds
+    Reservations --> Availability
+    Sentiment --> Alerter

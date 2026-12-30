@@ -1,0 +1,62 @@
+erDiagram
+    CONVERSATIONS {
+        INTEGER id PK
+        TEXT session_id
+        TEXT user_id
+        TEXT role
+        TEXT message
+        TEXT sentiment
+        TEXT language
+        TIMESTAMP created_at
+    }
+
+    ANALYTICS {
+        INTEGER id PK
+        TEXT session_id
+        TEXT user_id
+        TEXT query
+        TEXT response
+        TEXT sentiment
+        TEXT language
+        INTEGER response_time_ms
+        TIMESTAMP created_at
+    }
+
+    BOOKINGS {
+        TEXT booking_id PK
+        TEXT guest_name
+        TEXT email
+        TEXT phone
+        TEXT check_in
+        TEXT check_out
+        TEXT room_type
+        INTEGER guests
+        TEXT special_requests
+        TEXT status
+        TEXT payment_status
+        TEXT confirmation_code
+        TIMESTAMP created_at
+    }
+
+    TRANSACTIONS {
+        TEXT transaction_id PK
+        TEXT booking_id
+        TEXT payment_method
+        REAL amount
+        TEXT currency
+        TEXT status
+        TEXT customer_name
+        TEXT customer_email
+        TIMESTAMP created_at
+    }
+
+    ANALYTICS_EVENTS {
+        TEXT event_id PK
+        TEXT session_id
+        TEXT event_type
+        TEXT payload
+        TIMESTAMP created_at
+    }
+
+    CONVERSATIONS ||--o{ ANALYTICS : "session_id"
+    BOOKINGS ||--o{ TRANSACTIONS : "booking_id"

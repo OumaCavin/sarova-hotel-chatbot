@@ -1,0 +1,13 @@
+flowchart LR
+    Input(["Guest message"]) --> Clean[Normalise and strip accents]
+    Clean --> Match[Match whole word indicators<br/>Accent insensitive]
+    Match --> Score[Score each language<br/>Indicator hits per language]
+    Score --> Highest{Highest score above one?}
+    Highest -->|No| English[English default]
+    Highest -->|Yes| Best[Selected language]
+    Best --> Lookup{Translation available<br/>for the intent?}
+    Lookup -->|Yes| Translated[Return the localised reply]
+    Lookup -->|No| Note[Return the answer with a<br/>localised availability note]
+    English --> Lookup
+    Translated --> Reply([Reply to the guest])
+    Note --> Reply

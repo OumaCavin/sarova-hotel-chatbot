@@ -1,0 +1,45 @@
+flowchart TD
+    Root["sarova-hotel-chatbot"] --> Data["data/"]
+    Root --> Scripts["scripts/"]
+    Root --> Templates["templates/"]
+    Root --> Demo["demo/"]
+    Root --> Static["static/"]
+    Root --> Tests["tests/"]
+    Root --> Workflows[".github/workflows/"]
+    Root --> Docs["docs/"]
+    Root --> RootFiles["Repository root"]
+
+    Data --> DataKb["Sarova-Hotel.txt<br/>Hotel knowledge base"]
+    Data --> DataRuntime["Generated at runtime<br/>chatbot.db bookings.json transactions.json"]
+
+    Scripts --> ScriptsExtract["01_02_extract_pdf.py<br/>01_03_scrape_website.py<br/>02_01_extract_keywords.py"]
+    Scripts --> ScriptsCli["02_02_chatbot_cli.py"]
+    Scripts --> ScriptsApp["02_03_flask_app.py<br/>Web application"]
+    Scripts --> ScriptsDomain["booking.py payments.py<br/>analytics.py notifications.py translations.py database.py"]
+    Scripts --> ScriptsOps["smoke_test.py<br/>build_demo.py"]
+
+    Templates --> TplChat["index.html<br/>Chat interface"]
+    Templates --> TplAnalytics["analytics.html<br/>Analytics dashboard"]
+
+    Demo --> DemoChat["chat.html<br/>Static concierge"]
+    Demo --> DemoAnalytics["analytics.html"]
+    Demo --> DemoIndex["index.html"]
+
+    Static --> StaticManifest["manifest.json"]
+    Static --> StaticSw["sw.js<br/>Offline shell"]
+
+    Tests --> TestChatbot["test_chatbot.py"]
+    Tests --> TestDatabase["test_database.py"]
+    Tests --> TestFeatures["test_new_features.py"]
+
+    Workflows --> WfCi["ci.yml<br/>Lint test smoke build scan"]
+    Workflows --> WfRender["deploy-render.yml"]
+    Workflows --> WfRailway["deploy-railway.yml"]
+    Workflows --> WfFly["deploy-fly.yml"]
+    Workflows --> WfSpaces["deploy-huggingface.yml"]
+
+    Docs --> DocsDiagrams["diagrams/<br/>Mermaid architecture set"]
+    Docs --> DocsScreenshots["screenshots/<br/>Application captures"]
+
+    RootFiles --> RootConfig["render.yaml railway.json fly.toml<br/>Dockerfile docker-compose.yml"]
+    RootFiles --> RootPy["pyproject.toml<br/>requirements.txt"]

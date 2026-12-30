@@ -1,0 +1,78 @@
+flowchart TB
+    subgraph Guest["Guest Experience"]
+        Browser["Web Browser<br/>Chat Interface"]
+        Mobile["Mobile Browser<br/>Responsive Layout"]
+        Analytics["Analytics Dashboard<br/>/analytics"]
+    end
+
+    subgraph Edge["Edge / Platform"]
+        Render["Render<br/>Python Web Service"]
+        Railway["Railway<br/>Nixpacks Build"]
+        Fly["Fly.io<br/>Container Deployment"]
+        Spaces["Hugging Face Spaces<br/>Docker Runtime"]
+        Static["Static Hosting<br/>CDN Delivered Demo"]
+    end
+
+    subgraph App["Application Tier"]
+        Flask["Flask Application<br/>02_03_flask_app.py"]
+        Limiter["Rate Limiter<br/>Flask-Limiter"]
+        Templates["Jinja Templates<br/>templates/"]
+        StaticAssets["Static Assets<br/>static/"]
+    end
+
+    subgraph Services["Domain Services"]
+        Booking["Booking Service<br/>booking.py"]
+        Payments["Payment Service<br/>payments.py"]
+        AnalyticsSvc["Analytics Service<br/>analytics.py"]
+        Notifications["Notification Service<br/>notifications.py"]
+        Translations["Translation Service<br/>translations.py"]
+        Database["Persistence Layer<br/>database.py"]
+    end
+
+    subgraph Intelligence["Intelligence"]
+        LangChain["LangChain<br/>Prompt Orchestration"]
+        OpenAI["OpenAI API<br/>gpt-3.5-turbo"]
+        KB["Hotel Knowledge Base<br/>data/Sarova-Hotel.txt"]
+    end
+
+    subgraph Gateways["External Gateways"]
+        Daraja["Safaricom Daraja<br/>M-Pesa STK Push"]
+        Stripe["Card Processing<br/>Stripe Compatible"]
+        PayPal["PayPal REST API"]
+        Equity["Equity Bank Kenya<br/>Bank Transfer"]
+        Twilio["Twilio<br/>WhatsApp and SMS"]
+    end
+
+    Browser --> Flask
+    Mobile --> Flask
+    Analytics --> Flask
+    Flask --> Templates
+    Flask --> StaticAssets
+    Flask --> Limiter
+    Limiter --> Flask
+
+    Render --> Flask
+    Railway --> Flask
+    Fly --> Flask
+    Spaces --> Flask
+    Static --> Browser
+
+    Flask --> Booking
+    Flask --> Payments
+    Flask --> AnalyticsSvc
+    Flask --> Notifications
+    Flask --> Translations
+    Flask --> LangChain
+    LangChain --> OpenAI
+    LangChain --> KB
+
+    Booking --> Database
+    Payments --> Database
+    AnalyticsSvc --> Database
+    Notifications --> Database
+
+    Payments --> Daraja
+    Payments --> Stripe
+    Payments --> PayPal
+    Payments --> Equity
+    Notifications --> Twilio

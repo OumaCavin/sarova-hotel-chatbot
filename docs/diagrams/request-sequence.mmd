@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor Guest
+    participant UI as Chat Interface
+    participant API as Flask API
+    participant Guard as Sanitize and Limits
+    participant NLU as Language and Sentiment
+    participant Engine as Answer Engine
+    participant LLM as OpenAI Model
+    participant KB as Knowledge Base
+    participant Store as SQLite Store
+
+    Guest->>UI: Sends a message
+    UI->>API: POST /chatbot
+    API->>Guard: Validate request
+    Guard->>Guard: Rate limit and sanitise
+    Guard->>NLU: Detect language and sentiment
+    NLU->>Store: Persist user message
+    NLU->>Engine: Resolve an answer
+    Engine->>LLM: Prompt with hotel context
+    alt Model configured and reachable
+        LLM-->>Engine: Generated reply
+    else No key or provider failure
+        Engine->>KB: Section retrieval by intent
+        KB-->>Engine: Best matching section
+    end
+    Engine->>Store: Persist reply and metrics
+    Engine-->>API: Answer with sentiment and language
+    API-->>UI: JSON payload
+    UI-->>Guest: Render the reply
