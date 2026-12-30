@@ -5,14 +5,15 @@ Description: Interactive CLI chatbot for Sarova Hilltop Hotel using LangChain an
 """
 
 import os
-from langchain_openai import OpenAI
+
 from langchain.prompts import PromptTemplate
+from langchain_openai import OpenAI
 
 # Initialize OpenAI client
 llm = OpenAI(
     model="gpt-3.5-turbo-instruct",
     temperature=0,
-    openai_api_key=os.environ.get("OPENAI_API_KEY")
+    openai_api_key=os.environ.get("OPENAI_API_KEY"),
 )
 
 
@@ -68,8 +69,7 @@ Answer:
 """
 
 hotel_assistant_prompt_template = PromptTemplate(
-    input_variables=["question"],
-    template=hotel_assistant_template
+    input_variables=["question"], template=hotel_assistant_template
 )
 
 llm_chain = hotel_assistant_prompt_template | llm
@@ -98,7 +98,9 @@ def main():
             user_input = input("\nYou: ").strip()
 
             if user_input.lower() in ["exit", "quit", "bye"]:
-                print("\nSam: Thank you for chatting with us! We look forward to welcoming you to Sarova Hilltop Hotel. Karibu! (Welcome!)")
+                print(
+                    "\nSam: Thank you for chatting with us! We look forward to welcoming you to Sarova Hilltop Hotel. Karibu! (Welcome!)"
+                )
                 break
 
             if not user_input:
@@ -110,7 +112,9 @@ def main():
             print(f"\nSam: {response}")
 
         except KeyboardInterrupt:
-            print("\n\nSam: Thank you for visiting! Have a wonderful day. Karibu tena! (Welcome back!)")
+            print(
+                "\n\nSam: Thank you for visiting! Have a wonderful day. Karibu tena! (Welcome back!)"
+            )
             break
         except Exception as e:
             print(f"\nError: {e}")

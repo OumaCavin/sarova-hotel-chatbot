@@ -5,20 +5,21 @@ Description: Handles all payment methods including M-Pesa, Credit Card, and PayP
              Provides seamless payment processing for hotel bookings.
 """
 
-import os
-import logging
-import uuid
 import hashlib
+import logging
+import os
 import time
+import uuid
 from datetime import datetime
-from typing import Dict, Optional
 from enum import Enum
+from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
 
 
 class PaymentMethod(Enum):
     """Supported payment methods."""
+
     MPESA = "mpesa"
     CREDIT_CARD = "credit_card"
     PAYPAL = "paypal"
@@ -27,6 +28,7 @@ class PaymentMethod(Enum):
 
 class PaymentStatus(Enum):
     """Payment status states."""
+
     PENDING = "pending"
     PROCESSING = "processing"
     COMPLETED = "completed"
@@ -56,6 +58,7 @@ class PaymentService:
     def _load_transactions(self):
         """Load existing transactions from file."""
         import json
+
         transactions_file = "data/transactions.json"
         if os.path.exists(transactions_file):
             try:
@@ -67,6 +70,7 @@ class PaymentService:
     def _save_transactions(self):
         """Save transactions to file."""
         import json
+
         try:
             os.makedirs("data", exist_ok=True)
             with open("data/transactions.json", "w") as f:
@@ -77,7 +81,9 @@ class PaymentService:
     def _generate_transaction_id(self) -> str:
         """Generate a unique transaction ID."""
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        unique_part = hashlib.md5(f"{timestamp}{uuid.uuid4()}".encode()).hexdigest()[:6].upper()
+        unique_part = (
+            hashlib.md5(f"{timestamp}{uuid.uuid4()}".encode()).hexdigest()[:6].upper()
+        )
         return f"TXN{self.mpesa_shortcode[-4:]}{timestamp}{unique_part}"
 
     def _create_transaction_record(
@@ -86,7 +92,7 @@ class PaymentService:
         amount: float,
         currency: str,
         payment_method: PaymentMethod,
-        customer_info: Dict
+        customer_info: Dict,
     ) -> Dict:
         """Create a new transaction record."""
         transaction_id = self._generate_transaction_id()
@@ -101,12 +107,12 @@ class PaymentService:
             "customer": {
                 "name": customer_info.get("name", ""),
                 "email": customer_info.get("email", ""),
-                "phone": customer_info.get("phone", "")
+                "phone": customer_info.get("phone", ""),
             },
             "metadata": {},
             "created_at": datetime.now().isoformat(),
             "updated_at": datetime.now().isoformat(),
-            "history": []
+            "history": [],
         }
 
         self.transactions.append(transaction)
@@ -114,7 +120,9 @@ class PaymentService:
 
         return transaction
 
-    def initiate_mpesa_payment(self, booking_id: str, amount: float, phone: str, customer_info: Dict) -> Dict:
+    def initiate_mpesa_payment(
+        self, booking_id: str, amount: float, phone: str, customer_info: Dict
+    ) -> Dict:
         """
         Initiate M-Pesa STK Push payment (Safaricom API).
 
@@ -136,7 +144,7 @@ class PaymentService:
                 else:
                     return {
                         "success": False,
-                        "error": "Invalid phone number format. Use format: 2547XXXXXXXX"
+                        "error": "Invalid phone number format. Use format: 2547XXXXXXXX",
                     }
 
             # Create transaction record
@@ -145,7 +153,7 @@ class PaymentService:
                 amount=amount,
                 currency="KES",
                 payment_method=PaymentMethod.MPESA,
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
             # Simulate M-Pesa STK Push API call
@@ -158,14 +166,18 @@ class PaymentService:
             transaction["status"] = PaymentStatus.PROCESSING.value
             transaction["metadata"]["phone"] = phone
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "initiated",
-                "timestamp": datetime.now().isoformat(),
-                "message": f"M-Pesa payment initiated. Checkout ID: {checkout_request_id}"
-            })
+            transaction["history"].append(
+                {
+                    "action": "initiated",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": f"M-Pesa payment initiated. Checkout ID: {checkout_request_id}",
+                }
+            )
             self._save_transactions()
 
-            logger.info(f"M-Pesa payment initiated for booking {booking_id}: {checkout_request_id}")
+            logger.info(
+                f"M-Pesa payment initiated for booking {booking_id}: {checkout_request_id}"
+            )
 
             return {
                 "success": True,
@@ -178,15 +190,15 @@ class PaymentService:
                     "step1": "Check your phone for the M-Pesa prompt",
                     "step2": "Enter your M-Pesa PIN",
                     "step3": "Confirm payment amount",
-                    "step4": "Wait for confirmation SMS"
-                }
+                    "step4": "Wait for confirmation SMS",
+                },
             }
 
         except Exception as e:
             logger.error(f"M-Pesa payment initiation failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to initiate M-Pesa payment: {str(e)}"
+                "error": f"Failed to initiate M-Pesa payment: {str(e)}",
             }
 
     def check_mpesa_payment_status(self, checkout_request_id: str) -> Dict:
@@ -202,15 +214,16 @@ class PaymentService:
         try:
             # Find transaction by checkout ID
             transaction = next(
-                (t for t in self.transactions if t.get("checkout_request_id") == checkout_request_id),
-                None
+                (
+                    t
+                    for t in self.transactions
+                    if t.get("checkout_request_id") == checkout_request_id
+                ),
+                None,
             )
 
             if not transaction:
-                return {
-                    "success": False,
-                    "error": "Transaction not found"
-                }
+                return {"success": False, "error": "Transaction not found"}
 
             # Simulate M-Pesa API status check
             # In production, this would call Safaricom Daraja API
@@ -220,14 +233,18 @@ class PaymentService:
                 # Simulate successful payment after short delay
                 # In real implementation, this would poll Safaricom API
                 transaction["status"] = PaymentStatus.COMPLETED.value
-                transaction["receipt_number"] = f"WD{self.mpesa_shortcode}{datetime.now().strftime('%Y%m%d%H%M%S')[-10:]}"
+                transaction["receipt_number"] = (
+                    f"WD{self.mpesa_shortcode}{datetime.now().strftime('%Y%m%d%H%M%S')[-10:]}"
+                )
                 transaction["metadata"]["mpesa_receipt"] = transaction["receipt_number"]
                 transaction["updated_at"] = datetime.now().isoformat()
-                transaction["history"].append({
-                    "action": "completed",
-                    "timestamp": datetime.now().isoformat(),
-                    "message": f"Payment received. Receipt: {transaction['receipt_number']}"
-                })
+                transaction["history"].append(
+                    {
+                        "action": "completed",
+                        "timestamp": datetime.now().isoformat(),
+                        "message": f"Payment received. Receipt: {transaction['receipt_number']}",
+                    }
+                )
                 self._save_transactions()
 
                 return {
@@ -235,24 +252,26 @@ class PaymentService:
                     "transaction_id": transaction["id"],
                     "status": PaymentStatus.COMPLETED.value,
                     "receipt_number": transaction["receipt_number"],
-                    "message": "Payment completed successfully!"
+                    "message": "Payment completed successfully!",
                 }
 
             return {
                 "success": True,
                 "transaction_id": transaction["id"],
                 "status": transaction["status"],
-                "message": f"Payment status: {transaction['status']}"
+                "message": f"Payment status: {transaction['status']}",
             }
 
         except Exception as e:
             logger.error(f"M-Pesa status check failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to check payment status: {str(e)}"
+                "error": f"Failed to check payment status: {str(e)}",
             }
 
-    def initiate_credit_card_payment(self, booking_id: str, amount: float, card_info: Dict, customer_info: Dict) -> Dict:
+    def initiate_credit_card_payment(
+        self, booking_id: str, amount: float, card_info: Dict, customer_info: Dict
+    ) -> Dict:
         """
         Initiate credit card payment using Stripe.
 
@@ -268,10 +287,7 @@ class PaymentService:
         try:
             # Validate card information
             if not self._validate_card_info(card_info):
-                return {
-                    "success": False,
-                    "error": "Invalid card information"
-                }
+                return {"success": False, "error": "Invalid card information"}
 
             # Create transaction record
             transaction = self._create_transaction_record(
@@ -279,7 +295,7 @@ class PaymentService:
                 amount=amount,
                 currency="USD",
                 payment_method=PaymentMethod.CREDIT_CARD,
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
             # Simulate Stripe PaymentIntent creation
@@ -291,13 +307,17 @@ class PaymentService:
             transaction["client_secret"] = client_secret
             transaction["status"] = PaymentStatus.PROCESSING.value
             transaction["metadata"]["card_last_four"] = card_info.get("number", "")[-4:]
-            transaction["metadata"]["card_brand"] = self._detect_card_brand(card_info.get("number", ""))
+            transaction["metadata"]["card_brand"] = self._detect_card_brand(
+                card_info.get("number", "")
+            )
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "initiated",
-                "timestamp": datetime.now().isoformat(),
-                "message": f"Credit card payment initiated. Last 4: {transaction['metadata']['card_last_four']}"
-            })
+            transaction["history"].append(
+                {
+                    "action": "initiated",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": f"Credit card payment initiated. Last 4: {transaction['metadata']['card_last_four']}",
+                }
+            )
             self._save_transactions()
 
             logger.info(f"Credit card payment initiated for booking {booking_id}")
@@ -315,15 +335,15 @@ class PaymentService:
                 "instructions": {
                     "step1": "Card details verified",
                     "step2": "Payment authorized",
-                    "step3": "Funds captured"
-                }
+                    "step3": "Funds captured",
+                },
             }
 
         except Exception as e:
             logger.error(f"Credit card payment failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to process credit card payment: {str(e)}"
+                "error": f"Failed to process credit card payment: {str(e)}",
             }
 
     def _validate_card_info(self, card_info: Dict) -> bool:
@@ -360,7 +380,14 @@ class PaymentService:
         else:
             return "Unknown"
 
-    def initiate_paypal_payment(self, booking_id: str, amount: float, customer_info: Dict, return_url: str, cancel_url: str) -> Dict:
+    def initiate_paypal_payment(
+        self,
+        booking_id: str,
+        amount: float,
+        customer_info: Dict,
+        return_url: str,
+        cancel_url: str,
+    ) -> Dict:
         """
         Initiate PayPal payment.
 
@@ -381,7 +408,7 @@ class PaymentService:
                 amount=amount,
                 currency="USD",
                 payment_method=PaymentMethod.PAYPAL,
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
             # Simulate PayPal order creation
@@ -389,7 +416,11 @@ class PaymentService:
             paypal_order_id = f"ORDER-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
             # PayPal sandbox URLs
-            base_url = "https://www.sandbox.paypal.com" if self.paypal_mode == "sandbox" else "https://www.paypal.com"
+            base_url = (
+                "https://www.sandbox.paypal.com"
+                if self.paypal_mode == "sandbox"
+                else "https://www.paypal.com"
+            )
             checkout_url = f"{base_url}/checkoutnow?token={paypal_order_id}"
 
             transaction["paypal_order_id"] = paypal_order_id
@@ -397,11 +428,13 @@ class PaymentService:
             transaction["metadata"]["return_url"] = return_url
             transaction["metadata"]["cancel_url"] = cancel_url
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "initiated",
-                "timestamp": datetime.now().isoformat(),
-                "message": f"PayPal payment initiated. Order ID: {paypal_order_id}"
-            })
+            transaction["history"].append(
+                {
+                    "action": "initiated",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": f"PayPal payment initiated. Order ID: {paypal_order_id}",
+                }
+            )
             self._save_transactions()
 
             logger.info(f"PayPal payment initiated for booking {booking_id}")
@@ -418,15 +451,15 @@ class PaymentService:
                     "step1": "Redirecting to PayPal",
                     "step2": "Login to your PayPal account",
                     "step3": "Review and confirm payment",
-                    "step4": "Automatic return after confirmation"
-                }
+                    "step4": "Automatic return after confirmation",
+                },
             }
 
         except Exception as e:
             logger.error(f"PayPal payment initiation failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to initiate PayPal payment: {str(e)}"
+                "error": f"Failed to initiate PayPal payment: {str(e)}",
             }
 
     def execute_paypal_payment(self, paypal_order_id: str, payer_id: str) -> Dict:
@@ -443,26 +476,31 @@ class PaymentService:
         try:
             # Find transaction by PayPal order ID
             transaction = next(
-                (t for t in self.transactions if t.get("paypal_order_id") == paypal_order_id),
-                None
+                (
+                    t
+                    for t in self.transactions
+                    if t.get("paypal_order_id") == paypal_order_id
+                ),
+                None,
             )
 
             if not transaction:
-                return {
-                    "success": False,
-                    "error": "Transaction not found"
-                }
+                return {"success": False, "error": "Transaction not found"}
 
             # Update transaction as completed
             transaction["status"] = PaymentStatus.COMPLETED.value
             transaction["metadata"]["payer_id"] = payer_id
-            transaction["metadata"]["paypal_capture_id"] = f"CAPTURE-{uuid.uuid4().hex[:13].upper()}"
+            transaction["metadata"][
+                "paypal_capture_id"
+            ] = f"CAPTURE-{uuid.uuid4().hex[:13].upper()}"
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "completed",
-                "timestamp": datetime.now().isoformat(),
-                "message": f"PayPal payment completed. Payer ID: {payer_id}"
-            })
+            transaction["history"].append(
+                {
+                    "action": "completed",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": f"PayPal payment completed. Payer ID: {payer_id}",
+                }
+            )
             self._save_transactions()
 
             logger.info(f"PayPal payment completed: {paypal_order_id}")
@@ -474,17 +512,19 @@ class PaymentService:
                 "status": PaymentStatus.COMPLETED.value,
                 "amount": transaction["amount"],
                 "currency": transaction["currency"],
-                "message": "PayPal payment completed successfully!"
+                "message": "PayPal payment completed successfully!",
             }
 
         except Exception as e:
             logger.error(f"PayPal payment execution failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to execute PayPal payment: {str(e)}"
+                "error": f"Failed to execute PayPal payment: {str(e)}",
             }
 
-    def initiate_bank_transfer(self, booking_id: str, amount: float, customer_info: Dict) -> Dict:
+    def initiate_bank_transfer(
+        self, booking_id: str, amount: float, customer_info: Dict
+    ) -> Dict:
         """
         Initiate bank transfer payment.
 
@@ -503,17 +543,21 @@ class PaymentService:
                 amount=amount,
                 currency="USD",
                 payment_method=PaymentMethod.BANK_TRANSFER,
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
             transaction["status"] = PaymentStatus.PROCESSING.value
-            transaction["metadata"]["bank_reference"] = f"BT{booking_id[-6:]}{datetime.now().strftime('%Y%m%d')}"
+            transaction["metadata"][
+                "bank_reference"
+            ] = f"BT{booking_id[-6:]}{datetime.now().strftime('%Y%m%d')}"
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "initiated",
-                "timestamp": datetime.now().isoformat(),
-                "message": "Bank transfer details sent"
-            })
+            transaction["history"].append(
+                {
+                    "action": "initiated",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": "Bank transfer details sent",
+                }
+            )
             self._save_transactions()
 
             # Bank details
@@ -523,7 +567,7 @@ class PaymentService:
                 "account_number": "1001234567890",
                 "branch_code": "050",
                 "swift_code": "EQBLKENX",
-                "reference": transaction["metadata"]["bank_reference"]
+                "reference": transaction["metadata"]["bank_reference"],
             }
 
             logger.info(f"Bank transfer initiated for booking {booking_id}")
@@ -539,18 +583,25 @@ class PaymentService:
                     "step1": "Use the bank details provided",
                     "step2": f"Reference: {bank_details['reference']}",
                     "step3": "Make the transfer from your bank",
-                    "step4": "Keep the receipt for verification"
-                }
+                    "step4": "Keep the receipt for verification",
+                },
             }
 
         except Exception as e:
             logger.error(f"Bank transfer initiation failed: {e}")
             return {
                 "success": False,
-                "error": f"Failed to initiate bank transfer: {str(e)}"
+                "error": f"Failed to initiate bank transfer: {str(e)}",
             }
 
-    def process_payment(self, booking_id: str, amount: float, payment_method: str, payment_details: Dict, customer_info: Dict) -> Dict:
+    def process_payment(
+        self,
+        booking_id: str,
+        amount: float,
+        payment_method: str,
+        payment_details: Dict,
+        customer_info: Dict,
+    ) -> Dict:
         """
         Main payment processing function that routes to appropriate payment method.
 
@@ -569,7 +620,7 @@ class PaymentService:
                 booking_id=booking_id,
                 amount=amount,
                 phone=payment_details.get("phone", ""),
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
         elif payment_method == PaymentMethod.CREDIT_CARD.value:
@@ -577,7 +628,7 @@ class PaymentService:
                 booking_id=booking_id,
                 amount=amount,
                 card_info=payment_details,
-                customer_info=customer_info
+                customer_info=customer_info,
             )
 
         elif payment_method == PaymentMethod.PAYPAL.value:
@@ -586,34 +637,28 @@ class PaymentService:
                 amount=amount,
                 customer_info=customer_info,
                 return_url=payment_details.get("return_url", ""),
-                cancel_url=payment_details.get("cancel_url", "")
+                cancel_url=payment_details.get("cancel_url", ""),
             )
 
         elif payment_method == PaymentMethod.BANK_TRANSFER.value:
             return self.initiate_bank_transfer(
-                booking_id=booking_id,
-                amount=amount,
-                customer_info=customer_info
+                booking_id=booking_id, amount=amount, customer_info=customer_info
             )
 
         else:
             return {
                 "success": False,
-                "error": f"Unsupported payment method: {payment_method}"
+                "error": f"Unsupported payment method: {payment_method}",
             }
 
     def get_transaction(self, transaction_id: str) -> Optional[Dict]:
         """Retrieve a transaction by ID."""
-        return next(
-            (t for t in self.transactions if t["id"] == transaction_id),
-            None
-        )
+        return next((t for t in self.transactions if t["id"] == transaction_id), None)
 
     def get_transaction_by_booking(self, booking_id: str) -> Optional[Dict]:
         """Retrieve transaction by booking ID."""
         return next(
-            (t for t in self.transactions if t["booking_id"] == booking_id),
-            None
+            (t for t in self.transactions if t["booking_id"] == booking_id), None
         )
 
     def refund_payment(self, transaction_id: str, reason: str = "") -> Dict:
@@ -631,27 +676,23 @@ class PaymentService:
             transaction = self.get_transaction(transaction_id)
 
             if not transaction:
-                return {
-                    "success": False,
-                    "error": "Transaction not found"
-                }
+                return {"success": False, "error": "Transaction not found"}
 
             if transaction["status"] != PaymentStatus.COMPLETED.value:
-                return {
-                    "success": False,
-                    "error": "Can only refund completed payments"
-                }
+                return {"success": False, "error": "Can only refund completed payments"}
 
             # Update transaction status
             transaction["status"] = PaymentStatus.REFUNDED.value
             transaction["refund_reason"] = reason
             transaction["refunded_at"] = datetime.now().isoformat()
             transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append({
-                "action": "refunded",
-                "timestamp": datetime.now().isoformat(),
-                "message": f"Payment refunded. Reason: {reason}"
-            })
+            transaction["history"].append(
+                {
+                    "action": "refunded",
+                    "timestamp": datetime.now().isoformat(),
+                    "message": f"Payment refunded. Reason: {reason}",
+                }
+            )
             self._save_transactions()
 
             logger.info(f"Payment refunded: {transaction_id}")
@@ -660,15 +701,12 @@ class PaymentService:
                 "success": True,
                 "transaction_id": transaction_id,
                 "refund_amount": transaction["amount"],
-                "message": "Refund processed successfully!"
+                "message": "Refund processed successfully!",
             }
 
         except Exception as e:
             logger.error(f"Refund failed: {e}")
-            return {
-                "success": False,
-                "error": f"Failed to process refund: {str(e)}"
-            }
+            return {"success": False, "error": f"Failed to process refund: {str(e)}"}
 
     def get_payment_methods(self) -> Dict:
         """Get all available payment methods with details."""
@@ -682,7 +720,7 @@ class PaymentService:
                 "min_amount": 100,
                 "max_amount": 150000,
                 "processing_time": "Instant",
-                "fees": "No additional fees"
+                "fees": "No additional fees",
             },
             "credit_card": {
                 "id": "credit_card",
@@ -693,7 +731,7 @@ class PaymentService:
                 "min_amount": 5,
                 "max_amount": 10000,
                 "processing_time": "Instant",
-                "fees": "2.9% + $0.30 transaction fee"
+                "fees": "2.9% + $0.30 transaction fee",
             },
             "paypal": {
                 "id": "paypal",
@@ -704,7 +742,7 @@ class PaymentService:
                 "min_amount": 5,
                 "max_amount": 10000,
                 "processing_time": "Instant",
-                "fees": "3.5% transaction fee"
+                "fees": "3.5% transaction fee",
             },
             "bank_transfer": {
                 "id": "bank_transfer",
@@ -715,8 +753,8 @@ class PaymentService:
                 "min_amount": 50,
                 "max_amount": 100000,
                 "processing_time": "1-3 business days",
-                "fees": "Varies by bank"
-            }
+                "fees": "Varies by bank",
+            },
         }
 
 

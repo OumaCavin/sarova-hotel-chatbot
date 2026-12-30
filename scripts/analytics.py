@@ -5,18 +5,21 @@ Description: Tracks and analyzes conversation insights and user interactions.
              Integrates with SQLite database for persistent storage.
 """
 
-import os
 import json
 import logging
-from datetime import datetime, timedelta
+import os
 from collections import defaultdict
+from datetime import datetime, timedelta
+
 from flask import session
 
 logger = logging.getLogger(__name__)
 
 # Try to import database module
 try:
-    from scripts.database import save_analytics as db_save_analytics, get_analytics_summary as db_get_analytics_summary
+    from scripts.database import get_analytics_summary as db_get_analytics_summary
+    from scripts.database import save_analytics as db_save_analytics
+
     DATABASE_AVAILABLE = True
 except ImportError:
     DATABASE_AVAILABLE = False
@@ -35,7 +38,9 @@ class AnalyticsService:
         self.escalation_count = 0
         self.total_messages = 0
         self.active_users = set()
-        self.daily_stats = defaultdict(lambda: {"conversations": 0, "messages": 0, "escalations": 0})
+        self.daily_stats = defaultdict(
+            lambda: {"conversations": 0, "messages": 0, "escalations": 0}
+        )
 
         # Load existing data if available
         self._load_data()
@@ -49,7 +54,9 @@ class AnalyticsService:
                 with open(analytics_file, "r") as f:
                     data = json.load(f)
                     self.conversations = data.get("conversations", [])
-                    self.sentiment_data = defaultdict(int, data.get("sentiment_data", {}))
+                    self.sentiment_data = defaultdict(
+                        int, data.get("sentiment_data", {})
+                    )
                     self.language_data = defaultdict(int, data.get("language_data", {}))
                     self.top_queries = defaultdict(int, data.get("top_queries", {}))
                     self.escalation_count = data.get("escalation_count", 0)
@@ -68,14 +75,16 @@ class AnalyticsService:
                 "top_queries": dict(self.top_queries),
                 "escalation_count": self.escalation_count,
                 "total_messages": self.total_messages,
-                "last_updated": datetime.now().isoformat()
+                "last_updated": datetime.now().isoformat(),
             }
             with open("data/analytics.json", "w") as f:
                 json.dump(data, f, indent=2)
         except Exception as e:
             logger.error(f"Failed to save analytics: {e}")
 
-    def track_message(self, user_id, query, response, sentiment, language, response_time_ms=0):
+    def track_message(
+        self, user_id, query, response, sentiment, language, response_time_ms=0
+    ):
         """Track a conversation message."""
         self.total_messages += 1
         self.sentiment_data[sentiment] += 1
@@ -95,13 +104,15 @@ class AnalyticsService:
         self.daily_stats[today]["messages"] += 1
 
         # Add to conversations
-        self.conversations.append({
-            "user_id": user_id,
-            "query": query[:200],
-            "sentiment": sentiment,
-            "language": language,
-            "timestamp": datetime.now().isoformat()
-        })
+        self.conversations.append(
+            {
+                "user_id": user_id,
+                "query": query[:200],
+                "sentiment": sentiment,
+                "language": language,
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
 
         # Track active user
         self.active_users.add(user_id)
@@ -109,8 +120,18 @@ class AnalyticsService:
         # Save to database if available
         if DATABASE_AVAILABLE:
             try:
-                session_id = session.get('session_id', 'unknown') if session else 'unknown'
-                db_save_analytics(session_id, user_id, query, response, sentiment, language, response_time_ms)
+                session_id = (
+                    session.get("session_id", "unknown") if session else "unknown"
+                )
+                db_save_analytics(
+                    session_id,
+                    user_id,
+                    query,
+                    response,
+                    sentiment,
+                    language,
+                    response_time_ms,
+                )
             except Exception as e:
                 logger.warning(f"Failed to save analytics to database: {e}")
 
@@ -130,16 +151,18 @@ class AnalyticsService:
         last_7_days = []
         for i in range(7):
             date = (datetime.now() - timedelta(days=i)).date().isoformat()
-            last_7_days.append({
-                "date": date,
-                **self.daily_stats.get(date, {"conversations": 0, "messages": 0, "escalations": 0})
-            })
+            last_7_days.append(
+                {
+                    "date": date,
+                    **self.daily_stats.get(
+                        date, {"conversations": 0, "messages": 0, "escalations": 0}
+                    ),
+                }
+            )
 
         # Get top queries (sorted by count)
         top_queries_list = sorted(
-            self.top_queries.items(),
-            key=lambda x: x[1],
-            reverse=True
+            self.top_queries.items(), key=lambda x: x[1], reverse=True
         )[:10]
 
         # Calculate sentiment percentages
@@ -162,24 +185,28 @@ class AnalyticsService:
                 "total_messages": self.total_messages,
                 "total_escalations": self.escalation_count,
                 "active_users": len(self.active_users),
-                "avg_messages_per_conversation": round(
-                    self.total_messages / len(self.conversations), 1
-                ) if self.conversations else 0,
-                "escalation_rate": round(
-                    (self.escalation_count / self.total_messages) * 100, 1
-                ) if self.total_messages else 0
+                "avg_messages_per_conversation": (
+                    round(self.total_messages / len(self.conversations), 1)
+                    if self.conversations
+                    else 0
+                ),
+                "escalation_rate": (
+                    round((self.escalation_count / self.total_messages) * 100, 1)
+                    if self.total_messages
+                    else 0
+                ),
             },
             "sentiment_breakdown": {
                 "data": dict(self.sentiment_data),
-                "percentages": sentiment_percentages
+                "percentages": sentiment_percentages,
             },
             "language_breakdown": {
                 "data": dict(self.language_data),
-                "percentages": language_percentages
+                "percentages": language_percentages,
             },
             "top_queries": [{"query": q, "count": c} for q, c in top_queries_list],
             "daily_trends": list(reversed(last_7_days)),
-            "generated_at": datetime.now().isoformat()
+            "generated_at": datetime.now().isoformat(),
         }
 
 

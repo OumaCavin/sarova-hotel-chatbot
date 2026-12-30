@@ -5,6 +5,7 @@ Description: Uses OpenAI to extract keywords from provided text for context buil
 """
 
 import os
+
 from openai import OpenAI
 
 # Initialize OpenAI client with environment variable
@@ -36,15 +37,12 @@ def extract_keywords(text, max_keywords=20):
             messages=[
                 {
                     "role": "system",
-                    "content": "You are a keyword extraction assistant. Return only keywords, separated by commas."
+                    "content": "You are a keyword extraction assistant. Return only keywords, separated by commas.",
                 },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
+                {"role": "user", "content": prompt},
             ],
             temperature=0.5,
-            max_tokens=200
+            max_tokens=200,
         )
 
         return response.choices[0].message.content
