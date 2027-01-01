@@ -8,7 +8,49 @@ This guide covers deployment to various cloud platforms. Choose the one that bes
 
 ## Quick Deploy Options
 
-### 1. Render.com (Recommended)
+### 0. Cloudflare Workers (Primary)
+
+**Best for**: edge performance, no cold starts, and a complete deployment with the interface
+and the API served together from Cloudflare's network.
+
+**Live deployment**: https://sarova-hotel-chatbot.cavin-otieno012.workers.dev
+
+**Required repository secrets**:
+
+| Secret | Value |
+|--------|-------|
+| `CLOUDFLARE_API_TOKEN` | Token with Workers Scripts, Workers KV and Workers Tail permissions |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account id |
+
+**Deploy from GitHub Actions**
+
+A push to `main` runs `.github/workflows/deploy-cloudflare.yml`, which provisions the Workers
+KV namespace if it does not exist, publishes the Worker with the static assets and then checks
+that the live deployment is healthy.
+
+**Deploy from a workstation**
+
+```bash
+npm install --prefix worker
+export CLOUDFLARE_API_TOKEN=your_token
+export CLOUDFLARE_ACCOUNT_ID=your_account_id
+bash worker/deploy.sh
+```
+
+**Local development**
+
+```bash
+npm install --prefix worker
+npm run dev --prefix worker      # serves the Worker on http://127.0.0.1:8787
+```
+
+The Worker stores bookings, transactions, analytics and conversation history in the
+`SAROVA_KV` namespace. Without the binding it falls back to in-memory state, so local
+development and preview deployments still work.
+
+---
+
+### 1. Render.com (Recommended for the Flask service)
 
 **Best for**: Python/Flask applications, managed infrastructure, free tier available
 
@@ -28,6 +70,8 @@ This guide covers deployment to various cloud platforms. Choose the one that bes
 ---
 
 ### 2. Railway.app
+
+The Railway workflow installs the `@railway/cli` package and runs `railway up`.
 
 **Best for**: Modern deployment, GitHub integration, automatic SSL
 
@@ -159,6 +203,20 @@ Required for all deployments:
 ---
 
 ## GitHub Actions Secrets
+
+| Secret | Used by | Purpose |
+|--------|---------|---------|
+| `CLOUDFLARE_API_TOKEN` | deploy-cloudflare.yml | Cloudflare Workers and KV access |
+| `CLOUDFLARE_ACCOUNT_ID` | deploy-cloudflare.yml | Cloudflare account id |
+| `RENDER_DEPLOY_HOOK_URL` | deploy-render.yml | Triggers the Render deployment |
+| `RENDER_SERVICE_ID` | deploy-render.yml | Render service id |
+| `RENDER_API_KEY` | deploy-render.yml | Render API key |
+| `RAILWAY_TOKEN` | deploy-railway.yml | Railway API token |
+| `FLY_API_TOKEN` | deploy-fly.yml | Fly.io API token |
+| `HF_TOKEN` | deploy-huggingface.yml | Hugging Face write token |
+| `DOCKER_USERNAME` | ci.yml | Docker Hub account |
+| `DOCKER_PASSWORD` | ci.yml | Docker Hub token |
+| `OPENAI_API_KEY` | optional | Live model answers instead of the knowledge base |
 
 Add these secrets to your GitHub repository:
 

@@ -1,0 +1,51 @@
+flowchart TB
+    subgraph GitHub["GitHub"]
+        Main[("main branch")]
+        Actions["GitHub Actions<br/>lint test smoke scan"]
+        Secrets["Repository Secrets<br/>CLOUDFLARE_API_TOKEN<br/>CLOUDFLARE_ACCOUNT_ID"]
+    end
+
+    subgraph Edge["Cloudflare Edge Network"]
+        Worker["Worker<br/>sarova-hotel-chatbot<br/>serves the interface and the API"]
+        Assets["Static Assets<br/>concierge interface<br/>knowledge base"]
+        KV[("Workers KV<br/>bookings transactions<br/>conversation history")]
+        Tail["Workers Tail<br/>live log stream"]
+    end
+
+    subgraph Guest["Guest"]
+        Browser["Web Browser<br/>Chat and booking"]
+        Mobile["Mobile Browser"]
+    end
+
+    subgraph Platform["Other Deployment Targets"]
+        Render["Render<br/>Flask web service"]
+        Railway["Railway<br/>Nixpacks"]
+        Fly["Fly.io<br/>Container"]
+        Spaces["Hugging Face Spaces"]
+    end
+
+    subgraph External["External Gateways"]
+        Daraja["Safaricom Daraja<br/>M-Pesa"]
+        Card["Card processor"]
+        PayPal["PayPal"]
+        Bank["Equity Bank Kenya"]
+    end
+
+    Main --> Actions
+    Secrets --> Actions
+    Actions --> Worker
+    Actions --> Render
+    Actions --> Railway
+    Actions --> Fly
+    Actions --> Spaces
+
+    Browser --> Worker
+    Mobile --> Worker
+    Worker --> Assets
+    Worker --> KV
+    Worker --> Tail
+
+    Worker --> Daraja
+    Worker --> Card
+    Worker --> PayPal
+    Worker --> Bank

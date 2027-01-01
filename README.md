@@ -1,19 +1,24 @@
 # Sarova Hilltop Hotel - Virtual Concierge Chatbot
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=for-the-badge&logo=flask&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-0.3-2E4053?style=for-the-badge&logo=langchain&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5--Turbo-412991?style=for-the-badge&logo=openai&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Gunicorn](https://img.shields.io/badge/Gunicorn-Production-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML5](https://img.shields.io/badge/HTML5-CSS3-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-Manifest-5A0FC8?style=for-the-badge&logo=googlechrome&logoColor=white)
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/OumaCavin/sarova-hotel-chatbot/actions)
-[![Render](https://img.shields.io/badge/Deploy_to_Render-461e10?style=for-the-badge&logo=render&logoColor=white)](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
-[![Railway](https://img.shields.io/badge/Deploy_to_Railway-4B44AC?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
-[![Fly.io](https://img.shields.io/badge/Deploy_to_Fly.io-9b2cfa?style=for-the-badge&logo=fly&logoColor=white)](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot)
+An AI concierge for Sarova Hilltop Hotel in Westlands, Nairobi. It answers questions about
+rooms, dining and local attractions, takes instant bookings, handles four payment methods and
+escalates unhappy guests to a human. It runs on Cloudflare Workers at the edge, and on Render,
+Railway, Fly.io or Hugging Face Spaces as a containerised Flask service.
+
+---
+
+## Technology
+
+| | | | | | |
+|:--|:--|:--|:--|:--|:--|
+| ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white) | ![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=for-the-badge&logo=flask&logoColor=white) | ![LangChain](https://img.shields.io/badge/LangChain-0.3-2E4053?style=for-the-badge&logo=langchain&logoColor=white) | ![OpenAI](https://img.shields.io/badge/OpenAI-GPT--3.5--Turbo-1a1a1a?style=for-the-badge) | ![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57?style=for-the-badge&logo=sqlite&logoColor=white) | ![Cloudflare](https://img.shields.io/badge/Cloudflare-Workers-F6821F?style=for-the-badge&logo=cloudflare&logoColor=white) |
+| ![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) | ![HTML5](https://img.shields.io/badge/HTML5-CSS3-E34F26?style=for-the-badge&logo=html5&logoColor=white) | ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white) | ![Gunicorn](https://img.shields.io/badge/Gunicorn-Production-499848?style=for-the-badge&logo=gunicorn&logoColor=white) | ![PWA](https://img.shields.io/badge/PWA-Manifest-5A0FC8?style=for-the-badge&logo=googlechrome&logoColor=white) | [![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/OumaCavin/sarova-hotel-chatbot/actions) |
+
+## Deploy
+
+| | | | |
+|:--|:--|:--|:--|
+| [![Deploy to Cloudflare Workers](https://img.shields.io/badge/Deploy_to_Cloudflare-Workers-F6821F?style=for-the-badge&logo=cloudflare&logoColor=white)](https://github.com/OumaCavin/sarova-hotel-chatbot/actions) | [![Deploy to Render](https://img.shields.io/badge/Deploy_to_Render-461E10?style=for-the-badge&logo=render&logoColor=white)](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | [![Deploy to Railway](https://img.shields.io/badge/Deploy_to_Railway-0B7285?style=for-the-badge&logo=railway&logoColor=white)](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | [![Deploy to Fly.io](https://img.shields.io/badge/Deploy_to_Fly.io-1a3a2f?style=for-the-badge&logo=flydotio&logoColor=white)](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) |
 
 ![Nairobi Skyline](images/featured.jpg)
 *Nairobi, Kenya - Home of Sarova Hilltop Hotel*
@@ -22,15 +27,15 @@
 
 ## Live Demo
 
-**Hosted demo:** https://srvvp4768h8pj.space.mcode.io
+**Cloudflare Workers:** https://sarova-hotel-chatbot.cavin-otieno012.workers.dev
 
-The hosted build runs the full concierge experience, including instant booking with all four
-payment methods, without needing a backend account. Run it in **Demo** mode to explore the
-interface, or deploy your own instance below to connect the Flask backend.
+The edge deployment serves the complete concierge: the interface, the knowledge base answers,
+room availability, instant bookings and all four payment methods. Bookings, transactions and
+analytics are kept in Workers KV, so state survives between requests and isolates.
 
 | Deployment | URL | What you get |
 |------------|-----|--------------|
-| **Hosted static demo** | https://srvvp4768h8pj.space.mcode.io | Live now. Full UI, demo responses, no account needed |
+| **Cloudflare Workers** | https://sarova-hotel-chatbot.cavin-otieno012.workers.dev | Primary target. Full interface and API at the edge, KV backed |
 | Render | [Launch from template](https://render.com/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend with `render.yaml` and auto-deploy |
 | Railway | [Launch from template](https://railway.app/new?template=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend with Nixpacks |
 | Fly.io | [Launch from template](https://fly.io/launch?repository=https%3A%2F%2Fgithub.com%2FOumaCavin%2Fsarova-hotel-chatbot) | Flask backend in a container |
@@ -61,7 +66,35 @@ unhappy guests to a human.
 
 The application works with or without an OpenAI key. When a key is configured the answers
 come from the model; when it is not, the concierge falls back to the hotel knowledge base so
-the deployment never fails to boot.
+the deployment never fails to boot. The edge deployment always answers from the knowledge base,
+because it runs without a Python runtime.
+
+---
+
+## Design system
+
+The interface uses an African safari palette built on deep forest green and gold, with
+terracotta and sunset accents. There are no purple or violet gradients anywhere in the
+interface or in this documentation.
+
+| Token | Light | Dark | Use |
+|-------|-------|------|-----|
+| `--primary-dark` | `#1a3a2f` | `#0a1f15` | Header, concierge identity, dark surfaces |
+| `--primary-green` | `#2d5a3d` | `#1a4230` | Buttons, accents, active states |
+| `--primary-gold` | `#c9a962` | `#d4b574` | Highlights, links, the send action |
+| `--accent-terracotta` | `#c75b39` | `#d4714f` | Warm accents, escalations |
+| `--accent-sunset` | `#e07b53` | `#e8936a` | Secondary highlights |
+| `--off-white` | `#f8f6f3` | `#0d0d0d` | Page and chat background |
+| `--light-gray` | `#e8e6e3` | `#2d2d2d` | Borders and dividers |
+| `--medium-gray` | `#9a9590` | `#707070` | Secondary text |
+| `--dark-gray` | `#3d3a37` | `#e8e8e8` | Body text |
+| `--black` | `#1a1a1a` | `#ffffff` | Maximum contrast text |
+| `--sentiment-positive` | `#28a745` | `#28a745` | Positive sentiment badge |
+| `--sentiment-negative` | `#dc3545` | `#dc3545` | Negative sentiment badge |
+| `--sentiment-escalate` | `#ffc107` | `#ffc107` | Escalation badge |
+
+Gradients are limited to the gold and terracotta brand ramps and the semantic sentiment bars.
+Both themes are declared once as custom properties, so a palette change is a single edit.
 
 ---
 
@@ -72,79 +105,46 @@ GitHub renders directly.
 
 ```mermaid
 flowchart TB
-    subgraph Guest["Guest Experience"]
-        Browser["Web Browser<br/>Chat Interface"]
-        Mobile["Mobile Browser<br/>Responsive Layout"]
-        Analytics["Analytics Dashboard<br/>/analytics"]
+    subgraph Edge["Cloudflare Edge"]
+        Worker["Worker<br/>sarova-hotel-chatbot"]
+        Assets["Static Assets<br/>interface and knowledge base"]
+        KV[("Workers KV<br/>bookings, transactions, analytics")]
     end
 
-    subgraph Edge["Edge / Platform"]
-        Render["Render<br/>Python Web Service"]
-        Railway["Railway<br/>Nixpacks Build"]
-        Fly["Fly.io<br/>Container Deployment"]
-        Static["Static Hosting<br/>CDN Delivered Demo"]
+    subgraph Guest["Guest"]
+        Browser["Web Browser<br/>Chat and booking"]
+        Mobile["Mobile Browser"]
     end
 
-    subgraph App["Application Tier"]
-        Flask["Flask Application<br/>02_03_flask_app.py"]
-        Limiter["Rate Limiter<br/>Flask-Limiter"]
-        Templates["Jinja Templates<br/>templates/"]
+    subgraph Engine["Concierge Engine"]
+        Intent["Intent and language<br/>Accent insensitive matching"]
+        Retrieve["Section retrieval<br/>Weighted keyword scoring"]
+        Fallback["Knowledge base answer"]
     end
 
-    subgraph Services["Domain Services"]
-        Booking["Booking Service<br/>booking.py"]
-        Payments["Payment Service<br/>payments.py"]
-        AnalyticsSvc["Analytics Service<br/>analytics.py"]
-        Notifications["Notification Service<br/>notifications.py"]
-        Translations["Translation Service<br/>translations.py"]
-        Database["Persistence Layer<br/>database.py"]
+    subgraph Domain["Domain"]
+        Booking["Availability and bookings"]
+        Payment["Payment engine<br/>M-Pesa, card, PayPal, bank"]
+        Analytics["Metrics"]
     end
 
-    subgraph Intelligence["Intelligence"]
-        LangChain["LangChain<br/>Prompt Orchestration"]
-        OpenAI["OpenAI API<br/>gpt-3.5-turbo"]
-        KB["Hotel Knowledge Base<br/>data/Sarova-Hotel.txt"]
-    end
-
-    subgraph Gateways["External Gateways"]
-        Daraja["Safaricom Daraja<br/>M-Pesa STK Push"]
-        Stripe["Card Processing"]
-        PayPal["PayPal REST API"]
-        Equity["Equity Bank Kenya"]
-        Twilio["Twilio<br/>WhatsApp and SMS"]
-    end
-
-    Browser --> Flask
-    Mobile --> Flask
-    Analytics --> Flask
-    Flask --> Templates
-    Flask --> Limiter
-    Render --> Flask
-    Railway --> Flask
-    Fly --> Flask
-    Static --> Browser
-    Flask --> Booking
-    Flask --> Payments
-    Flask --> AnalyticsSvc
-    Flask --> Notifications
-    Flask --> Translations
-    Flask --> LangChain
-    LangChain --> OpenAI
-    LangChain --> KB
-    Booking --> Database
-    Payments --> Database
-    AnalyticsSvc --> Database
-    Payments --> Daraja
-    Payments --> Stripe
-    Payments --> PayPal
-    Payments --> Equity
-    Notifications --> Twilio
+    Browser --> Worker
+    Mobile --> Worker
+    Worker --> Assets
+    Worker --> Intent
+    Intent --> Retrieve
+    Retrieve --> Fallback
+    Worker --> Booking
+    Worker --> Payment
+    Worker --> Analytics
+    Worker --> KV
 ```
 
 ### Diagram index
 
 | Diagram | File |
 |---------|------|
+| Edge deployment | [`edge-deployment.mmd`](docs/diagrams/edge-deployment.mmd) |
 | System architecture | [`system-architecture.mmd`](docs/diagrams/system-architecture.mmd) |
 | Component breakdown | [`component-diagram.mmd`](docs/diagrams/component-diagram.mmd) |
 | Chat request sequence | [`request-sequence.mmd`](docs/diagrams/request-sequence.mmd) |
@@ -165,6 +165,7 @@ flowchart TD
     Root --> Templates["templates/"]
     Root --> Demo["demo/"]
     Root --> Static["static/"]
+    Root --> Worker["worker/"]
     Root --> Tests["tests/"]
     Root --> Workflows[".github/workflows/"]
     Root --> Docs["docs/"]
@@ -173,15 +174,18 @@ flowchart TD
     Data --> DataKb["Sarova-Hotel.txt<br/>Hotel knowledge base"]
     Scripts --> ScriptsApp["02_03_flask_app.py<br/>Web application"]
     Scripts --> ScriptsDomain["booking.py payments.py<br/>analytics.py notifications.py translations.py database.py"]
-    Scripts --> ScriptsOps["smoke_test.py<br/>build_demo.py"]
+    Scripts --> ScriptsOps["smoke_test.py feature_test.py<br/>build_demo.py"]
     Templates --> TplChat["index.html<br/>Chat interface"]
     Demo --> DemoChat["chat.html<br/>Static concierge"]
     Static --> StaticSw["sw.js<br/>Offline shell"]
+    Worker --> WorkerSrc["src/index.js<br/>Edge API"]
+    Worker --> WorkerCfg["wrangler.toml"]
     Tests --> TestChatbot["test_chatbot.py"]
     Workflows --> WfCi["ci.yml<br/>Lint test smoke build scan"]
+    Workflows --> WfCloudflare["deploy-cloudflare.yml"]
     Docs --> DocsDiagrams["diagrams/<br/>Mermaid architecture set"]
     Docs --> DocsScreenshots["screenshots/<br/>Application captures"]
-    RootFiles --> RootConfig["render.yaml railway.json fly.toml<br/>Dockerfile docker-compose.yml"]
+    RootFiles --> RootConfig["wrangler.toml render.yaml railway.json<br/>fly.toml Dockerfile docker-compose.yml"]
     RootFiles --> RootPy["pyproject.toml<br/>requirements.txt"]
 ```
 
@@ -204,6 +208,7 @@ flowchart TD
 - **WhatsApp and SMS notifications** through Twilio
 - **Analytics dashboard** tracking conversations, sentiment, languages, top queries and daily trends
 - **Multi-language support** with accent-insensitive whole-word language detection
+- **Edge deployment** on Cloudflare Workers with Workers KV for bookings, transactions and analytics
 
 ### UI/UX
 - African safari-inspired design
@@ -231,7 +236,7 @@ flowchart TD
 - Python 3.11 or newer
 - Optional: an OpenAI API key
 
-### Installation
+### Flask application
 
 ```bash
 git clone https://github.com/OumaCavin/sarova-hotel-chatbot.git
@@ -246,6 +251,18 @@ python scripts/02_03_flask_app.py
 Open http://localhost:5000. The concierge answers immediately; add `OPENAI_API_KEY` to switch
 from the knowledge base to live model responses.
 
+### Cloudflare Worker
+
+```bash
+npm install --prefix worker
+export CLOUDFLARE_API_TOKEN=your_token
+export CLOUDFLARE_ACCOUNT_ID=your_account_id
+bash worker/deploy.sh
+```
+
+The script builds the static assets, provisions the Workers KV namespace on demand and
+publishes the Worker.
+
 ### Docker
 
 ```bash
@@ -256,8 +273,6 @@ docker run -p 5000:5000 -e OPENAI_API_KEY=your_key sarova-chatbot
 ```
 
 ### Static demo only
-
-The demo folder is a self-contained build that runs without a backend:
 
 ```bash
 python scripts/build_demo.py   # assembles dist/
@@ -334,8 +349,8 @@ python scripts/build_demo.py   # assembles dist/
 ### Example
 
 ```bash
-curl -X POST http://localhost:5000/api/payments/initiate \
-  -H "Content-Type: application/json" \
+curl -X POST https://sarova-hotel-chatbot.cavin-otieno012.workers.dev/api/payments/initiate \\
+  -H "Content-Type: application/json" \\
   -d '{
     "booking_id": "BK123456",
     "amount": 45000,
@@ -361,11 +376,19 @@ pytest tests/ -v --cov=scripts --cov-report=html
 
 # Smoke test against a running instance
 python scripts/smoke_test.py --base-url http://127.0.0.1:5000
+
+# Full feature test with a written report
+python scripts/feature_test.py --base-url https://sarova-hotel-chatbot.cavin-otieno012.workers.dev \\
+    --report docs/TESTING.md
 ```
 
 The smoke test boots the application, exercises every public endpoint, creates a booking,
 starts a transaction in each of the four payment methods and reports a pass or fail for each
-check. It runs in CI on every push.
+check. The feature test goes further and covers every user facing feature, including language
+detection, sentiment, escalation, refunds and the analytics dashboard, then writes the result
+to a markdown report.
+
+The latest run is recorded in [`docs/TESTING.md`](docs/TESTING.md).
 
 ---
 
@@ -374,15 +397,16 @@ check. It runs in CI on every push.
 | Workflow | Purpose |
 |----------|---------|
 | `ci.yml` | Lint (black, isort, flake8), unit tests with coverage, application smoke test, Docker build, Trivy scan |
+| `deploy-cloudflare.yml` | Provisions the KV namespace, deploys the Worker and verifies the live service answers |
 | `deploy-render.yml` | Triggers the Render deploy hook and verifies the live service answers |
 | `deploy-railway.yml` | Uploads the project to Railway with the CLI |
 | `deploy-fly.yml` | Deploys to Fly.io with the official `flyctl` binary |
 | `deploy-huggingface.yml` | Syncs the application into a Hugging Face Space |
 
-**Render is the primary deployment target.** `render.yaml` provisions the service, its
-environment variables and the automatic deploy behaviour, so a push to `main` deploys
-without further configuration. Add `RENDER_DEPLOY_HOOK_URL` as a repository secret to let the
-workflow trigger and verify the deployment.
+**Cloudflare Workers is the primary deployment target.** A push to `main` provisions the
+Workers KV namespace if needed, publishes the Worker with the static assets and then checks
+that the live deployment is healthy. The required repository secrets are
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step instructions on each platform.
 
