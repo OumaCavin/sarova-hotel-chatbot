@@ -48,6 +48,12 @@ The Worker stores bookings, transactions, analytics and conversation history in 
 `SAROVA_KV` namespace. Without the binding it falls back to in-memory state, so local
 development and preview deployments still work.
 
+**Note on programmatic access**: Cloudflare's browser integrity check is active on the
+`workers.dev` zone and rejects a small number of automated user agents, including the
+default `Python-urllib` agent, with `403 error code 1010`. Browsers and `curl` are not
+affected. Disable the check in the Cloudflare dashboard if a client of yours is blocked, or
+send a descriptive `User-Agent` header.
+
 ---
 
 ### 1. Render.com (Recommended for the Flask service)

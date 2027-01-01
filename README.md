@@ -346,6 +346,14 @@ python scripts/build_demo.py   # assembles dist/
 | `/api/payments/booking/<id>` | GET | Payment status for a booking |
 | `/api/payments/refund` | POST | Process a refund |
 
+### Programmatic access
+
+Cloudflare's browser integrity check is active on the edge deployment and rejects a small
+number of automated user agents, including the default `Python-urllib` agent, with
+`403 error code 1010`. Browsers, `curl` and the test suites in this repository are not
+affected. If you need unrestricted programmatic access, turn the check off for the
+`workers.dev` zone in the Cloudflare dashboard, or send a descriptive `User-Agent` header.
+
 ### Example
 
 ```bash
