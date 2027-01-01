@@ -59,12 +59,14 @@ jobs:
         env:
           WORKER_URL: https://sarova-hotel-chatbot.cavin-otieno012.workers.dev
         run: |
-          for attempt in $(seq 1 12); do
+          # The edge needs a moment to publish a new version, so the check
+          # retries for several minutes before it gives up.
+          for attempt in $(seq 1 24); do
             if curl -fsS "$WORKWORK_URL/health" > /dev/null 2>&1; then
               echo "The Worker is healthy at $WORKER_URL"
               exit 0
             fi
-            echo "Waiting for the deployment (attempt ${attempt}/12)"
+            echo "Waiting for the deployment (attempt ${attempt}/24)"
             sleep 15
           done
           echo "The Worker did not become healthy in time"
