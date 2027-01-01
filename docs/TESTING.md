@@ -6,7 +6,7 @@ Sarova Hilltop Hotel virtual concierge.
 | | |
 |---|---|
 | Deployment | `https://sarova-hotel-chatbot.cavin-otieno012.workers.dev` |
-| Run at | 2027-01-01 19:48:28 UTC |
+| Run at | 2027-01-01 20:01:05 UTC |
 | Features tested | 58 |
 | Passed | 58 |
 | Failed | 0 |
@@ -22,7 +22,7 @@ python scripts/feature_test.py --base-url <deployment-url> \
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Serves Chat interface | 200, 102765 bytes |
+| Pass | Serves Chat interface | 200, 103372 bytes |
 | Pass | Serves Analytics dashboard | 200, 28179 bytes |
 | Pass | Serves Progressive web app manifest | 200, 885 bytes |
 | Pass | Serves Offline service worker | 200, 1156 bytes |
@@ -79,7 +79,7 @@ python scripts/feature_test.py --base-url <deployment-url> \
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Creates a booking | 201 id=BK20270101194823EGLQ |
+| Pass | Creates a booking | 201 id=BK202701012000579D8W |
 | Pass | Fetches a booking by id | matched |
 | Pass | Cancels a booking | matched |
 | Pass | Refuses to cancel twice | 400 |
@@ -93,10 +93,10 @@ python scripts/feature_test.py --base-url <deployment-url> \
 |---|---|---|
 | Pass | Lists the four payment methods | matched |
 | Pass | Rejects an unsupported payment method | 400 |
-| Pass | Initiates a mpesa payment | 200 txn=TXN1798832905525A92TMV |
-| Pass | Initiates a credit_card payment | 200 txn=TXN1798832905772A83TSP |
-| Pass | Initiates a paypal payment | 200 txn=TXN1798832906043OPQECB |
-| Pass | Initiates a bank_transfer payment | 200 txn=TXN17988329063416R1FD5 |
+| Pass | Initiates a mpesa payment | 200 txn=TXN1798833659042NJZU72 |
+| Pass | Initiates a credit_card payment | 200 txn=TXN1798833659304JLYACZ |
+| Pass | Initiates a paypal payment | 200 txn=TXN17988336595761VSY5O |
+| Pass | Initiates a bank_transfer payment | 200 txn=TXN17988336598391H85AB |
 | Pass | Rejects an invalid M-Pesa phone number | 400 |
 | Pass | Rejects invalid card details | 400 |
 | Pass | Requires a checkout request id for the M-Pesa status | 400 |
@@ -112,11 +112,11 @@ python scripts/feature_test.py --base-url <deployment-url> \
 | Result | Feature | Detail |
 |---|---|---|
 | Pass | Returns the dashboard metrics | matched |
-| Pass | Counts the conversations it served | total_conversations=15 |
+| Pass | Counts the conversations it served | total_conversations=37 |
 
 ## Upload
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798832908411_inquiry.pdf","mess |
+| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798833664822_inquiry.pdf","mess |
 | Pass | Rejects a disallowed file type | 400 |
