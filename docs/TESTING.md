@@ -6,7 +6,7 @@ Sarova Hilltop Hotel virtual concierge.
 | | |
 |---|---|
 | Deployment | `https://sarova-hotel-chatbot.cavin-otieno012.workers.dev` |
-| Run at | 2027-01-01 20:01:05 UTC |
+| Run at | 2027-01-01 20:02:26 UTC |
 | Features tested | 58 |
 | Passed | 58 |
 | Failed | 0 |
@@ -79,7 +79,7 @@ python scripts/feature_test.py --base-url <deployment-url> \
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Creates a booking | 201 id=BK202701012000579D8W |
+| Pass | Creates a booking | 201 id=BK20270101200216VFZA |
 | Pass | Fetches a booking by id | matched |
 | Pass | Cancels a booking | matched |
 | Pass | Refuses to cancel twice | 400 |
@@ -93,10 +93,10 @@ python scripts/feature_test.py --base-url <deployment-url> \
 |---|---|---|
 | Pass | Lists the four payment methods | matched |
 | Pass | Rejects an unsupported payment method | 400 |
-| Pass | Initiates a mpesa payment | 200 txn=TXN1798833659042NJZU72 |
-| Pass | Initiates a credit_card payment | 200 txn=TXN1798833659304JLYACZ |
-| Pass | Initiates a paypal payment | 200 txn=TXN17988336595761VSY5O |
-| Pass | Initiates a bank_transfer payment | 200 txn=TXN17988336598391H85AB |
+| Pass | Initiates a mpesa payment | 200 txn=TXN1798833738055RVNO8F |
+| Pass | Initiates a credit_card payment | 200 txn=TXN1798833738312YCB5GH |
+| Pass | Initiates a paypal payment | 200 txn=TXN1798833738712A3UHRZ |
+| Pass | Initiates a bank_transfer payment | 200 txn=TXN17988337389830ZZ8NI |
 | Pass | Rejects an invalid M-Pesa phone number | 400 |
 | Pass | Rejects invalid card details | 400 |
 | Pass | Requires a checkout request id for the M-Pesa status | 400 |
@@ -112,11 +112,11 @@ python scripts/feature_test.py --base-url <deployment-url> \
 | Result | Feature | Detail |
 |---|---|---|
 | Pass | Returns the dashboard metrics | matched |
-| Pass | Counts the conversations it served | total_conversations=37 |
+| Pass | Counts the conversations it served | total_conversations=52 |
 
 ## Upload
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798833664822_inquiry.pdf","mess |
+| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798833745886_inquiry.pdf","mess |
 | Pass | Rejects a disallowed file type | 400 |
