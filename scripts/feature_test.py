@@ -21,6 +21,11 @@ from datetime import datetime, timedelta
 RESULTS = []
 STATE = {}
 
+USER_AGENT = (
+    "Mozilla/5.0 (compatible; SarovaConciergeTest/1.0; "
+    "+https://github.com/OumaCavin/sarova-hotel-chatbot)"
+)
+
 
 def request(base, method, path, payload=None, raw=None, content_type=None):
     """Perform a request and return (status, body)."""
@@ -31,6 +36,9 @@ def request(base, method, path, payload=None, raw=None, content_type=None):
         else (json.dumps(payload).encode("utf-8") if payload is not None else None)
     )
     req = urllib.request.Request(url, data=data, method=method)
+    # Cloudflare's browser integrity check rejects the default Python user
+    # agent, so the suite identifies itself with a descriptive agent instead.
+    req.add_header("User-Agent", USER_AGENT)
     if content_type:
         req.add_header("Content-Type", content_type)
     elif data is not None:

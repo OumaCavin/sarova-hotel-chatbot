@@ -35,12 +35,20 @@ INSTANT_CHECK_OUT = (datetime.now() + timedelta(days=OFFSET_DAYS + 7)).strftime(
 
 results = []
 
+USER_AGENT = (
+    "Mozilla/5.0 (compatible; SarovaConciergeTest/1.0; "
+    "+https://github.com/OumaCavin/sarova-hotel-chatbot)"
+)
+
 
 def call(base_url, method, path, payload=None):
     """Perform an HTTP request and return (status_code, body)."""
     url = base_url.rstrip("/") + path
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(url, data=data, method=method)
+    # Cloudflare's browser integrity check rejects the default Python user
+    # agent, so the suite identifies itself with a descriptive agent instead.
+    request.add_header("User-Agent", USER_AGENT)
     if data:
         request.add_header("Content-Type", "application/json")
     try:
