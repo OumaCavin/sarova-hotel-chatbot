@@ -1769,11 +1769,21 @@
         let selectedFile = null;
         let isOnline = navigator.onLine;
         let conversationHistory = [];
-        let isLiveMode = false;
+        let isLiveMode = true;
         let isFAQMode = false;
 
         // Initialize theme on load
         initTheme();
+
+        // The concierge is served together with its API on every deployment,
+        // so the interface starts in live mode. The offline response is still
+        // used when the network is unavailable.
+        const modeSwitch = document.getElementById('mode-switch');
+        const demoIndicator = document.getElementById('mode-indicator');
+        const liveIndicator = document.getElementById('live-indicator');
+        if (modeSwitch) modeSwitch.classList.add('live');
+        if (demoIndicator) demoIndicator.style.display = 'none';
+        if (liveIndicator) liveIndicator.style.display = 'flex';
 
         // Mode Toggle Function
         function toggleMode() {
