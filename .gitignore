@@ -25,6 +25,11 @@ dist/
 build/
 *.egg-info/
 
+# Cloudflare
+worker/node_modules/
+wrangler.deploy.toml
+.wrangler/
+
 # OS
 .DS_Store
 Thumbs.db

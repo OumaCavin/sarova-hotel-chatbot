@@ -1,0 +1,17 @@
+{
+  "name": "sarova-hotel-chatbot-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker that serves the Sarova Hilltop Hotel virtual concierge and its API",
+  "author": "Cavin Otieno",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

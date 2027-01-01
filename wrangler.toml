@@ -1,0 +1,19 @@
+# Sarova Hilltop Hotel Chatbot - Cloudflare Workers Configuration
+# Author: Cavin Otieno
+# https://developers.cloudflare.com/workers/static-assets/
+#
+# The Worker serves the static concierge interface and the whole public API.
+# The knowledge base and the interface are published as static assets, and
+# bookings, transactions and analytics are kept in Workers KV.
+
+name = "sarova-hotel-chatbot"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[observability]
+enabled = true

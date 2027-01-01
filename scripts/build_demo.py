@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = PROJECT_ROOT / "demo"
 STATIC_DIR = PROJECT_ROOT / "static"
 IMAGES_DIR = PROJECT_ROOT / "images"
+DATA_DIR = PROJECT_ROOT / "data"
 DIST_DIR = PROJECT_ROOT / "dist"
 
 # Files copied verbatim into the published site.
@@ -49,6 +50,15 @@ def main():
         (DIST_DIR / "images").mkdir(exist_ok=True)
         shutil.copy2(IMAGES_DIR / "featured.jpg", DIST_DIR / "images" / "featured.jpg")
         copied.append("images/featured.jpg")
+
+    # The knowledge base travels with the assets so the edge Worker can read
+    # it without a separate deployment step.
+    if (DATA_DIR / "Sarova-Hotel.txt").exists():
+        (DIST_DIR / "data").mkdir(exist_ok=True)
+        shutil.copy2(
+            DATA_DIR / "Sarova-Hotel.txt", DIST_DIR / "data" / "Sarova-Hotel.txt"
+        )
+        copied.append("data/Sarova-Hotel.txt")
 
     print("Built static demo in %s" % DIST_DIR)
     for item in sorted(copied):
