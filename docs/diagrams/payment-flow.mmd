@@ -1,37 +1,38 @@
 flowchart TD
-    Request([Payment initiation request]) --> Validate{Amount and method valid?}
+    Request([Payment initiation request]) --> Validate{Method supported?}
     Validate -->|No| Reject[Return an error response]
-    Validate -->|Yes| Route[Route to the method handler]
-    Route --> Mpesa[M-Pesa STK Push]
-    Route --> Card[Card authorisation]
-    Route --> Paypal[PayPal order creation]
+    Validate -->|Yes| Credentials{Credentials present?}
+    Credentials -->|No| Simulate[Return a labelled simulation<br/>live false]
+    Credentials -->|Yes| Route[Route to the provider handler]
+
+    Route --> Mpesa[M-Pesa Daraja STK Push]
+    Route --> Card[Stripe Checkout Session]
+    Route --> Paypal[PayPal Order]
     Route --> Bank[Bank transfer instructions]
 
-    Mpesa --> MpesaCheck{Phone number format valid?}
-    MpesaCheck -->|No| Reject
-    MpesaCheck -->|Yes| Daraja[Call Safaricom Daraja]
-    Daraja --> MpesaState{Provider response}
-    MpesaState -->|Accepted| MpesaPending[Transaction pending<br/>STK push sent to guest]
-    MpesaState -->|Rejected| Reject
+    Mpesa --> MpesaToken[Request an OAuth token]
+    MpesaToken --> MpesaPush[Send the STK push]
+    MpesaPush --> MpesaState{Push accepted?}
+    MpesaState -->|Yes| MpesaPending[Transaction processing<br/>The guest confirms on the phone]
+    MpesaState -->|No| Reject
 
-    Card --> CardCheck{Card details valid?}
-    CardCheck -->|No| Reject
-    CardCheck -->|Yes| CardAuth[Authorise with the processor]
-    CardAuth --> CardState{Authorisation}
-    CardState -->|Approved| Completed[Transaction completed]
-    CardState -->|Declined| Reject
+    Card --> CardSession[Create a hosted checkout session]
+    CardSession --> CardPending[Transaction pending<br/>The guest pays on Stripe]
+    CardPending --> CardDone{Session completed?}
 
-    Paypal --> PaypalOrder[Create a PayPal order]
-    PaypalOrder --> PaypalPending[Transaction pending<br/>Awaiting payer approval]
-    PaypalPending --> PaypalExecute[Payer approves]
-    PaypalExecute --> Completed
+    Paypal --> PaypalToken[Request an OAuth token]
+    PaypalToken --> PaypalOrder[Create the order]
+    PaypalOrder --> PaypalPending[Transaction pending<br/>The guest approves]
+    PaypalPending --> PaypalDone{Order captured?}
 
-    Bank --> BankPending[Transaction pending<br/>Manual transfer]
-    BankPending --> BankConfirm[Confirm on receipt of funds]
-    BankConfirm --> Completed
+    Bank --> BankPending[Transaction pending<br/>The guest transfers the funds]
+    BankPending --> BankDone{Transfer confirmed?}
 
     MpesaPending --> Persist[Persist the transaction]
-    Completed --> Persist
-    Persist --> Respond[Return transaction id and instructions]
+    CardDone --> Persist
+    PaypalDone --> Persist
+    BankDone --> Persist
+    Persist --> Respond[Return the transaction id<br/>and the guest instructions]
     Respond --> End([Response to the guest])
     Reject --> End
+    Simulate --> End

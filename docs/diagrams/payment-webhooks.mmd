@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph Guest["Guest"]
+        Pay[("Pay by card, PayPal, M-Pesa or bank transfer")]
+    end
+
+    subgraph App["Sarova Concierge"]
+        Request["Payment request"]
+        Provider["Payment provider layer"]
+        Transaction[("Transaction record")]
+        Booking[("Booking record")]
+    end
+
+    subgraph Providers["Payment Providers"]
+        Daraja["Safaricom Daraja<br/>STK Push"]
+        Stripe["Stripe<br/>Checkout Session"]
+        PayPal["PayPal<br/>Orders"]
+        Bank["Bank transfer<br/>Reconciliation"]
+    end
+
+    subgraph Callbacks["Provider callbacks"]
+        HookMpesa["Webhook<br/>M-Pesa"]
+        HookStripe["Webhook<br/>Stripe"]
+        HookPaypal["Webhook<br/>PayPal"]
+        HookBank["Webhook<br/>Bank"]
+    end
+
+    subgraph Verify["Verification"]
+        Signature["Signature check<br/>HMAC, API confirmation or shared secret"]
+        Match["Match the provider reference<br/>against the transaction"]
+    end
+
+    Pay --> Request
+    Request --> Provider
+    Provider --> Daraja
+    Provider --> Stripe
+    Provider --> PayPal
+    Provider --> Bank
+    Provider --> Transaction
+
+    Daraja -->|Phone prompt| Pay
+    Stripe -->|Hosted payment page| Pay
+    PayPal -->|Approval page| Pay
+
+    Daraja --> HookMpesa
+    Stripe --> HookStripe
+    PayPal --> HookPaypal
+    Bank --> HookBank
+
+    HookMpesa --> Signature
+    HookStripe --> Signature
+    HookPaypal --> Signature
+    HookBank --> Signature
+    Signature --> Match
+    Match --> Transaction
+    Match --> Booking
+    Booking -->|Reservation confirmed| Pay

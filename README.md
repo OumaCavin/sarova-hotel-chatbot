@@ -150,6 +150,7 @@ flowchart TB
 | Chat request sequence | [`request-sequence.mmd`](docs/diagrams/request-sequence.mmd) |
 | Booking flow | [`booking-flow.mmd`](docs/diagrams/booking-flow.mmd) |
 | Payment flow | [`payment-flow.mmd`](docs/diagrams/payment-flow.mmd) |
+| Payment webhooks | [`payment-webhooks.mmd`](docs/diagrams/payment-webhooks.mmd) |
 | CI/CD pipeline | [`ci-cd-pipeline.mmd`](docs/diagrams/ci-cd-pipeline.mmd) |
 | Deployment topology | [`deployment-topology.mmd`](docs/diagrams/deployment-topology.mmd) |
 | Data model | [`data-model.mmd`](docs/diagrams/data-model.mmd) |
@@ -205,6 +206,7 @@ flowchart TD
 ### Advanced
 - **Instant booking** with room selection, availability checks and confirmation codes
 - **Payment system** with 4 methods: M-Pesa, Credit Card, PayPal, Bank Transfer
+- **Real provider integrations**: Safaricom Daraja STK Push, Stripe Checkout, PayPal Orders and bank transfer reconciliation, each with a signed webhook
 - **WhatsApp and SMS notifications** through Twilio
 - **Analytics dashboard** tracking conversations, sentiment, languages, top queries and daily trends
 - **Multi-language support** with accent-insensitive whole-word language detection
@@ -304,6 +306,47 @@ python scripts/build_demo.py   # assembles dist/
 | `PAYPAL_CLIENT_ID` | PayPal client ID | No |
 | `PAYPAL_CLIENT_SECRET` | PayPal client secret | No |
 | `PAYPAL_MODE` | `sandbox` or `live` (default `sandbox`) | No |
+
+### Payment provider credentials
+
+The payment methods call the real providers whenever the credentials are
+present. Without them each method returns a clearly labelled simulation, so a
+fresh clone still demonstrates the whole booking flow.
+
+| Method | Credentials | Webhook path |
+|--------|-------------|--------------|
+| M-Pesa | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_URL` | `/api/payments/webhook/mpesa` |
+| Card | `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` | `/api/payments/webhook/stripe` |
+| PayPal | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_MODE` | `/api/payments/webhook/paypal` |
+| Bank | `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_WEBHOOK_SECRET` | `/api/payments/webhook/bank` |
+
+Card details are entered on a Stripe hosted page, so no card data ever reaches
+this application and the deployment stays outside PCI-DSS scope.
+
+The complete list, where each value comes from and where it has to be set is in
+[docs/SECRETS.md](docs/SECRETS.md). The provider design is in
+[docs/PAYMENTS.md](docs/PAYMENTS.md).
+
+---
+
+### Analytics dashboard
+
+Access conversation insights at `/analytics`:
+
+- Cloudflare Workers: https://sarova-hotel-chatbot.cavin-otieno012.workers.dev/analytics
+- Flask deployment: `https://<your-domain>/analytics`
+
+The chat header carries an analytics button that opens the same page, and the
+raw metrics are available as JSON at `/analytics/data`.
+
+- Total conversations and messages
+- Sentiment breakdown
+- Language distribution
+- Top queries
+- Daily trends over the last seven days
+
+The dashboard is a public page with no login. Restrict it with a Cloudflare
+Access policy or a platform access rule before you use it with real guest data.
 
 ---
 
