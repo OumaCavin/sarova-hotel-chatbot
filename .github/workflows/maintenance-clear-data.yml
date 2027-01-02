@@ -1,11 +1,14 @@
 # Sarova Hilltop Hotel Chatbot - Maintenance
 # Author: Cavin Otieno
 #
-# Removes the bookings, transactions and analytics that a test run left in the
-# Workers KV namespace. The concierge keeps room inventory for every room type
-# and a long series of test bookings would slowly fill it up.
+# Removes stored records from the Workers KV namespace. The concierge keeps a
+# room inventory for every room type, so a long series of test bookings would
+# slowly fill it up and block real guests.
 #
-# Run it from the Actions tab with the confirm field set to clear.
+# The Cloudflare KV REST API is used directly because the command line tool
+# has no machine readable listing.
+#
+# Run it from the Actions tab. The confirm field must read clear.
 
 name: Maintenance - Clear the stored data
 
@@ -16,6 +19,10 @@ on:
         description: 'Type clear to confirm that the stored data may be removed'
         required: true
         default: ''
+      prefixes:
+        description: 'Space separated key prefixes to remove, for example "booking: txn:"'
+        required: false
+        default: 'booking: txn:'
 
 permissions:
   contents: read
@@ -54,26 +61,33 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NAMESPACE_ID: ${{ env.NAMESPACE_ID }}
+          PREFIXES: ${{ inputs.prefixes }}
         run: |
-          for prefix in booking: txn: analytics: history:; do
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces/$NAMESPACE_ID"
+          for prefix in $PREFIXES; do
             echo "Removing the $prefix keys"
-            npx wrangler kv key list --namespace-id "$NAMESPACE_ID" --prefix "$prefix" --json > keys.json 2>/dev/null || echo '[]' > keys.json
-            node -e '
-              const fs = require("fs");
-              let parsed = [];
-              try {
-                parsed = JSON.parse(fs.readFileSync("keys.json", "utf8") || "[]");
-              } catch (err) {
-                parsed = [];
-              }
-              if (!Array.isArray(parsed)) parsed = parsed.result || [];
-              for (const item of parsed) {
-                console.log(typeof item === "string" ? item : item.name);
-              }
-            ' | while read -r name; do
-              if [ -n "$name" ]; then
-                npx wrangler kv key delete "$name" --namespace-id "$NAMESPACE_ID" --remote
+            while :; do
+              names=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                "$base/keys?prefix=$prefix&per_page=100" \
+                | node -e '
+                  let raw = "";
+                  process.stdin.on("data", (chunk) => (raw += chunk));
+                  process.stdin.on("end", () => {
+                    let payload = {};
+                    try { payload = JSON.parse(raw || "{}"); } catch (err) { payload = {}; }
+                    for (const item of payload.result || []) console.log(item.name);
+                  });
+                ')
+              if [ -z "$names" ]; then
+                break
               fi
+              echo "$names" | while read -r name; do
+                [ -n "$name" ] || continue
+                encoded=$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$name")
+                curl -sS -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                  "$base/values/$encoded" > /dev/null
+                echo "  deleted $name"
+              done
             done
           done
           echo "The stored records were removed"
