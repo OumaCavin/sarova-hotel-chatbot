@@ -98,6 +98,18 @@ def contains(*needles):
     return _validator
 
 
+def has_keys(*keys):
+    """Build a validator that asserts the required top level keys exist."""
+
+    def _validator(obj):
+        missing = [key for key in keys if key not in obj]
+        if missing:
+            return False, "missing %s" % missing
+        return True, ""
+
+    return _validator
+
+
 def section(title):
     print("\n%s" % title)
 
@@ -478,7 +490,21 @@ def run(base, report_path):
         )
 
     check(
-        "Rejects an invalid M-Pesa phone number",
+        "Rejects a phone number in the wrong format",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/initiate",
+        {
+            "booking_id": booking_id or "BK-TEST",
+            "amount": 45000,
+            "payment_method": "mpesa",
+            "payment_details": {"phone": "12345"},
+        },
+        expect=400,
+    )
+    check(
+        "Accepts a local phone number and normalises it",
         "Payments",
         base,
         "POST",
@@ -489,10 +515,10 @@ def run(base, report_path):
             "payment_method": "mpesa",
             "payment_details": {"phone": "0712345678"},
         },
-        expect=400,
+        expect=200,
     )
     check(
-        "Rejects invalid card details",
+        "Takes card details on the provider page, not on ours",
         "Payments",
         base,
         "POST",
@@ -501,9 +527,8 @@ def run(base, report_path):
             "booking_id": booking_id or "BK-TEST",
             "amount": 45000,
             "payment_method": "credit_card",
-            "payment_details": {"number": "12", "expiry": "bad", "cvv": "x"},
         },
-        expect=400,
+        expect=200,
     )
 
     check(
@@ -569,6 +594,71 @@ def run(base, report_path):
         base,
         "GET",
         "/api/payments/booking/%s" % (booking_id or "BK-TEST"),
+    )
+
+    section("PAYMENT PROVIDERS AND WEBHOOKS")
+    check(
+        "Reports the provider and whether it was live",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/initiate",
+        {
+            "booking_id": booking_id or "BK-TEST",
+            "amount": 45000,
+            "payment_method": "mpesa",
+            "payment_details": {"phone": "254712345678"},
+            "customer_info": {
+                "name": "Cavin Otieno",
+                "email": "cavin.otieno012@gmail.com",
+            },
+        },
+        validate=has_keys("provider", "live", "transaction_id"),
+    )
+    check(
+        "Rejects an unverified M-Pesa callback",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/webhook/mpesa",
+        {"ResultCode": 0, "CheckoutRequestID": "ws_CO_unknown"},
+        expect=400,
+    )
+    check(
+        "Rejects an unverified Stripe callback",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/webhook/stripe",
+        {"type": "checkout.session.completed"},
+        expect=400,
+    )
+    check(
+        "Rejects an unverified PayPal callback",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/webhook/paypal",
+        {"event_type": "CHECKOUT.ORDER.APPROVED"},
+        expect=400,
+    )
+    check(
+        "Rejects a bank callback without the shared secret",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/webhook/bank",
+        {"reference": "SAROVA-1", "status": "completed"},
+        expect=400,
+    )
+    check(
+        "Rejects a callback for an unknown provider",
+        "Payments",
+        base,
+        "POST",
+        "/api/payments/webhook/carrier_pigeon",
+        {"status": "completed"},
+        expect=404,
     )
 
     section("ANALYTICS")
