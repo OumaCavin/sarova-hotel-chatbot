@@ -1,0 +1,79 @@
+# Sarova Hilltop Hotel Chatbot - Maintenance
+# Author: Cavin Otieno
+#
+# Removes the bookings, transactions and analytics that a test run left in the
+# Workers KV namespace. The concierge keeps room inventory for every room type
+# and a long series of test bookings would slowly fill it up.
+#
+# Run it from the Actions tab with the confirm field set to clear.
+
+name: Maintenance - Clear the stored data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type clear to confirm that the stored data may be removed'
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  clear:
+    name: Clear the stored records
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci --prefix worker
+
+      - name: Confirm and resolve the KV namespace
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "clear" ]; then
+            echo "Type clear in the confirm field to run this workflow."
+            exit 1
+          fi
+          echo "NAMESPACE_ID=$(node worker/ensure-namespace.mjs sarova-concierge | tail -n 1)" >> "$GITHUB_ENV"
+
+      - name: Delete the stored records
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NAMESPACE_ID: ${{ env.NAMESPACE_ID }}
+        run: |
+          for prefix in booking: txn: analytics: history:; do
+            echo "Removing the $prefix keys"
+            npx wrangler kv key list --namespace-id "$NAMESPACE_ID" --prefix "$prefix" --json > keys.json 2>/dev/null || echo '[]' > keys.json
+            node -e '
+              const fs = require("fs");
+              let parsed = [];
+              try {
+                parsed = JSON.parse(fs.readFileSync("keys.json", "utf8") || "[]");
+              } catch (err) {
+                parsed = [];
+              }
+              if (!Array.isArray(parsed)) parsed = parsed.result || [];
+              for (const item of parsed) {
+                console.log(typeof item === "string" ? item : item.name);
+              }
+            ' | while read -r name; do
+              if [ -n "$name" ]; then
+                npx wrangler kv key delete "$name" --namespace-id "$NAMESPACE_ID" --remote
+              fi
+            done
+          done
+          echo "The stored records were removed"

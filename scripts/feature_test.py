@@ -13,6 +13,7 @@ Usage:
 
 import argparse
 import json
+import random
 import sys
 import urllib.error
 import urllib.request
@@ -116,10 +117,13 @@ def section(title):
 
 def run(base, report_path):
     today = datetime.now()
-    check_in = (today + timedelta(days=120)).strftime("%Y-%m-%d")
-    check_out = (today + timedelta(days=123)).strftime("%Y-%m-%d")
-    instant_in = (today + timedelta(days=126)).strftime("%Y-%m-%d")
-    instant_out = (today + timedelta(days=128)).strftime("%Y-%m-%d")
+    # Every run uses its own window so repeated runs never compete for the
+    # same room inventory.
+    offset = random.randint(120, 400)
+    check_in = (today + timedelta(days=offset)).strftime("%Y-%m-%d")
+    check_out = (today + timedelta(days=offset + 3)).strftime("%Y-%m-%d")
+    instant_in = (today + timedelta(days=offset + 6)).strftime("%Y-%m-%d")
+    instant_out = (today + timedelta(days=offset + 8)).strftime("%Y-%m-%d")
 
     section("STATIC ASSETS")
     for path, label in (
@@ -425,6 +429,35 @@ def run(base, report_path):
         },
         expect=201,
     )
+    # The reservation is released again so a test run never holds inventory
+    # that a real guest could have booked.
+    instant_body = request(
+        base,
+        "POST",
+        "/api/bookings/instant",
+        {
+            "guest_name": "Cavin Otieno",
+            "email": "cavin.otieno012@gmail.com",
+            "phone": "+254712345678",
+            "check_in": instant_in,
+            "check_out": instant_out,
+            "room_type": "deluxe",
+            "payment_method": "mpesa",
+            "payment_details": {"phone": "254712345678"},
+        },
+    )[1]
+    try:
+        instant = json.loads(instant_body).get("booking", {})
+        instant_id = instant.get("booking_id") or instant.get("id")
+        if instant_id:
+            request(
+                base,
+                "POST",
+                "/api/bookings/%s/cancel" % instant_id,
+                {"email": "cavin.otieno012@gmail.com"},
+            )
+    except Exception:  # noqa: BLE001
+        pass
 
     section("PAYMENTS")
     check(
