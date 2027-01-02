@@ -242,7 +242,7 @@ flowchart TD
 
 | Guide | Covers |
 |-------|---------|
-| [docs/SETUP.md](docs/SETUP.md) | Turning on real payments, step by step, from creating the accounts to verifying a live transaction |
+| [docs/SETUP.md](docs/SETUP.md) | Turning on real payments and notifications, step by step, from creating the accounts to verifying a live transaction |
 | [docs/SECRETS.md](docs/SECRETS.md) | Every credential, where it goes and which dashboard it comes from |
 | [docs/PAYMENTS.md](docs/PAYMENTS.md) | How the four providers work and how the webhooks are verified |
 

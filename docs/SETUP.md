@@ -129,7 +129,30 @@ credentials to be accepted.
    with the header `X-Webhook-Secret` and a body of `reference`, `status` and an
    optional `receipt_number`.
 
-## Step 7 - Put the credentials in the runtime
+## Step 7 - Twilio for WhatsApp and SMS notifications (optional)
+
+The booking confirmation is sent through Twilio when it is configured. The
+booking itself works without it, it just does not send a message.
+
+1. Sign in at https://console.twilio.com and create an account.
+2. Open **Phone Numbers** and buy a number that can send SMS. The number is
+   written with the country code, for example `+254...`.
+3. For WhatsApp, either use a dedicated WhatsApp sender or join the sandbox
+   from the number you send from.
+4. Copy the **Account SID** and the **Auth Token** from the console.
+5. Set the senders:
+
+   | Variable | Value |
+   |----------|-------|
+   | `TWILIO_ACCOUNT_SID` | The account identifier |
+   | `TWILIO_AUTH_TOKEN` | The account token |
+   | `TWILIO_WHATSAPP_FROM` | The WhatsApp sender, for example `whatsapp:+14155238886` |
+   | `TWILIO_SMS_FROM` | The SMS sender, for example `+254...` |
+
+The hotel contact number that guests see is set separately with
+`HOTEL_PHONE`, which defaults to `+254 708 101 604`.
+
+## Step 8 - Put the credentials in the runtime
 
 For the Cloudflare Workers deployment:
 
@@ -162,7 +185,7 @@ the workflow from the Actions tab.
 For the Flask deployments set the same variable names in the environment of
 your Render service, Railway project or Fly.io application.
 
-## Step 8 - Verify a payment end to end
+## Step 9 - Verify a payment end to end
 
 Start the payment:
 
@@ -202,7 +225,7 @@ cd worker
 npx wrangler tail --format pretty
 ```
 
-## Step 9 - Move from sandbox to live
+## Step 10 - Move from sandbox to live
 
 | Provider | Sandbox | Live |
 |----------|---------|------|
@@ -215,7 +238,7 @@ The webhook URLs stay the same as long as the Worker address does not change.
 Take the credentials from the live dashboards rather than reusing the sandbox
 ones, and never test a live payment with a sandbox credential.
 
-## Step 10 - When something does not arrive
+## Step 11 - When something does not arrive
 
 **The guest never sees the M-Pesa prompt.**
 Check the phone number is the Daraja sandbox test MSISDN, that the shortcode
@@ -265,3 +288,4 @@ workflow again.
 | The transaction reaches `completed` after the callback | |
 | The booking is marked as paid | |
 | Live credentials prepared for the launch | |
+| Twilio account, number and senders set for WhatsApp and SMS (optional) | |
