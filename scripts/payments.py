@@ -2,17 +2,21 @@
 Payment Processing Module for Hotel Chatbot
 Author: Cavin Otieno
 Description: Handles all payment methods including M-Pesa, Credit Card, and PayPal.
-             Provides seamless payment processing for hotel bookings.
+             The provider calls are delegated to the integrations in
+             scripts/providers, which fall back to a labelled simulation when
+             no credentials are configured.
 """
 
 import hashlib
 import logging
 import os
-import time
 import uuid
 from datetime import datetime
 from enum import Enum
-from typing import Dict, Optional
+from typing import Any, Dict, Mapping, Optional, Tuple
+
+from scripts.providers import PROVIDER_NAMES, get_provider
+from scripts.providers.base import PaymentRequest, ProviderResult
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +124,106 @@ class PaymentService:
 
         return transaction
 
+    def _run_provider(
+        self,
+        payment_method: str,
+        request: PaymentRequest,
+        currency: str,
+        extra_metadata: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[ProviderResult, Dict]:
+        """
+        Run a provider and record the outcome on the transaction.
+
+        Args:
+            payment_method: The payment method the provider serves
+            request: The payment request handed to the provider
+            currency: The currency the transaction is recorded in
+            extra_metadata: Metadata the payment service adds to the record
+
+        Returns:
+            The provider result and the stored transaction
+        """
+        provider = get_provider(payment_method)
+
+        transaction = self._create_transaction_record(
+            booking_id=request.booking_id,
+            amount=request.amount,
+            currency=currency,
+            payment_method=PaymentMethod(payment_method),
+            customer_info=request.customer_info,
+        )
+
+        result = provider.initiate(request)
+        self._apply_provider_result(transaction, result, extra_metadata)
+
+        reference = result.transaction_updates.get("provider_reference", "")
+        if reference:
+            provider.register_reference(reference)
+
+        return result, transaction
+
+    def _apply_provider_result(
+        self,
+        transaction: Dict,
+        result: ProviderResult,
+        extra_metadata: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """
+        Merge a provider result into the stored transaction record.
+
+        Args:
+            transaction: The stored transaction
+            result: The provider result
+            extra_metadata: Metadata the payment service adds to the record
+        """
+        updates = dict(result.transaction_updates)
+        metadata_updates = updates.pop("metadata", {}) or {}
+        new_status = updates.pop("status", "")
+
+        if result.success:
+            if new_status:
+                transaction["status"] = new_status
+        else:
+            transaction["status"] = PaymentStatus.FAILED.value
+
+        transaction.update(updates)
+        transaction["provider"] = result.provider
+        transaction["live"] = result.live
+
+        metadata = transaction.setdefault("metadata", {})
+        metadata.update(metadata_updates)
+        metadata.update(extra_metadata or {})
+
+        transaction["updated_at"] = datetime.now().isoformat()
+        transaction["history"].append(
+            {
+                "action": "initiated" if result.success else "failed",
+                "timestamp": datetime.now().isoformat(),
+                "message": result.message or result.error,
+            }
+        )
+        self._save_transactions()
+
+    @staticmethod
+    def _normalize_phone(phone: str) -> str:
+        """
+        Normalise a guest phone number to the 254XXXXXXXXX format.
+
+        Args:
+            phone: The phone number as supplied by the guest
+
+        Returns:
+            The normalised number, an empty string when it is not usable
+        """
+        cleaned = "".join(
+            character for character in str(phone or "") if character.isdigit()
+        )
+        if cleaned.startswith("254"):
+            return cleaned
+        if cleaned.startswith("07") or cleaned.startswith("01"):
+            return f"254{cleaned[1:]}"
+        return ""
+
     def initiate_mpesa_payment(
         self, booking_id: str, amount: float, phone: str, customer_info: Dict
     ) -> Dict:
@@ -136,63 +240,46 @@ class PaymentService:
             Payment initiation response with checkout request ID
         """
         try:
-            # Validate phone number format
-            if not phone.startswith("254"):
-                # Convert 07xx format to 254 format
-                if phone.startswith("07") or phone.startswith("01"):
-                    phone = "254" + phone[1:]
-                else:
-                    return {
-                        "success": False,
-                        "error": "Invalid phone number format. Use format: 2547XXXXXXXX",
-                    }
-
-            # Create transaction record
-            transaction = self._create_transaction_record(
-                booking_id=booking_id,
-                amount=amount,
-                currency="KES",
-                payment_method=PaymentMethod.MPESA,
-                customer_info=customer_info,
-            )
-
-            # Simulate M-Pesa STK Push API call
-            # In production, this would call Safaricom Daraja API
-            checkout_request_id = f"ws_CO_{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
-
-            # Update transaction with checkout ID
-            transaction["checkout_request_id"] = checkout_request_id
-            transaction["merchant_request_id"] = f"MR_{checkout_request_id}"
-            transaction["status"] = PaymentStatus.PROCESSING.value
-            transaction["metadata"]["phone"] = phone
-            transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append(
-                {
-                    "action": "initiated",
-                    "timestamp": datetime.now().isoformat(),
-                    "message": f"M-Pesa payment initiated. Checkout ID: {checkout_request_id}",
+            normalized_phone = self._normalize_phone(phone)
+            if not normalized_phone:
+                return {
+                    "success": False,
+                    "error": "Invalid phone number format. Use format: 2547XXXXXXXX",
                 }
-            )
-            self._save_transactions()
 
-            logger.info(
-                f"M-Pesa payment initiated for booking {booking_id}: {checkout_request_id}"
+            request = PaymentRequest(
+                booking_id=booking_id,
+                amount=float(amount),
+                currency="KES",
+                payment_details={"phone": normalized_phone},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
             )
 
-            return {
-                "success": True,
+            result, transaction = self._run_provider(
+                PaymentMethod.MPESA.value, request, currency="KES"
+            )
+
+            response = {
+                "success": result.success,
                 "transaction_id": transaction["id"],
-                "checkout_request_id": checkout_request_id,
+                "checkout_request_id": transaction.get("checkout_request_id", ""),
                 "amount": amount,
                 "currency": "KES",
-                "message": f"M-Pesa payment request sent to {phone}. Please check your phone and enter your PIN to complete payment.",
-                "instructions": {
-                    "step1": "Check your phone for the M-Pesa prompt",
-                    "step2": "Enter your M-Pesa PIN",
-                    "step3": "Confirm payment amount",
-                    "step4": "Wait for confirmation SMS",
-                },
+                "message": result.message,
+                "instructions": result.instructions,
+                "provider": result.provider,
+                "live": result.live,
             }
+            if not result.success:
+                response["error"] = result.error
+
+            logger.info(
+                f"M-Pesa payment initiated for booking {booking_id}: "
+                f"{response['checkout_request_id']}"
+            )
+
+            return response
 
         except Exception as e:
             logger.error(f"M-Pesa payment initiation failed: {e}")
@@ -225,13 +312,44 @@ class PaymentService:
             if not transaction:
                 return {"success": False, "error": "Transaction not found"}
 
-            # Simulate M-Pesa API status check
-            # In production, this would call Safaricom Daraja API
-            # For demo, we'll simulate completion after some time
+            provider = get_provider(PaymentMethod.MPESA.value)
 
+            # A configured provider is asked about the real transaction state
+            if provider.is_configured():
+                status = provider.query_status(checkout_request_id)
+                if status.get("success"):
+                    transaction["status"] = PaymentStatus.COMPLETED.value
+                    transaction["receipt_number"] = status.get("receipt_number", "")
+                    transaction["metadata"]["mpesa_receipt"] = transaction[
+                        "receipt_number"
+                    ]
+                    transaction["updated_at"] = datetime.now().isoformat()
+                    transaction["history"].append(
+                        {
+                            "action": "completed",
+                            "timestamp": datetime.now().isoformat(),
+                            "message": f"Payment received. Receipt: {transaction['receipt_number']}",
+                        }
+                    )
+                    self._save_transactions()
+
+                    return {
+                        "success": True,
+                        "transaction_id": transaction["id"],
+                        "status": PaymentStatus.COMPLETED.value,
+                        "receipt_number": transaction["receipt_number"],
+                        "message": "Payment completed successfully!",
+                    }
+
+                return {
+                    "success": False,
+                    "transaction_id": transaction["id"],
+                    "status": transaction["status"],
+                    "error": status.get("message", "Failed to check payment status"),
+                }
+
+            # Without credentials the status check stays a simulation
             if transaction["status"] == PaymentStatus.PROCESSING.value:
-                # Simulate successful payment after short delay
-                # In real implementation, this would poll Safaricom API
                 transaction["status"] = PaymentStatus.COMPLETED.value
                 transaction["receipt_number"] = (
                     f"WD{self.mpesa_shortcode}{datetime.now().strftime('%Y%m%d%H%M%S')[-10:]}"
@@ -275,6 +393,9 @@ class PaymentService:
         """
         Initiate credit card payment using Stripe.
 
+        The card details are validated but never forwarded to Stripe, the guest
+        enters them on the Stripe hosted page instead.
+
         Args:
             booking_id: The booking ID
             amount: Payment amount in USD
@@ -282,62 +403,59 @@ class PaymentService:
             customer_info: Customer billing information
 
         Returns:
-            Payment initiation response with payment intent
+            Payment initiation response with the checkout session
         """
         try:
             # Validate card information
             if not self._validate_card_info(card_info):
                 return {"success": False, "error": "Invalid card information"}
 
-            # Create transaction record
-            transaction = self._create_transaction_record(
+            request = PaymentRequest(
                 booking_id=booking_id,
-                amount=amount,
+                amount=float(amount),
                 currency="USD",
-                payment_method=PaymentMethod.CREDIT_CARD,
-                customer_info=customer_info,
+                payment_details={},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
             )
 
-            # Simulate Stripe PaymentIntent creation
-            # In production, this would use Stripe API
-            payment_intent_id = f"pi_{uuid.uuid4().hex[:24]}"
-            client_secret = f"{payment_intent_id}_secret_{uuid.uuid4().hex[:24]}"
+            card_brand = self._detect_card_brand(card_info.get("number", ""))
+            card_last_four = card_info.get("number", "")[-4:]
 
-            transaction["payment_intent_id"] = payment_intent_id
-            transaction["client_secret"] = client_secret
-            transaction["status"] = PaymentStatus.PROCESSING.value
-            transaction["metadata"]["card_last_four"] = card_info.get("number", "")[-4:]
-            transaction["metadata"]["card_brand"] = self._detect_card_brand(
-                card_info.get("number", "")
+            result, transaction = self._run_provider(
+                PaymentMethod.CREDIT_CARD.value,
+                request,
+                currency="USD",
+                extra_metadata={
+                    "card_last_four": card_last_four,
+                    "card_brand": card_brand,
+                },
             )
-            transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append(
-                {
-                    "action": "initiated",
-                    "timestamp": datetime.now().isoformat(),
-                    "message": f"Credit card payment initiated. Last 4: {transaction['metadata']['card_last_four']}",
-                }
-            )
-            self._save_transactions()
+
+            response = {
+                "success": result.success,
+                "transaction_id": transaction["id"],
+                "payment_intent_id": transaction.get("payment_intent_id", ""),
+                # A Checkout Session has no client secret, the guest pays on
+                # the Stripe hosted page instead.
+                "client_secret": "",
+                "amount": amount,
+                "currency": "USD",
+                "card_brand": card_brand,
+                "card_last_four": card_last_four,
+                "message": result.message,
+                "instructions": result.instructions,
+                "provider": result.provider,
+                "live": result.live,
+            }
+            if result.redirect_url:
+                response["checkout_url"] = result.redirect_url
+            if not result.success:
+                response["error"] = result.error
 
             logger.info(f"Credit card payment initiated for booking {booking_id}")
 
-            return {
-                "success": True,
-                "transaction_id": transaction["id"],
-                "payment_intent_id": payment_intent_id,
-                "client_secret": client_secret,
-                "amount": amount,
-                "currency": "USD",
-                "card_brand": transaction["metadata"]["card_brand"],
-                "card_last_four": transaction["metadata"]["card_last_four"],
-                "message": "Credit card payment processed successfully!",
-                "instructions": {
-                    "step1": "Card details verified",
-                    "step2": "Payment authorized",
-                    "step3": "Funds captured",
-                },
-            }
+            return response
 
         except Exception as e:
             logger.error(f"Credit card payment failed: {e}")
@@ -402,58 +520,50 @@ class PaymentService:
             PayPal checkout URL and order ID
         """
         try:
-            # Create transaction record
-            transaction = self._create_transaction_record(
+            request = PaymentRequest(
                 booking_id=booking_id,
-                amount=amount,
+                amount=float(amount),
                 currency="USD",
-                payment_method=PaymentMethod.PAYPAL,
-                customer_info=customer_info,
+                payment_details={},
+                customer_info=customer_info or {},
+                return_url=return_url or "",
+                cancel_url=cancel_url or "",
+                booking_reference=str(booking_id),
             )
 
-            # Simulate PayPal order creation
-            # In production, this would use PayPal REST API
-            paypal_order_id = f"ORDER-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-
-            # PayPal sandbox URLs
-            base_url = (
-                "https://www.sandbox.paypal.com"
-                if self.paypal_mode == "sandbox"
-                else "https://www.paypal.com"
+            result, transaction = self._run_provider(
+                PaymentMethod.PAYPAL.value, request, currency="USD"
             )
-            checkout_url = f"{base_url}/checkoutnow?token={paypal_order_id}"
 
-            transaction["paypal_order_id"] = paypal_order_id
-            transaction["status"] = PaymentStatus.PROCESSING.value
-            transaction["metadata"]["return_url"] = return_url
-            transaction["metadata"]["cancel_url"] = cancel_url
-            transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append(
-                {
-                    "action": "initiated",
-                    "timestamp": datetime.now().isoformat(),
-                    "message": f"PayPal payment initiated. Order ID: {paypal_order_id}",
-                }
-            )
-            self._save_transactions()
+            order_id = transaction.get("paypal_order_id", "")
+            checkout_url = result.redirect_url
+            if not checkout_url and not result.live:
+                # A simulated order still carries a checkout link for the demo
+                base_url = (
+                    "https://www.sandbox.paypal.com"
+                    if self.paypal_mode == "sandbox"
+                    else "https://www.paypal.com"
+                )
+                checkout_url = f"{base_url}/checkoutnow?token={order_id}"
 
-            logger.info(f"PayPal payment initiated for booking {booking_id}")
-
-            return {
-                "success": True,
+            response = {
+                "success": result.success,
                 "transaction_id": transaction["id"],
-                "paypal_order_id": paypal_order_id,
+                "paypal_order_id": order_id,
                 "checkout_url": checkout_url,
                 "amount": amount,
                 "currency": "USD",
-                "message": "PayPal payment initiated. Redirecting to PayPal...",
-                "instructions": {
-                    "step1": "Redirecting to PayPal",
-                    "step2": "Login to your PayPal account",
-                    "step3": "Review and confirm payment",
-                    "step4": "Automatic return after confirmation",
-                },
+                "message": result.message,
+                "instructions": result.instructions,
+                "provider": result.provider,
+                "live": result.live,
             }
+            if not result.success:
+                response["error"] = result.error
+
+            logger.info(f"PayPal payment initiated for booking {booking_id}")
+
+            return response
 
         except Exception as e:
             logger.error(f"PayPal payment initiation failed: {e}")
@@ -487,12 +597,28 @@ class PaymentService:
             if not transaction:
                 return {"success": False, "error": "Transaction not found"}
 
+            provider = get_provider(PaymentMethod.PAYPAL.value)
+            capture: Dict[str, Any] = {}
+            if provider.is_configured():
+                capture = provider.capture(paypal_order_id)
+                if not capture.get("success"):
+                    return {
+                        "success": False,
+                        "transaction_id": transaction["id"],
+                        "booking_id": transaction["booking_id"],
+                        "error": capture.get(
+                            "message", "Failed to execute PayPal payment"
+                        ),
+                    }
+
             # Update transaction as completed
             transaction["status"] = PaymentStatus.COMPLETED.value
             transaction["metadata"]["payer_id"] = payer_id
             transaction["metadata"][
                 "paypal_capture_id"
             ] = f"CAPTURE-{uuid.uuid4().hex[:13].upper()}"
+            if capture.get("capture_id"):
+                transaction["metadata"]["paypal_capture_id"] = capture["capture_id"]
             transaction["updated_at"] = datetime.now().isoformat()
             transaction["history"].append(
                 {
@@ -537,55 +663,38 @@ class PaymentService:
             Bank transfer details
         """
         try:
-            # Create transaction record
-            transaction = self._create_transaction_record(
+            request = PaymentRequest(
                 booking_id=booking_id,
-                amount=amount,
+                amount=float(amount),
                 currency="USD",
-                payment_method=PaymentMethod.BANK_TRANSFER,
-                customer_info=customer_info,
+                payment_details={},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
             )
 
-            transaction["status"] = PaymentStatus.PROCESSING.value
-            transaction["metadata"][
-                "bank_reference"
-            ] = f"BT{booking_id[-6:]}{datetime.now().strftime('%Y%m%d')}"
-            transaction["updated_at"] = datetime.now().isoformat()
-            transaction["history"].append(
-                {
-                    "action": "initiated",
-                    "timestamp": datetime.now().isoformat(),
-                    "message": "Bank transfer details sent",
-                }
+            result, transaction = self._run_provider(
+                PaymentMethod.BANK_TRANSFER.value, request, currency="USD"
             )
-            self._save_transactions()
 
-            # Bank details
-            bank_details = {
-                "bank_name": "Equity Bank Kenya",
-                "account_name": "Sarova Hilltop Hotel",
-                "account_number": "1001234567890",
-                "branch_code": "050",
-                "swift_code": "EQBLKENX",
-                "reference": transaction["metadata"]["bank_reference"],
-            }
+            bank_details = transaction.get("bank_details", {})
 
-            logger.info(f"Bank transfer initiated for booking {booking_id}")
-
-            return {
-                "success": True,
+            response = {
+                "success": result.success,
                 "transaction_id": transaction["id"],
                 "amount": amount,
                 "currency": "USD",
                 "bank_details": bank_details,
-                "message": "Bank transfer details have been sent to your email.",
-                "instructions": {
-                    "step1": "Use the bank details provided",
-                    "step2": f"Reference: {bank_details['reference']}",
-                    "step3": "Make the transfer from your bank",
-                    "step4": "Keep the receipt for verification",
-                },
+                "message": result.message,
+                "instructions": result.instructions,
+                "provider": result.provider,
+                "live": result.live,
             }
+            if not result.success:
+                response["error"] = result.error
+
+            logger.info(f"Bank transfer initiated for booking {booking_id}")
+
+            return response
 
         except Exception as e:
             logger.error(f"Bank transfer initiation failed: {e}")
@@ -605,6 +714,9 @@ class PaymentService:
         """
         Main payment processing function that routes to appropriate payment method.
 
+        The provider registered for the method performs the real call, the
+        result is recorded on the transaction and returned to the caller.
+
         Args:
             booking_id: The booking ID
             amount: Payment amount
@@ -615,41 +727,120 @@ class PaymentService:
         Returns:
             Payment processing result
         """
-        if payment_method == PaymentMethod.MPESA.value:
-            return self.initiate_mpesa_payment(
-                booking_id=booking_id,
-                amount=amount,
-                phone=payment_details.get("phone", ""),
-                customer_info=customer_info,
-            )
-
-        elif payment_method == PaymentMethod.CREDIT_CARD.value:
-            return self.initiate_credit_card_payment(
-                booking_id=booking_id,
-                amount=amount,
-                card_info=payment_details,
-                customer_info=customer_info,
-            )
-
-        elif payment_method == PaymentMethod.PAYPAL.value:
-            return self.initiate_paypal_payment(
-                booking_id=booking_id,
-                amount=amount,
-                customer_info=customer_info,
-                return_url=payment_details.get("return_url", ""),
-                cancel_url=payment_details.get("cancel_url", ""),
-            )
-
-        elif payment_method == PaymentMethod.BANK_TRANSFER.value:
-            return self.initiate_bank_transfer(
-                booking_id=booking_id, amount=amount, customer_info=customer_info
-            )
-
-        else:
+        if payment_method not in [method.value for method in PaymentMethod]:
             return {
                 "success": False,
                 "error": f"Unsupported payment method: {payment_method}",
             }
+
+        details = payment_details or {}
+
+        if payment_method == PaymentMethod.MPESA.value:
+            normalized_phone = self._normalize_phone(details.get("phone", ""))
+            if not normalized_phone:
+                return {
+                    "success": False,
+                    "error": "Invalid phone number format. Use format: 2547XXXXXXXX",
+                }
+            request = PaymentRequest(
+                booking_id=booking_id,
+                amount=float(amount),
+                currency="KES",
+                payment_details={"phone": normalized_phone},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
+            )
+            currency = "KES"
+            extra_metadata: Dict[str, Any] = {}
+
+        elif payment_method == PaymentMethod.CREDIT_CARD.value:
+            if not self._validate_card_info(details):
+                return {"success": False, "error": "Invalid card information"}
+            request = PaymentRequest(
+                booking_id=booking_id,
+                amount=float(amount),
+                currency="USD",
+                payment_details={},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
+            )
+            currency = "USD"
+            extra_metadata = {
+                "card_last_four": details.get("number", "")[-4:],
+                "card_brand": self._detect_card_brand(details.get("number", "")),
+            }
+
+        elif payment_method == PaymentMethod.PAYPAL.value:
+            request = PaymentRequest(
+                booking_id=booking_id,
+                amount=float(amount),
+                currency="USD",
+                payment_details={},
+                customer_info=customer_info or {},
+                return_url=details.get("return_url", "") or "",
+                cancel_url=details.get("cancel_url", "") or "",
+                booking_reference=str(booking_id),
+            )
+            currency = "USD"
+            extra_metadata = {}
+
+        else:
+            request = PaymentRequest(
+                booking_id=booking_id,
+                amount=float(amount),
+                currency="USD",
+                payment_details={},
+                customer_info=customer_info or {},
+                booking_reference=str(booking_id),
+            )
+            currency = "USD"
+            extra_metadata = {}
+
+        result, transaction = self._run_provider(
+            payment_method, request, currency=currency, extra_metadata=extra_metadata
+        )
+
+        response: Dict[str, Any] = {
+            "success": result.success,
+            "transaction_id": transaction["id"],
+            "amount": amount,
+            "currency": currency,
+            "message": result.message,
+            "instructions": result.instructions,
+            "provider": result.provider,
+            "live": result.live,
+        }
+
+        # Method specific fields the frontend already relies on
+        if payment_method == PaymentMethod.MPESA.value:
+            response["checkout_request_id"] = transaction.get("checkout_request_id", "")
+        elif payment_method == PaymentMethod.CREDIT_CARD.value:
+            response["payment_intent_id"] = transaction.get("payment_intent_id", "")
+            response["client_secret"] = ""
+            response["card_brand"] = extra_metadata.get("card_brand", "")
+            response["card_last_four"] = extra_metadata.get("card_last_four", "")
+            if result.redirect_url:
+                response["checkout_url"] = result.redirect_url
+        elif payment_method == PaymentMethod.PAYPAL.value:
+            response["paypal_order_id"] = transaction.get("paypal_order_id", "")
+            checkout_url = result.redirect_url
+            if not checkout_url and not result.live:
+                base_url = (
+                    "https://www.sandbox.paypal.com"
+                    if self.paypal_mode == "sandbox"
+                    else "https://www.paypal.com"
+                )
+                checkout_url = (
+                    f"{base_url}/checkoutnow?token={response['paypal_order_id']}"
+                )
+            response["checkout_url"] = checkout_url
+        else:
+            response["bank_details"] = transaction.get("bank_details", {})
+
+        if not result.success:
+            response["error"] = result.error
+
+        return response
 
     def get_transaction(self, transaction_id: str) -> Optional[Dict]:
         """Retrieve a transaction by ID."""
@@ -660,6 +851,34 @@ class PaymentService:
         return next(
             (t for t in self.transactions if t["booking_id"] == booking_id), None
         )
+
+    def get_transaction_by_reference(self, reference: str) -> Optional[Dict]:
+        """
+        Retrieve a transaction by the reference its provider reported.
+
+        Args:
+            reference: The provider reference stored on the transaction
+
+        Returns:
+            The transaction, None when no transaction carries the reference
+        """
+        if not reference:
+            return None
+
+        for transaction in self.transactions:
+            if transaction.get("provider_reference") == reference:
+                return transaction
+            for field in (
+                "checkout_request_id",
+                "payment_intent_id",
+                "checkout_session_id",
+                "paypal_order_id",
+                "bank_reference",
+            ):
+                if transaction.get(field) == reference:
+                    return transaction
+
+        return None
 
     def refund_payment(self, transaction_id: str, reason: str = "") -> Dict:
         """
@@ -757,6 +976,109 @@ class PaymentService:
             },
         }
 
+    def verify_payment_webhook(
+        self, provider: str, headers: Mapping[str, str], body: Any
+    ) -> bool:
+        """
+        Confirm a payment callback really came from the provider.
+
+        Args:
+            provider: The provider that sent the callback
+            headers: The callback headers
+            body: The raw callback body
+
+        Returns:
+            True when the callback may be processed
+        """
+        return verify_payment_webhook(provider, headers, body)
+
+    def parse_payment_webhook(self, provider: str, body: Any) -> Dict:
+        """
+        Turn a verified payment callback into a status event.
+
+        Args:
+            provider: The provider that sent the callback
+            body: The raw callback body
+
+        Returns:
+            The status event of the callback
+        """
+        return parse_payment_webhook(provider, body)
+
+    def apply_payment_webhook(
+        self, provider: str, headers: Mapping[str, str], body: Any
+    ) -> Dict:
+        """
+        Verify a callback and move the matching transaction to its new state.
+
+        Args:
+            provider: The provider that sent the callback
+            headers: The callback headers
+            body: The raw callback body
+
+        Returns:
+            The result of the webhook
+        """
+        # The provider matches a callback against the references it issued.
+        # Seeding it with the references already on file keeps a callback for a
+        # payment made before a restart working.
+        try:
+            payment_provider = get_provider(provider)
+            for stored in self.transactions:
+                reference = stored.get("provider_reference") or stored.get(
+                    "checkout_request_id"
+                )
+                if reference:
+                    payment_provider.register_reference(reference)
+        except Exception:
+            logger.debug("Could not seed the provider reference registry")
+
+        if not verify_payment_webhook(provider, headers, body):
+            return {"success": False, "error": "Webhook signature verification failed"}
+
+        event = parse_payment_webhook(provider, body)
+        transaction = self.get_transaction_by_reference(event.get("reference", ""))
+
+        if not transaction:
+            return {
+                "success": False,
+                "error": "Transaction not found",
+                "reference": event.get("reference", ""),
+            }
+
+        status = event.get("status", "")
+        if status == "completed":
+            transaction["status"] = PaymentStatus.COMPLETED.value
+        elif status == "failed":
+            transaction["status"] = PaymentStatus.FAILED.value
+        else:
+            transaction["status"] = PaymentStatus.PROCESSING.value
+
+        if event.get("receipt_number"):
+            transaction["receipt_number"] = event["receipt_number"]
+            transaction["metadata"]["receipt_number"] = event["receipt_number"]
+        if event.get("amount"):
+            transaction["metadata"]["provider_amount"] = event["amount"]
+
+        transaction["updated_at"] = datetime.now().isoformat()
+        transaction["history"].append(
+            {
+                "action": status or "updated",
+                "timestamp": datetime.now().isoformat(),
+                "message": f"Payment {status} reported by the provider",
+            }
+        )
+        self._save_transactions()
+
+        return {
+            "success": True,
+            "transaction_id": transaction["id"],
+            "booking_id": transaction["booking_id"],
+            "status": transaction["status"],
+            "reference": event.get("reference", ""),
+            "receipt_number": event.get("receipt_number", ""),
+        }
+
 
 # Global payment service instance
 payment_service = PaymentService()
@@ -765,3 +1087,56 @@ payment_service = PaymentService()
 def get_payment_service() -> PaymentService:
     """Get the payment service instance."""
     return payment_service
+
+
+def verify_payment_webhook(
+    provider: str, headers: Mapping[str, str], body: Any
+) -> bool:
+    """
+    Confirm a payment callback really came from the provider.
+
+    Args:
+        provider: The provider that sent the callback
+        headers: The callback headers
+        body: The raw callback body
+
+    Returns:
+        True when the callback may be processed
+    """
+    try:
+        payment_provider = get_provider(provider)
+    except ValueError:
+        logger.warning("Rejected a callback for unknown provider: %s", provider)
+        return False
+
+    return payment_provider.verify_webhook(headers or {}, body)
+
+
+def parse_payment_webhook(provider: str, body: Any) -> Dict:
+    """
+    Turn a verified payment callback into a status event.
+
+    Args:
+        provider: The provider that sent the callback
+        body: The raw callback body
+
+    Returns:
+        The status event of the callback
+    """
+    payment_provider = get_provider(provider)
+    return payment_provider.parse_webhook(body).to_dict()
+
+
+def apply_payment_webhook(provider: str, headers: Mapping[str, str], body: Any) -> Dict:
+    """
+    Verify a callback and move the matching transaction to its new state.
+
+    Args:
+        provider: The provider that sent the callback
+        headers: The callback headers
+        body: The raw callback body
+
+    Returns:
+        The result of the webhook
+    """
+    return payment_service.apply_payment_webhook(provider, headers, body)
