@@ -6,10 +6,10 @@ Sarova Hilltop Hotel virtual concierge.
 | | |
 |---|---|
 | Deployment | `https://sarova-hotel-chatbot.cavin-otieno012.workers.dev` |
-| Run at | 2027-01-02 19:07:03 UTC |
+| Run at | 2027-01-02 19:12:13 UTC |
 | Features tested | 65 |
-| Passed | 64 |
-| Failed | 1 |
+| Passed | 65 |
+| Failed | 0 |
 
 Run it again with:
 
@@ -79,13 +79,13 @@ python scripts/feature_test.py --base-url <deployment-url> \
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Creates a booking | 201 id=BK20270102190645NJ5Q |
+| Pass | Creates a booking | 201 id=BK202701021911553WI5 |
 | Pass | Fetches a booking by id | matched |
 | Pass | Cancels a booking | matched |
 | Pass | Refuses to cancel twice | 400 |
 | Pass | Rejects a cancellation with the wrong email | 400 |
 | Pass | Rejects a booking with missing fields | 400 |
-| **Fail** | Creates an instant booking with a payment | got 400, expected 201 |
+| Pass | Creates an instant booking with a payment | 201 |
 
 ## Payments
 
@@ -93,10 +93,10 @@ python scripts/feature_test.py --base-url <deployment-url> \
 |---|---|---|
 | Pass | Lists the four payment methods | matched |
 | Pass | Rejects an unsupported payment method | 400 |
-| Pass | Initiates a mpesa payment | 200 txn=TXN1798916806761QN293M |
-| Pass | Initiates a credit_card payment | 200 txn=TXN179891680705525YL23 |
-| Pass | Initiates a paypal payment | 200 txn=TXN1798916807347ULCBA3 |
-| Pass | Initiates a bank_transfer payment | 200 txn=TXN1798916807629KV4DD6 |
+| Pass | Initiates a mpesa payment | 200 txn=TXN1798917118863SGH8T2 |
+| Pass | Initiates a credit_card payment | 200 txn=TXN1798917119133ZE318R |
+| Pass | Initiates a paypal payment | 200 txn=TXN1798917119454YMYPN0 |
+| Pass | Initiates a bank_transfer payment | 200 txn=TXN17989171197400J07KO |
 | Pass | Rejects a phone number in the wrong format | 400 |
 | Pass | Accepts a local phone number and normalises it | 200 |
 | Pass | Takes card details on the provider page, not on ours | 200 |
@@ -119,11 +119,11 @@ python scripts/feature_test.py --base-url <deployment-url> \
 | Result | Feature | Detail |
 |---|---|---|
 | Pass | Returns the dashboard metrics | matched |
-| Pass | Counts the conversations it served | total_conversations=97 |
+| Pass | Counts the conversations it served | total_conversations=112 |
 
 ## Upload
 
 | Result | Feature | Detail |
 |---|---|---|
-| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798916822890_inquiry.pdf","mess |
+| Pass | Accepts a booking inquiry file | 200 {"success":true,"filename":"1798917132970_inquiry.pdf","mess |
 | Pass | Rejects a disallowed file type | 400 |
