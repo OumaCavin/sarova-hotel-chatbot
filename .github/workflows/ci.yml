@@ -173,24 +173,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Trivy
-        uses: aquasecurity/setup-trivy@v0.3.1
-        with:
-          version: v0.65.0
-          cache: false
-
-      - name: Run Trivy vulnerability scanner
+      - name: Audit the Python dependencies
         run: |
-          # The findings are reported in the log and uploaded to GitHub
-          # Security, but a third party advisory does not block the build.
-          trivy fs --scanners vuln --severity CRITICAL,HIGH --exit-code 0 \
-            --skip-dirs node_modules --skip-dirs .git \
-            --format table .
-          trivy fs --scanners vuln --severity CRITICAL,HIGH --exit-code 0 \
-            --skip-dirs node_modules --skip-dirs .git \
-            --format sarif --output trivy-results.sarif .
+          python -m pip install --upgrade pip
+          pip install pip-audit
+          pip-audit --requirement requirements.txt --format columns --output audit-python.txt
+          cat audit-python.txt
 
-      - name: Upload Trivy results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4
+      - name: Audit the edge worker dependencies
+        working-directory: worker
+        run: |
+          npm ci
+          npm audit --omit=dev --audit-level=high
+
+      - name: Upload the dependency audit report
+        uses: actions/upload-artifact@v4
         with:
-          sarif_file: trivy-results.sarif
+          name: dependency-audit
+          path: audit-python.txt
+          retention-days: 7

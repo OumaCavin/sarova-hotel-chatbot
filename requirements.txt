@@ -17,9 +17,12 @@ langchain-core>=0.1.0
 # PDF Processing
 PyMuPDF>=1.23.0
 
-# Web Scraping
+# HTTP client, used by the payment provider integrations and the scraper
 requests>=2.31.0
-beautifulsoup4>=4.12.0
+# beautifulsoup4 is deliberately not listed. Nothing in the application
+# imports it, and it pulls in soupsieve, which carried CVE-2026-126190,
+# CVE-2026-126191 and CVE-2026-126193. Add it locally only if a scraping
+# script of your own needs it.
 
 # Environment Management
 python-dotenv>=1.0.0
