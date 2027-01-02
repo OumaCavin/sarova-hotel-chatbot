@@ -46,7 +46,6 @@ class PaymentService:
 
     def __init__(self):
         self.transactions = []
-        self.mpesa_api_key = os.getenv("MPESA_API_KEY", "")
         self.mpesa_shortcode = os.getenv("MPESA_SHORTCODE", "174379")
         self.mpesa_passkey = os.getenv("MPESA_PASSKEY", "")
         self.mpesa_callback_url = os.getenv("MPESA_CALLBACK_URL", "")

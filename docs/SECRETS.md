@@ -14,6 +14,9 @@ it is needed at runtime.** The Worker and the Flask application read their
 credentials from their own runtime environment. A GitHub secret is only visible
 to the workflow that runs the deployment.
 
+The complete ordered setup, from creating the accounts to verifying a live
+payment, is in [SETUP.md](SETUP.md).
+
 ---
 
 ## 1. GitHub repository secrets
@@ -104,14 +107,23 @@ npx wrangler secret list
 | `MPESA_TRANSACTION_TYPE` | no | `CustomerPayBillOnline` (default) |
 | `MPESA_PARTY_B` | no | Defaults to the shortcode |
 
+The guest phone number must be in the form `2547XXXXXXXX`. A local number
+such as `0712345678` is converted automatically.
+
+In sandbox the prompt is only delivered to the test MSISDN published in the
+Daraja portal, usually `254708374149` or `254708375150`. A real phone
+number receives nothing while the environment is `sandbox`.
+
 ### Card, Stripe
 
 | Variable | Required | Where to get it |
 |----------|----------|-----------------|
 | `STRIPE_API_KEY` | yes | Stripe dashboard, Developers, API keys, Secret key |
 | `STRIPE_WEBHOOK_SECRET` | yes | Stripe dashboard, the webhook endpoint, Signing secret |
-| `STRIPE_PUBLISHABLE_KEY` | no | Only needed if the client renders Stripe elements |
 | `STRIPE_CURRENCY` | no | `usd` (default) |
+
+The guest pays on a Stripe hosted page, so no publishable key is needed. The
+application never sees a card number.
 
 ### PayPal
 
@@ -137,6 +149,14 @@ npx wrangler secret list
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `PAYMENT_FX_RATE_KES_TO_USD` | `0.0077` | Converts shillings into the Stripe and PayPal currency |
+
+### The Workers KV binding
+
+The Worker stores its bookings, transactions and analytics in a Workers KV
+namespace bound as `SAROVA_KV`. The deployment workflow creates the namespace
+named `sarova-concierge` and binds it automatically, so there is nothing to
+set by hand. The binding name is fixed in `worker/prepare-config.sh` and in
+`wrangler.toml`.
 
 ---
 
@@ -182,6 +202,15 @@ https://sarova-hotel-chatbot.cavin-otieno012.workers.dev/api/payments/webhook/mp
 The Stripe webhook should listen for `checkout.session.completed`. The PayPal
 webhook should listen for `CHECKOUT.ORDER.APPROVED` and
 `PAYMENT.CAPTURE.COMPLETED`.
+
+**Creating the endpoints**
+
+| Provider | Where | What to copy afterwards |
+|----------|-------|---------------------------|
+| Safaricom Daraja | Daraja portal, App, Callback URL | Save the URL in the app and send it in every STK push |
+| Stripe | Dashboard, Developers, Webhooks, Add endpoint | The **Signing secret** of that endpoint, not the API key |
+| PayPal | Developer dashboard, My Apps, App, Webhooks, Add webhook | Nothing, the app credentials verify the signature |
+| Bank | Your own reconciliation service | The shared secret you chose |
 
 ---
 

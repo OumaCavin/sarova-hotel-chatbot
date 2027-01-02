@@ -52,6 +52,9 @@ jobs:
       - name: Validate the workflow definitions
         run: python scripts/check_workflows.py
 
+      - name: Check that every environment variable is documented
+        run: python scripts/check_env_docs.py
+
       - name: Run the edge payment provider tests
         working-directory: worker
         run: |

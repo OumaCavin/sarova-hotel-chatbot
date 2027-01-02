@@ -238,6 +238,14 @@ flowchart TD
 - Python 3.11 or newer
 - Optional: an OpenAI API key
 
+### Setup guide
+
+| Guide | Covers |
+|-------|---------|
+| [docs/SETUP.md](docs/SETUP.md) | Turning on real payments, step by step, from creating the accounts to verifying a live transaction |
+| [docs/SECRETS.md](docs/SECRETS.md) | Every credential, where it goes and which dashboard it comes from |
+| [docs/PAYMENTS.md](docs/PAYMENTS.md) | How the four providers work and how the webhooks are verified |
+
 ### Flask application
 
 ```bash
@@ -298,14 +306,27 @@ python scripts/build_demo.py   # assembles dist/
 | `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp number, e.g. `whatsapp:+14155238886` | No |
 | `TWILIO_SMS_FROM` | Twilio SMS number | No |
 | `HOTEL_PHONE` | Hotel contact number (default `+254 708 101 604`) | No |
-| `MPESA_API_KEY` | Safaricom Daraja API key | No |
-| `MPESA_SHORTCODE` | M-Pesa shortcode (default `174379`) | No |
-| `MPESA_PASSKEY` | M-Pesa passkey | No |
-| `MPESA_CALLBACK_URL` | M-Pesa callback URL | No |
-| `STRIPE_API_KEY` | Stripe API key | No |
-| `PAYPAL_CLIENT_ID` | PayPal client ID | No |
-| `PAYPAL_CLIENT_SECRET` | PayPal client secret | No |
-| `PAYPAL_MODE` | `sandbox` or `live` (default `sandbox`) | No |
+| `MPESA_CONSUMER_KEY` | Safaricom Daraja consumer key | For M-Pesa |
+| `MPESA_CONSUMER_SECRET` | Safaricom Daraja consumer secret | For M-Pesa |
+| `MPESA_SHORTCODE` | Daraja Paybill or Till number (default `174379`) | For M-Pesa |
+| `MPESA_PASSKEY` | Daraja passkey | For M-Pesa |
+| `MPESA_CALLBACK_URL` | Public URL of the M-Pesa webhook | For M-Pesa |
+| `MPESA_ENVIRONMENT` | `sandbox` (default) or `live` | No |
+| `MPESA_TRANSACTION_TYPE` | `CustomerPayBillOnline` (default) | No |
+| `MPESA_PARTY_B` | Defaults to the shortcode | No |
+| `STRIPE_API_KEY` | Stripe secret key | For card |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook endpoint | For card |
+| `STRIPE_CURRENCY` | `usd` (default) | No |
+| `PAYPAL_CLIENT_ID` | PayPal REST application client id | For PayPal |
+| `PAYPAL_CLIENT_SECRET` | PayPal REST application secret | For PayPal |
+| `PAYPAL_MODE` | `sandbox` (default) or `live` | No |
+| `PAYPAL_CURRENCY` | `USD` (default) | No |
+| `BANK_NAME` | Bank name shown to the guest | For bank transfer |
+| `BANK_ACCOUNT_NAME` | Account name shown to the guest | For bank transfer |
+| `BANK_ACCOUNT_NUMBER` | Account number shown to the guest | For bank transfer |
+| `BANK_SWIFT_CODE` | Swift or BIC code | No |
+| `BANK_WEBHOOK_SECRET` | Shared secret for the reconciliation callback | No |
+| `PAYMENT_FX_RATE_KES_TO_USD` | Shillings to dollars (default `0.0077`) | No |
 
 ### Payment provider credentials
 

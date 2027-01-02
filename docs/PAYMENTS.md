@@ -119,7 +119,7 @@ servers.
 |----------|----------|---------|
 | `STRIPE_API_KEY` | yes | Stripe secret key, `sk_...` |
 | `STRIPE_WEBHOOK_SECRET` | yes | Signing secret, `whsec_...` |
-| `STRIPE_PUBLISHABLE_KEY` | no | Only needed if the client renders Stripe elements |
+| `STRIPE_CURRENCY` | no | `usd` (default) |
 | `STRIPE_CURRENCY` | no | `usd` (default) |
 
 **Flow**
