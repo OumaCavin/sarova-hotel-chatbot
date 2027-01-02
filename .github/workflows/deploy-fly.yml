@@ -35,7 +35,10 @@ jobs:
       - name: Install the flyctl CLI
         run: |
           curl -sSL https://fly.io/install.sh | sh
+          # GITHUB_PATH only reaches later steps, so the current shell needs
+          # the directory on its own PATH as well.
           echo "$HOME/.fly/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.fly/bin" >> "$PATH"
           flyctl version
 
       - name: Deploy to Fly.io
