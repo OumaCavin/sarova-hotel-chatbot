@@ -1775,8 +1775,9 @@
         // Initialize theme on load
         initTheme();
 
-        // This page is rendered by the Flask application, so the concierge
-        // talks to the backend on the same origin and starts in live mode.
+        // The concierge is served together with its API on every deployment,
+        // so the interface starts in live mode. The offline response is still
+        // used when the network is unavailable.
         const modeSwitch = document.getElementById('mode-switch');
         const demoIndicator = document.getElementById('mode-indicator');
         const liveIndicator = document.getElementById('live-indicator');
@@ -2629,10 +2630,30 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    // Show success
+                    const payment = result.payment || {};
+                    const steps = formatPaymentSteps(payment.instructions);
+
+                    // Card and PayPal send the guest to the provider to approve
+                    // the payment, so the reservation waits for the callback.
+                    if (payment.redirect_url) {
+                        showBookingSuccess(result.booking);
+                        addMessage('bot', `Your booking ${result.booking.confirmation_code} is reserved and is waiting for payment. ${payment.message || ''}${steps}`, 'neutral');
+                        window.setTimeout(() => {
+                            window.location.href = payment.redirect_url;
+                        }, 1500);
+                        return;
+                    }
+
                     showBookingSuccess(result.booking);
-                    // Add confirmation message to chat
-                    addMessage('bot', `Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. Check your email for details.`, 'positive');
+
+                    if (payment.provider === 'mpesa') {
+                        // M-Pesa completes on the guest phone, so the status is
+                        // followed until the provider reports the outcome.
+                        addMessage('bot', `Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. ${payment.message || ''}${steps}`, 'positive');
+                        pollPaymentStatus(payment.transaction_id);
+                    } else {
+                        addMessage('bot', `Booking confirmed! Your confirmation code is ${result.booking.confirmation_code}. Check your email for details.`, 'positive');
+                    }
                 } else {
                     showError(result.error || 'Booking failed');
                 }
@@ -2642,6 +2663,35 @@
                 submitBtn.disabled = false;
                 if (loading) loading.classList.remove('active');
                 if (btnText) btnText.textContent = 'Confirm Booking';
+            }
+        }
+
+        function formatPaymentSteps(instructions) {
+            const steps = Object.values(instructions || {});
+            if (!steps.length) return '';
+            return '\n' + steps.map(step => '• ' + step).join('\n');
+        }
+
+        async function pollPaymentStatus(transactionId, attempts = 10) {
+            if (!transactionId) return;
+            for (let attempt = 0; attempt < attempts; attempt += 1) {
+                await new Promise(resolve => setTimeout(resolve, 6000));
+                try {
+                    const response = await fetch('/api/payments/transaction/' + transactionId);
+                    if (!response.ok) continue;
+                    const payload = await response.json();
+                    const transaction = payload.transaction || {};
+                    if (transaction.status === 'completed') {
+                        addMessage('bot', 'Payment received. Your reservation is confirmed.', 'positive');
+                        return;
+                    }
+                    if (transaction.status === 'failed') {
+                        addMessage('bot', 'The payment was not completed. Our reservations team will be in touch shortly.', 'negative');
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Payment status check failed:', error);
+                }
             }
         }
 
