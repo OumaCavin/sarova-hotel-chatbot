@@ -29,25 +29,36 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Check for the API token
+        id: credentials
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "FLY_API_TOKEN is not configured, skipping the deployment."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout code
+        if: steps.credentials.outputs.skip == 'false'
         uses: actions/checkout@v4
 
       - name: Install the flyctl CLI
+        if: steps.credentials.outputs.skip == 'false'
         run: |
           curl -sSL https://fly.io/install.sh | sh
           # GITHUB_PATH only reaches later steps, so the current shell needs
           # the directory on its own PATH as well.
+          echo "FLYCTL_INSTALL=$HOME/.fly" >> "$GITHUB_ENV"
           echo "$HOME/.fly/bin" >> "$GITHUB_PATH"
-          echo "$HOME/.fly/bin" >> "$PATH"
+          export PATH="$HOME/.fly/bin:$PATH"
           flyctl version
 
       - name: Deploy to Fly.io
+        if: steps.credentials.outputs.skip == 'false'
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          if [ -z "$FLY_API_TOKEN" ]; then
-            echo "FLY_API_TOKEN is not configured, skipping the deployment."
-            exit 0
-          fi
-          flyctl deploy --app sarova-chatbot --image-build-args "" --now --wait-timeout 300
+        run: flyctl deploy --app sarova-chatbot --now --wait-timeout 300
