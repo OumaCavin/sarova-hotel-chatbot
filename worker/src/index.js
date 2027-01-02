@@ -29,6 +29,7 @@ import {
   executePaypal,
   refundTransaction,
 } from "./payments.js";
+import { getProvider } from "./providers/index.js";
 
 const HOTEL_NAME = "Sarova Hilltop Hotel";
 const HOTEL_PHONE = "+254 708 101 604";
@@ -146,6 +147,49 @@ async function buildAnalytics(store) {
     daily_trends: Object.values(trends),
     generated_at: now.toISOString(),
   };
+}
+
+/**
+ * Apply a provider callback to the stored transaction.
+ *
+ * The provider reference recorded when the payment started is what the
+ * callback reports back, so it is used to find the transaction.
+ */
+async function applyWebhook(store, event) {
+  const transactions = await listTransactions(store);
+  const record = transactions.find(
+    (txn) =>
+      txn.provider_reference === event.reference ||
+      txn.checkout_request_id === event.reference ||
+      txn.checkout_session_id === event.reference ||
+      txn.paypal_order_id === event.reference ||
+      txn.transaction_id === event.reference
+  );
+
+  if (!record) {
+    return { matched: false };
+  }
+
+  record.status = event.status;
+  if (event.receipt_number) {
+    record.receipt_number = event.receipt_number;
+  }
+  if (event.amount) {
+    record.paid_amount = event.amount;
+  }
+  record.updated_at = new Date().toISOString();
+  await store.put(`${TRANSACTION_KEY}${record.transaction_id}`, record);
+
+  // A completed payment marks the reservation as paid.
+  if (record.status === "completed" && record.booking_id) {
+    const booking = await store.get(`${BOOKING_KEY}${record.booking_id}`);
+    if (booking) {
+      booking.payment_status = "paid";
+      await store.put(`${BOOKING_KEY}${record.booking_id}`, booking);
+    }
+  }
+
+  return { matched: true, transaction_id: record.transaction_id, status: record.status };
 }
 
 /** Route an API request. */
@@ -355,25 +399,48 @@ async function handleApi(request, env, url) {
     booking.status = "confirmed";
     await store.put(`${BOOKING_KEY}${booking.id}`, booking);
 
-    const payment = initiatePayment(payload.payment_method, {
-      booking_id: booking.id,
-      amount: booking.total_price,
-      payment_details: payload.payment_details || {},
-      customer_info: {
-        name: booking.guest_name,
-        email: booking.email,
+    const payment = await initiatePayment(
+      payload.payment_method,
+      {
+        booking_id: booking.id,
+        amount: booking.total_price,
+        payment_details: payload.payment_details || {},
+        customer_info: {
+          name: booking.guest_name,
+          email: booking.email,
+          phone: booking.phone,
+        },
+        booking_reference: booking.confirmation_code,
+        return_url: `${url.origin}/?payment=success&booking=${booking.id}`,
+        cancel_url: `${url.origin}/?payment=cancelled&booking=${booking.id}`,
       },
-    });
+      env
+    );
+
     if (payment.success) {
       payment.record.booking_id = booking.id;
-      payment.record.status =
-        payment.record.payment_method === "credit_card" ? "completed" : "pending";
       await store.put(`${TRANSACTION_KEY}${payment.record.transaction_id}`, payment.record);
       booking.payment_status = payment.record.status;
       await store.put(`${BOOKING_KEY}${booking.id}`, booking);
     }
 
-    return json(result, 201);
+    return json(
+      {
+        ...result,
+        payment: payment.success
+          ? {
+              transaction_id: payment.transaction_id,
+              provider: payment.provider,
+              live: payment.live,
+              status: payment.record.status,
+              redirect_url: payment.redirect_url,
+              message: payment.message,
+              instructions: payment.instructions,
+            }
+          : { error: payment.error },
+      },
+      201
+    );
   }
 
   if (path === "/api/bookings" && method === "POST") {
@@ -421,7 +488,20 @@ async function handleApi(request, env, url) {
 
   if (path === "/api/payments/initiate" && method === "POST") {
     const payload = (await readJson(request)) || {};
-    const result = initiatePayment(payload.payment_method, payload);
+    const result = await initiatePayment(
+      payload.payment_method,
+      {
+        ...payload,
+        booking_reference: payload.booking_reference || payload.booking_id,
+        return_url:
+          payload.return_url ||
+          `${url.origin}/?payment=success&booking=${payload.booking_id || ""}`,
+        cancel_url:
+          payload.cancel_url ||
+          `${url.origin}/?payment=cancelled&booking=${payload.booking_id || ""}`,
+      },
+      env
+    );
     if (!result.success) {
       return json(result, 400);
     }
@@ -431,6 +511,9 @@ async function handleApi(request, env, url) {
       transaction_id: result.transaction_id,
       message: result.message,
       instructions: result.instructions,
+      redirect_url: result.redirect_url,
+      provider: result.provider,
+      live: result.live,
     });
   }
 
@@ -473,6 +556,47 @@ async function handleApi(request, env, url) {
     }
     await store.put(`${TRANSACTION_KEY}${transaction.transaction_id}`, transaction);
     return json(result);
+  }
+
+  // Provider callbacks. Each provider verifies its own signature before the
+  // transaction is touched.
+  if (path.startsWith("/api/payments/webhook/") && method === "POST") {
+    const providerName = path.slice("/api/payments/webhook/".length);
+    const provider = getProvider(providerName, env);
+    if (!provider) {
+      return error("Unknown payment provider", 404);
+    }
+
+    const rawBody = await request.text();
+    let body = {};
+    try {
+      body = rawBody ? JSON.parse(rawBody) : {};
+    } catch (err) {
+      return error("Invalid JSON body", 400);
+    }
+
+    let verified = false;
+    try {
+      verified = await provider.verifyWebhook(request.headers, body, rawBody);
+    } catch (err) {
+      console.error("Webhook verification failed:", err && err.message);
+      verified = false;
+    }
+    if (!verified) {
+      return error("The callback could not be verified", 400);
+    }
+
+    const event = provider.parseWebhook(body);
+    const applied = await applyWebhook(store, event);
+    if (!applied.matched) {
+      return error("No transaction matches this callback", 400);
+    }
+    return json({
+      received: true,
+      provider: providerName,
+      matched: true,
+      status: applied.status || event.status,
+    });
   }
 
   const transactionMatch = /^\/api\/payments\/transaction\/([^/]+)$/.exec(path);

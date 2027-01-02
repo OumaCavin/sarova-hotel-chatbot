@@ -1000,6 +1000,24 @@ def refund_payment():
         return jsonify(result), 400
 
 
+@app.route("/api/payments/webhook/<provider>", methods=["POST"])
+def payment_webhook(provider):
+    """Receive a payment callback from a provider.
+
+    Each provider confirms the signature of its own callback before the
+    transaction is touched.
+    """
+    raw_body = request.get_data()
+
+    headers = {key: value for key, value in request.headers.items()}
+    result = payment_service.apply_payment_webhook(provider, headers, raw_body)
+
+    if result.get("success"):
+        return jsonify(result), 200
+
+    return jsonify(result), 400
+
+
 # ============ NOTIFICATION ROUTES ============
 
 
